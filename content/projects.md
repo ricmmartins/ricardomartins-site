@@ -7,7 +7,7 @@ aliases:
   - /projects/
 summary: "Projetos, publicações e contribuições open-source"
 date: 2024-01-01
-lastmod: 2026-11-02
+lastmod: 2026-12-02
 ShowToc: true
 ShowBreadCrumbs: false
 ---
@@ -25,7 +25,9 @@ O log completo e sempre atualizado está no [Activity Log](https://github.com/ri
 | AKS Learning | Do zero à produção no Azure Kubernetes Service. Networking, segurança, observabilidade, escalabilidade, GitOps, workloads AI/ML e boas práticas | [aks-learning.github.io](https://aks-learning.github.io/) |
 | Decodifica.Tech | Resumo diário em PT-BR das principais notícias de tecnologia, com curadoria de fontes internacionais. Cloud, IA, DevOps, segurança e engenharia de software — com podcast diário no Spotify | [decodifica.tech](https://decodifica.tech) |
 | Decode the Stack | Briefing diário de tecnologia em inglês, com curadoria de fontes internacionais, análise com IA e links às notícias originais. Cloud, IA, DevOps, segurança e engenharia de software — com podcast de três apresentadores no site e no Spotify. Projeto irmão do Decodifica.Tech, com edições geradas independentemente, não traduções | [decodethestack.com](https://decodethestack.com/) |
-| AI for Infra | Handbook prático de AI para engenheiros de infraestrutura. 220+ páginas, 15 capítulos, 10 cenários de troubleshooting | [ai4infra.com](https://ai4infra.com) |
+| AI for Infra | Handbook prático de AI para engenheiros de infraestrutura. 220+ páginas, 15 capítulos, 10 cenários de troubleshooting | [github.com/ricmmartins/ai-for-infra-pros](https://github.com/ricmmartins/ai-for-infra-pros) |
+| AI for Architects | Handbook de system design e infraestrutura de AI para arquitetos. 17 capítulos sobre trade-offs, inferência em escala, RAG, agentes, padrões no Azure e matrizes de decisão, em português e inglês | [github.com/ricmmartins/ai-infrastructure-for-architects](https://github.com/ricmmartins/ai-infrastructure-for-architects) |
+| AI Infra Visual | Guia visual e interativo sobre infraestrutura de AI no Azure. 26 lições com cenas animadas, calculadoras, quizzes e glossário visual, em português e inglês | [github.com/ricmmartins/ai-infra-visual](https://github.com/ricmmartins/ai-infra-visual) · [site](https://ricmmartins.github.io/ai-infra-visual/pt/) |
 | From Server to Cluster | Ebook de Kubernetes para profissionais Linux. 15 capítulos mapeando conceitos Linux → K8s com labs práticos | [fromservertocluster.com](https://fromservertocluster.com) |
 | K8s Hackathon | Hackathon hands-on de Kubernetes. 20 desafios cobrindo 100% dos domínios CKA + CKAD + CKS | [k8shackathon.com](https://k8shackathon.com) |
 | Linux Hackathon | O 1º hackathon de Linux by Microsoft, parte do programa oficial "What The Hack" | [linuxhackathon.com](https://linuxhackathon.com) |
