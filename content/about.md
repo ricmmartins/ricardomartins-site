@@ -1,6 +1,6 @@
 ---
 title: "Sobre"
-description: "Conheça Ricardo Martins — Principal Solutions Engineer na Microsoft, com 20+ anos de experiência em infraestrutura, Cloud, Azure e AI."
+description: "Conheça Ricardo Martins — Principal Cloud & AI Solutions Engineer na Microsoft, com 20+ anos de experiência em infraestrutura, Cloud, Azure e AI."
 layout: "single"
 url: "/sobre/"
 aliases:
@@ -48,7 +48,7 @@ Minha estrela guia: **tornar a vida mais fácil para desenvolvedores, operadores
 
 | Período | Cargo | Empresa |
 |---------|-------|---------|
-| Abr/2024 – Atualmente | **Principal Cloud Solution Architect** | Microsoft |
+| Abr/2024 – Atualmente | **Principal Cloud & AI Solutions Engineer** | Microsoft |
 | Jan/2023 – Mar/2024 | Senior Managed OpenShift Black Belt | Red Hat |
 | Dez/2019 – Jan/2023 | Senior Customer Engineer (Azure FastTrack) | Microsoft |
 | Jun/2019 – Dez/2019 | Azure Technical Trainer | Microsoft (Redmond, WA) |
