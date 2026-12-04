@@ -32,8 +32,9 @@ Alguém detalhista, com um desejo de fazer as coisas de maneira certa. Capaz de 
 
 ## O que eu faço?
 
-Sou um profissional de TI com **20+ anos de experiência**, trabalhando com infraestrutura, DevOps e computação em nuvem. Minhas áreas de foco incluem:
+Sou um profissional de TI com **20+ anos de experiência**, trabalhando com infraestrutura, DevOps, computação em nuvem e AI. Minhas áreas de foco incluem:
 
+- Infraestrutura de AI
 - Cloud Architecture & Operations
 - Kubernetes e AKS
 - Infraestrutura como Código
