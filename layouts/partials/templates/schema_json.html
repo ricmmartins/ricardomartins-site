@@ -23,8 +23,8 @@
     {
       "@type": "ListItem",
       "position": {{ add 1 $index }},
-      "name": {{ $bc_pg.Name | jsonify }},
-      "item": {{ $bc_pg.Permalink | jsonify }}
+      "name": {{ $bc_pg.Name | jsonify | safeJS }},
+      "item": {{ $bc_pg.Permalink | jsonify | safeJS }}
     }
     {{- end }}
 
@@ -33,8 +33,8 @@
     {
       "@type": "ListItem",
       "position": {{ len $bc_list }},
-      "name": {{ .Name | jsonify }},
-      "item": {{ .Permalink | jsonify }}
+      "name": {{ .Name | jsonify | safeJS }},
+      "item": {{ .Permalink | jsonify | safeJS }}
     }
   ]
 }
@@ -44,46 +44,46 @@
 {
   "@context": "https://schema.org",
   "@type": "BlogPosting",
-  "headline": {{ .Title | plainify | truncate 110 | jsonify }},
-  "name": {{ .Title | plainify | jsonify }},
-  "description": {{ with .Description | plainify }}{{ . | truncate 160 | jsonify }}{{ else }}{{ $.Summary | plainify | truncate 160 | jsonify }}{{ end }},
+  "headline": {{ .Title | plainify | truncate 110 | jsonify | safeJS }},
+  "name": {{ .Title | plainify | jsonify | safeJS }},
+  "description": {{ with .Description | plainify }}{{ . | truncate 160 | jsonify | safeJS }}{{ else }}{{ $.Summary | plainify | truncate 160 | jsonify | safeJS }}{{ end }},
   "keywords": [
     {{- if .Params.keywords }}
-    {{ range $i, $e := .Params.keywords }}{{ if $i }}, {{ end }}{{ $e | jsonify }}{{ end }}
+    {{ range $i, $e := .Params.keywords }}{{ if $i }}, {{ end }}{{ $e | jsonify | safeJS }}{{ end }}
     {{- else }}
-    {{ range $i, $e := .Params.tags }}{{ if $i }}, {{ end }}{{ $e | jsonify }}{{ end }}
+    {{ range $i, $e := .Params.tags }}{{ if $i }}, {{ end }}{{ $e | jsonify | safeJS }}{{ end }}
     {{- end }}
   ],
   "wordCount": {{ .WordCount }},
-  "inLanguage": {{ .Language.Lang | default "pt-BR" | jsonify }},
+  "inLanguage": {{ site.LanguageCode | default "pt-BR" | jsonify | safeJS }},
   {{- if .Params.cover.image }}
-  "image": {{ if (ne .Params.cover.relative true) }}{{ .Params.cover.image | absURL | jsonify }}{{ else }}{{ (path.Join .RelPermalink .Params.cover.image) | absURL | jsonify }}{{ end }},
+  "image": {{ if (ne .Params.cover.relative true) }}{{ .Params.cover.image | absURL | jsonify | safeJS }}{{ else }}{{ (path.Join .RelPermalink .Params.cover.image) | absURL | jsonify | safeJS }}{{ end }},
   {{- else }}
     {{- $images := partial "templates/_funcs/get-page-images" . -}}
     {{- with index $images 0 }}
-  "image": {{ .Permalink | jsonify }},
+  "image": {{ .Permalink | jsonify | safeJS }},
     {{- end }}
   {{- end }}
-  "datePublished": {{ .PublishDate.Format "2006-01-02T15:04:05-07:00" | jsonify }},
-  "dateModified": {{ .Lastmod.Format "2006-01-02T15:04:05-07:00" | jsonify }},
+  "datePublished": {{ .PublishDate.Format "2006-01-02T15:04:05-07:00" | jsonify | safeJS }},
+  "dateModified": {{ .Lastmod.Format "2006-01-02T15:04:05-07:00" | jsonify | safeJS }},
   {{- with (.Params.author | default site.Params.author) }}
   "author": {{- if (or (eq (printf "%T" .) "[]string") (eq (printf "%T" .) "[]interface {}")) }}
-  [{{- range $i, $v := . }}{{ if $i }}, {{ end }}{"@type": "Person", "name": {{ $v | jsonify }}}{{ end }}],
+  [{{- range $i, $v := . }}{{ if $i }}, {{ end }}{"@type": "Person", "name": {{ $v | jsonify | safeJS }}}{{ end }}],
   {{- else }}
-  {"@type": "Person", "name": {{ . | jsonify }}},
+  {"@type": "Person", "name": {{ . | jsonify | safeJS }}},
   {{- end }}
   {{- end }}
   "mainEntityOfPage": {
     "@type": "WebPage",
-    "@id": {{ .Permalink | jsonify }}
+    "@id": {{ .Permalink | jsonify | safeJS }}
   },
   "publisher": {
     "@type": "Person",
     "name": "Ricardo Martins",
-    "url": "https://ricardomartins.com.br",
+    "url": {{ site.Home.Permalink | jsonify | safeJS }},
     "logo": {
       "@type": "ImageObject",
-      "url": "https://ricardomartins.com.br/images/profile.png"
+      "url": {{ "images/profile.png" | absURL | jsonify | safeJS }}
     }
   }
 }
