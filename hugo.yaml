@@ -78,10 +78,10 @@ params:
   tocopen: false
 
   assets:
-    favicon: "/favicon.ico?v=2"
-    favicon16x16: "/favicon-16x16.png?v=2"
-    favicon32x32: "/favicon-32x32.png?v=2"
-    apple_touch_icon: "/apple-touch-icon.png?v=2"
+    favicon: "/favicon.ico?v=3"
+    favicon16x16: "/favicon-16x16.png?v=3"
+    favicon32x32: "/favicon-32x32.png?v=3"
+    apple_touch_icon: "/apple-touch-icon.png?v=3"
 
   label:
     text: "Ricardo Martins"
@@ -99,9 +99,10 @@ params:
     imageTitle: "Ricardo Martins"
     imageWidth: 150
     imageHeight: 150
-    headline: "Estude, crie e <mark>compartilhe</mark> infraestrutura de AI."
+    headline: "Estude. Crie. <mark>Documente.</mark>"
+    tagline: "Infraestrutura de AI, explicada na prática."
     role: "Principal Cloud & AI Solutions Engineer na Microsoft"
-    bio: "Escrevendo sobre infraestrutura desde 2005, cloud desde 2012 e AI desde 2024. Estude, crie, documente: crescemos quando compartilhamos."
+    bio: "Escrevendo sobre infraestrutura desde 2005, cloud desde 2012 e AI desde 2024. Crescemos quando compartilhamos."
     buttons:
       - name: "Posts"
         url: "/posts/"
