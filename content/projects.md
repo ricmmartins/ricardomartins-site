@@ -7,7 +7,7 @@ aliases:
   - /projects/
 summary: "Projetos, publicações e contribuições open-source"
 date: 2024-01-01
-lastmod: 2026-12-02
+lastmod: 2026-12-14
 ShowToc: true
 ShowBreadCrumbs: false
 ---
@@ -102,6 +102,7 @@ Série sobre como escolher modelos e serviços para aplicações de IA no Azure,
 - [Demystifying Microsoft Entra ID, Tenants and Azure Subscriptions](https://techcommunity.microsoft.com/t5/startups-at-microsoft/demystifying-microsoft-entra-id-tenants-and-azure-subscriptions/ba-p/4155261)
 
 **Networking e infraestrutura**
+- [Azure for AWS engineers: the concept differences that trip everyone up](https://techcommunity.microsoft.com/blog/startupsatmicrosoftblog/azure-for-aws-engineers-the-concept-differences-that-trip-everyone-up/4582085)
 - [Azure routing preference: A hidden lever for performance vs. cost trade-offs](https://techcommunity.microsoft.com/blog/startupsatmicrosoftblog/azure-routing-preference-a-hidden-lever-for-performance-vs-cost-trade-offs/4451425)
 - [Azure capacity planning: Quotas, reservations, VMSS instance mix, and compute fleet](https://techcommunity.microsoft.com/blog/startupsatmicrosoftblog/azure-capacity-planning-using-quotas-reservations-vmss-instance-mix-and-compute-/4464893)
 - [Azure Support Slack Bot on Azure Container Apps](https://techcommunity.microsoft.com/blog/startupsatmicrosoftblog/azure-support-slack-bot-on-azure-container-apps-production-ready-guide/4436423)
@@ -155,6 +156,7 @@ Série sobre como escolher modelos e serviços para aplicações de IA no Azure,
 | Exam AZ-400 (DevOps Solutions) | [aka.ms/az-400-training](https://aka.ms/az-400-training) |
 
 **Architecture Center**
+- [Map threats to your IT environment](https://learn.microsoft.com/en-us/azure/architecture/solution-ideas/articles/map-threats-it-environment) (responsável pela manutenção do artigo; atualização do conteúdo e dos diagramas em revisão)
 - [Implement an open-source jump server solution on Azure](https://learn.microsoft.com/en-us/azure/architecture/example-scenario/infrastructure/apache-guacamole)
 
 ---
