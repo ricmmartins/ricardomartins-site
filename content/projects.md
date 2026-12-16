@@ -7,7 +7,7 @@ aliases:
   - /projects/
 summary: "Projetos, publicações e contribuições open-source"
 date: 2024-01-01
-lastmod: 2026-12-14
+lastmod: 2026-12-16
 ShowToc: true
 ShowBreadCrumbs: false
 ---
@@ -22,6 +22,7 @@ O log completo e sempre atualizado está no [Activity Log](https://github.com/ri
 
 | Projeto | Descrição | Link |
 |---------|-----------|------|
+| onduty | Diagnóstico de servidores Linux em modo somente leitura, em um único binário. Achados com evidências, próximos passos sugeridos e explicações opcionais por AI, com modo offline | [opsonduty.github.io](https://opsonduty.github.io/) · [GitHub](https://github.com/opsonduty/onduty) |
 | AKS Learning | Do zero à produção no Azure Kubernetes Service. Networking, segurança, observabilidade, escalabilidade, GitOps, workloads AI/ML e boas práticas | [aks-learning.github.io](https://aks-learning.github.io/) |
 | Decodifica.Tech | Resumo diário em PT-BR das principais notícias de tecnologia, com curadoria de fontes internacionais. Cloud, IA, DevOps, segurança e engenharia de software — com podcast diário no Spotify | [decodifica.tech](https://decodifica.tech) |
 | Decode the Stack | Briefing diário de tecnologia em inglês, com curadoria de fontes internacionais, análise com IA e links às notícias originais. Cloud, IA, DevOps, segurança e engenharia de software — com podcast de três apresentadores no site e no Spotify. Projeto irmão do Decodifica.Tech, com edições geradas independentemente, não traduções | [decodethestack.com](https://decodethestack.com/) |
