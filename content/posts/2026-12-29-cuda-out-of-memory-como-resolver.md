@@ -2,7 +2,7 @@
 slug: "cuda-out-of-memory-como-resolver"
 title: "CUDA out of memory: como resolver e descobrir a causa"
 description: "Como resolver o erro CUDA out of memory: leia a mensagem, identifique em que momento o job cai e aplique a correção certa no treino, no fine-tuning ou no vLLM."
-date: 2027-01-05T08:00:00-03:00
+date: 2026-12-29T16:30:00-05:00
 categories:
   - AI
 tags:
