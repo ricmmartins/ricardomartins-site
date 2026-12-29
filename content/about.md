@@ -4,6 +4,7 @@ description: "Conheça Ricardo Martins — Principal Cloud & AI Solutions Engine
 layout: "single"
 url: "/sobre/"
 aliases:
+  - "/contato/"
   - /about/
 summary: "Sobre Ricardo Martins"
 date: 2008-01-01

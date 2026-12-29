@@ -51,6 +51,8 @@ jobs:
             --gc \
             --minify
 
+      - name: Check images
+        run: python3 scripts/check_images.py ricardomartins.com.br
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
         with:

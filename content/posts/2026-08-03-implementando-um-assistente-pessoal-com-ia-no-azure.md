@@ -1,6 +1,7 @@
 ---
 slug: "implementando-um-assistente-pessoal-com-ia-no-azure"
 aliases:
+  - "/personal-ai-assistant-on-azure/"
   - "/posts/implementando-um-assistente-pessoal-com-ia-no-azure/"
 title: "Implementando um assistente pessoal com IA no Azure, passo a passo"
 description: "Da arquitetura ao código: FastAPI, Azure OpenAI, Azure AI Search, Managed Identity, ferramentas com confirmação, Container Apps e observabilidade."
