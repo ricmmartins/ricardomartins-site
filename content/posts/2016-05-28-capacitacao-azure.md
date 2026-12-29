@@ -1,6 +1,7 @@
 ---
 slug: "capacitacao-azure"
 aliases:
+  - "/2016/05/28/capacitacao-azure/"
   - "/posts/capacitacao-azure/"
 title: 'Capacitação técnica no Microsoft Azure'
 date: '2016-05-28T21:05:25-04:00'

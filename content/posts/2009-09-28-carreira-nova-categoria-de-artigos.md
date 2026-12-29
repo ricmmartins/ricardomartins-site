@@ -1,6 +1,7 @@
 ---
 slug: "carreira-nova-categoria-de-artigos"
 aliases:
+  - "/2009/09/28/carreira-nova-categoria-de-artigos/"
   - "/posts/carreira-nova-categoria-de-artigos/"
 title: 'Carreira - nova categoria de artigos.'
 date: '2009-09-28T02:58:50-04:00'
@@ -19,6 +20,6 @@ Então pensei em por quê não explorar um pouco esta área?! É claro que eu n�
 
 Com essa nova categoria, pretendo dar mais uma vida ao site, explorando um pouco mais esta área. Sendo assim, espero também contar com a colaboração de todos, principalmente com os comentários!
 
-Para estrear a nova categoria, acabo de plubicar o artigo chamado “[Não tenha medo do sucesso](http://ricardomartins.com.br/nao-tenha-medo-do-sucesso/)“. Espero que seja útil.
+Para estrear a nova categoria, acabo de plubicar o artigo chamado “[Não tenha medo do sucesso](https://ricardomartins.com.br/nao-tenha-medo-do-sucesso/)“. Espero que seja útil.
 
 Até breve!

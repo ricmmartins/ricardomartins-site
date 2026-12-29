@@ -1,6 +1,7 @@
 ---
 slug: "pendrive-bootavel-com-ghost"
 aliases:
+  - "/2010/05/16/pendrive-bootavel-com-ghost/"
   - "/posts/pendrive-bootavel-com-ghost/"
 title: 'Pendrive Bootável com Ghost'
 date: '2010-05-16T17:11:01-04:00'

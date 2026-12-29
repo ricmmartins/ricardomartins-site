@@ -1,6 +1,7 @@
 ---
 slug: "voce-conhece-o-opendns"
 aliases:
+  - "/2008/12/07/voce-conhece-o-opendns/"
   - "/posts/voce-conhece-o-opendns/"
 title: 'Você conhece o OpenDNS ?'
 date: '2008-12-07T19:20:55-05:00'

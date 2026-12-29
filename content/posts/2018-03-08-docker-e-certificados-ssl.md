@@ -1,6 +1,7 @@
 ---
 slug: "docker-e-certificados-ssl"
 aliases:
+  - "/2018/03/08/docker-e-certificados-ssl/"
   - "/posts/docker-e-certificados-ssl/"
 title: 'Docker e certificados SSL'
 description: "Como habilitar SSL para aplicações Docker de forma rápida: proxy reverso Nginx com certificado. Dica prática e direta."

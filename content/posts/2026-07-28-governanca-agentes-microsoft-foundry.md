@@ -1,6 +1,6 @@
 ---
 slug: "governanca-agentes-microsoft-foundry"
-translationKey: "2026/07/28/agent-governance-microsoft-foundry"
+translationKey: "agent-governance-microsoft-foundry"
 title: "Governança de Agentes no Microsoft Foundry"
 description: "Como o Microsoft Foundry resolve identidade, RBAC, catálogo de tools e enforcement de políticas para agentes de IA em escala organizacional."
 date: 2026-07-28T10:00:00-04:00

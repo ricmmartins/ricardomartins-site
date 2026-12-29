@@ -1,6 +1,7 @@
 ---
 slug: "cuidado-com-o-habito-de-procrastinar"
 aliases:
+  - "/2010/02/18/cuidado-com-o-habito-de-procrastinar/"
   - "/posts/cuidado-com-o-habito-de-procrastinar/"
 title: 'Cuidado com o hábito de procrastinar'
 date: '2010-02-18T00:05:01-05:00'
@@ -23,4 +24,4 @@ Faça uma análise de seus afazeres para verificar se não desenvolveu (às veze
 
 É preciso ter a percepção que o famoso “do it now” (“faça agora”) dos americanos é um grande fator de sucesso profissional.
 
-Não se esqueça, [use o follow-up](http://ricardomartins.com.br/termine-o-que-comecar-use-o-follow-up/), e [escreva seus objetivos e metas](http://ricardomartins.com.br/2009/10/01/escreva-seus-objetivos-e-metas/).
+Não se esqueça, [use o follow-up](https://ricardomartins.com.br/termine-o-que-comecar-use-o-follow-up/), e [escreva seus objetivos e metas](https://ricardomartins.com.br/escreva-seus-objetivos-e-metas/).

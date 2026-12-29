@@ -1,6 +1,7 @@
 ---
 slug: "assistencia-remota-sem-convites"
 aliases:
+  - "/2010/09/07/assistencia-remota-sem-convites/"
   - "/posts/assistencia-remota-sem-convites/"
 title: 'Assistência Remota sem convites'
 date: '2010-09-07T18:19:10-04:00'

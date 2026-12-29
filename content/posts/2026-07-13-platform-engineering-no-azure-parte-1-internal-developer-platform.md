@@ -19,6 +19,7 @@ tags:
   - devops
 series:
   - "SRE no Azure"
+translationKey: "platform-engineering-azure-internal-developer-platform-part-1"
 ---
 
 Você já implementou SLIs, SLOs e Error Budgets, automatizou resposta a incidentes, validou resiliência com Engenharia de Caos e até conduziu investigações cross-cloud. Mas quando um novo desenvolvedor entra no time e precisa provisionar um ambiente completo para começar a codar, quanto tempo leva? Dias? Semanas? Se a resposta for mais que minutos, você tem um problema de plataforma.

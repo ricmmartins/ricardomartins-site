@@ -1,6 +1,7 @@
 ---
 slug: "aprenda-sempre"
 aliases:
+  - "/2009/10/05/aprenda-sempre/"
   - "/posts/aprenda-sempre/"
 title: 'Aprenda sempre'
 date: '2009-10-05T09:39:00-04:00'

@@ -1,6 +1,7 @@
 ---
 slug: "nao-tenha-medo-do-sucesso"
 aliases:
+  - "/2009/09/28/nao-tenha-medo-do-sucesso/"
   - "/posts/nao-tenha-medo-do-sucesso/"
 title: 'Não tenha medo do sucesso'
 date: '2009-09-28T02:35:14-04:00'

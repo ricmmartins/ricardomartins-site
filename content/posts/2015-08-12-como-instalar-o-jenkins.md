@@ -1,6 +1,7 @@
 ---
 slug: "como-instalar-o-jenkins"
 aliases:
+  - "/2015/08/12/como-instalar-o-jenkins/"
   - "/posts/como-instalar-o-jenkins/"
 title: 'Como instalar o Jenkins'
 date: '2015-08-12T14:53:20-04:00'

@@ -1,6 +1,7 @@
 ---
 slug: "acessando-o-mysql-remotamente-via-gui"
 aliases:
+  - "/2012/06/21/acessando-o-mysql-remotamente-via-gui/"
   - "/posts/acessando-o-mysql-remotamente-via-gui/"
 title: 'Como acessar o Mysql remotamente via GUI (Graphical User Interface)'
 date: '2012-06-21T12:13:23-04:00'

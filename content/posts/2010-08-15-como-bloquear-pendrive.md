@@ -1,6 +1,7 @@
 ---
 slug: "como-bloquear-pendrive"
 aliases:
+  - "/2010/08/15/como-bloquear-pendrive/"
   - "/posts/como-bloquear-pendrive/"
 title: 'Como bloquear pendrive'
 date: '2010-08-15T21:18:38-04:00'
@@ -12,7 +13,7 @@ description: "Há algum tempo atrás eu mostrei aqui no blog um método para blo
 ---
 
 Há algum tempo atrás eu mostrei aqui no blog um método para bloquear pendrives e discos USB. Na época cheguei a colocar no título do post a descrição dizendo que era um método fácil, fácil…  
-Este post você pode conferir aqui: <http://ricardomartins.com.br/bloqueando-pendrives-no-windows-facil-facil/>
+Este post você pode conferir aqui: <https://ricardomartins.com.br/bloqueando-pendrives-no-windows-facil-facil/>
 
 Realmente é uma forma simples, porém requer certo esforço administrativo. Recentemente eu descobrí um utilitário que torna a tarefa mais simples ainda. Ele faz a mesma coisa citada no post linkado acima, porém você só precisa de um clique para ele bloquear (fazendo todo o procedimento de remover permissões dos arquivos usbstor.inf, usbstor.pnf e usbstor.sys e a alteração no registro) e outro clique para desbloquear.
 

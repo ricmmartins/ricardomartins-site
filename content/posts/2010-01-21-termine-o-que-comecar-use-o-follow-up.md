@@ -1,6 +1,7 @@
 ---
 slug: "termine-o-que-comecar-use-o-follow-up"
 aliases:
+  - "/2010/01/21/termine-o-que-comecar-use-o-follow-up/"
   - "/posts/termine-o-que-comecar-use-o-follow-up/"
 title: 'Termine o que começar: use o follow-up'
 date: '2010-01-21T23:30:56-05:00'

@@ -1,6 +1,7 @@
 ---
 slug: "coreos-como-realizar-a-instalacao-basica"
 aliases:
+  - "/2015/07/02/coreos-como-realizar-a-instalacao-basica/"
   - "/posts/coreos-como-realizar-a-instalacao-basica/"
 title: 'CoreOS: Como realizar a instalação básica em cluster'
 date: '2015-07-02T15:30:56-04:00'
@@ -8,12 +9,12 @@ tags:
     - linux
 categories:
     - Linux
-description: "[](/wp-content/uploads/2015/05/coreos-logo.png) Conforme prometido, neste post vou mostrar a instalação do CoreOS fazendo uma continuação deste post"
+description: "Conforme prometido, neste post vou mostrar a instalação do CoreOS fazendo uma continuação deste post"
 ---
 
 [![coreos-logo](/wp-content/uploads/2015/05/coreos-logo-300x116.png)](/wp-content/uploads/2015/05/coreos-logo.png)
 
-Conforme prometido, neste post vou mostrar a instalação do CoreOS fazendo uma continuação [deste post,](http://www.ricardomartins.com.br/coreos-o-que-e-e-como-funciona/) porém de forma mais prática mostrando os passos para instalação e configuração básica de um ambiente rodando em cluster.
+Conforme prometido, neste post vou mostrar a instalação do CoreOS fazendo uma continuação [deste post,](https://ricardomartins.com.br/coreos-o-que-e-e-como-funciona/) porém de forma mais prática mostrando os passos para instalação e configuração básica de um ambiente rodando em cluster.
 
 Vou simular uma instalação Bare Metal através do VirtualBox. Note que no site do CoreOS estão relacionadas diversas opções de instalação para todo tipo de ambiente, seja Bare Metal (PXE, iPXE, diretamente em disco), em serviços Cloud (Amazon, Digital Ocean, Azure, Rackspace) ou em plataformas de virtualizalção (Vagrant, VMWare, QEUMU, OpenStack, Eucalyptus, etc). Para cada uma forma de instalação, existem modos diferentes de instalação.
 

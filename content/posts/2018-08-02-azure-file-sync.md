@@ -1,6 +1,7 @@
 ---
 slug: "azure-file-sync"
 aliases:
+  - "/2018/08/02/azure-file-sync/"
   - "/posts/azure-file-sync/"
 title: 'Azure File Sync'
 description: "Overview e tutorial em vídeo do Azure File Sync: como configurar a sincronização de arquivos entre servidores on-premises e Azure."

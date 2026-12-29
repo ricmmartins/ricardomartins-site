@@ -1,6 +1,7 @@
 ---
 slug: "instalando-a-ferramenta-lrzsz"
 aliases:
+  - "/2013/08/09/instalando-a-ferramenta-lrzsz/"
   - "/posts/instalando-a-ferramenta-lrzsz/"
 title: 'Instalando a ferramenta lrzsz do protocolo ZModem'
 date: '2013-08-09T18:21:07-04:00'

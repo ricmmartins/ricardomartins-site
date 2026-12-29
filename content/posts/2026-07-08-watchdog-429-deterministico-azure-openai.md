@@ -1,6 +1,6 @@
 ---
 slug: "watchdog-429-deterministico-azure-openai"
-translationKey: "2026/07/08/deterministic-429-watchdog-azure-openai"
+translationKey: "deterministic-429-watchdog-azure-openai"
 title: "Construindo um Watchdog 429 Determinístico para Azure OpenAI"
 description: "Um servidor MCP que detecta tendências de consumo de tokens antes do 429 acontecer, sem LLM, só métricas e um cron job."
 date: 2026-07-08T10:00:00-04:00

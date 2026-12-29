@@ -1,6 +1,7 @@
 ---
 slug: "rsync-no-windows"
 aliases:
+  - "/2009/08/09/rsync-no-windows/"
   - "/posts/rsync-no-windows/"
 title: 'Rsync no Windows'
 date: '2009-08-09T23:33:54-04:00'

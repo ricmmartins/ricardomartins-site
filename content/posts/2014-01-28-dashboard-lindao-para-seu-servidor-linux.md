@@ -1,6 +1,7 @@
 ---
 slug: "dashboard-lindao-para-seu-servidor-linux"
 aliases:
+  - "/2014/01/28/dashboard-lindao-para-seu-servidor-linux/"
   - "/posts/dashboard-lindao-para-seu-servidor-linux/"
 
 title: 'Instalando um dashboard lindão para seu servidor linux'

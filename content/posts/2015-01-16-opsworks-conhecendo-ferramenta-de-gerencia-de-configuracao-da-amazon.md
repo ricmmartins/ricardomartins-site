@@ -1,6 +1,7 @@
 ---
 slug: "opsworks-conhecendo-ferramenta-de-gerencia-de-configuracao-da-amazon"
 aliases:
+  - "/2015/01/16/opsworks-conhecendo-ferramenta-de-gerencia-de-configuracao-da-amazon/"
   - "/posts/opsworks-conhecendo-ferramenta-de-gerencia-de-configuracao-da-amazon/"
 title: 'OpsWorks: Conhecendo a ferramenta de gerência de configuração da Amazon - Parte I/III'
 date: '2015-01-16T13:38:49-05:00'
@@ -11,7 +12,7 @@ tags:
     - opsworks
 categories:
     - AWS
-description: "[](/wp-content/uploads/2015/01/AWS_OpsWorks-512x320-1.png) Olá pessoal, este artigo sobre o OpsWorks está muito relacionado com o tema gerência de"
+description: "Olá pessoal, este artigo sobre o OpsWorks está muito relacionado com o tema gerência de"
 ---
 
 [![AWS_OpsWorks-512x320](/wp-content/uploads/2015/01/AWS_OpsWorks-512x320-1.png)](/wp-content/uploads/2015/01/AWS_OpsWorks-512x320-1.png)

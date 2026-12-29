@@ -1,6 +1,7 @@
 ---
 slug: "voce-e-um-nerd"
 aliases:
+  - "/2010/12/17/voce-e-um-nerd/"
   - "/posts/voce-e-um-nerd/"
 title: 'Você é um nerd?'
 date: '2010-12-17T22:39:36-05:00'

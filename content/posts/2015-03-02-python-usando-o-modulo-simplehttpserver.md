@@ -1,6 +1,7 @@
 ---
 slug: "python-usando-o-modulo-simplehttpserver"
 aliases:
+  - "/2015/03/02/python-usando-o-modulo-simplehttpserver/"
   - "/posts/python-usando-o-modulo-simplehttpserver/"
 id: 5364
 title: 'Python: Usando o módulo SimpleHTTPServer'

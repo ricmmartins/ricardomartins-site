@@ -1,6 +1,7 @@
 ---
 slug: "entendendo-o-ipv6"
 aliases:
+  - "/2009/01/01/entendendo-o-ipv6/"
   - "/posts/entendendo-o-ipv6/"
 title: 'Entendendo o IPV6'
 date: '2009-01-01T03:06:33-05:00'

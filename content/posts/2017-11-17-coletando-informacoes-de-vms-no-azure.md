@@ -1,6 +1,7 @@
 ---
 slug: "coletando-informacoes-de-vms-no-azure"
 aliases:
+  - "/2017/11/17/coletando-informacoes-de-vms-no-azure/"
   - "/posts/coletando-informacoes-de-vms-no-azure/"
 title: 'Coletando informações de VMs no Azure'
 date: '2017-11-17T12:01:03-05:00'

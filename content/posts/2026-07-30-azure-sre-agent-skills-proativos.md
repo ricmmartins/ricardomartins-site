@@ -14,6 +14,7 @@ tags:
   - site-reliability-engineering
   - operacoes-proativas
   - skills-customizados
+translationKey: "azure-sre-agent-proactive-skills"
 ---
 
 # De bombeiro a engenheiro de plataforma: skills customizados para o Azure SRE Agent

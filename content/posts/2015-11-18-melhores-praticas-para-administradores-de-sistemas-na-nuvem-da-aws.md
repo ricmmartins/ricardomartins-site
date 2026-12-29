@@ -1,6 +1,7 @@
 ---
 slug: "melhores-praticas-para-administradores-de-sistemas-na-nuvem-da-aws"
 aliases:
+  - "/2015/11/18/melhores-praticas-para-administradores-de-sistemas-na-nuvem-da-aws/"
   - "/posts/melhores-praticas-para-administradores-de-sistemas-na-nuvem-da-aws/"
 title: 'Melhores práticas para administradores de sistemas na nuvem da AWS'
 date: '2015-11-18T21:20:30-05:00'

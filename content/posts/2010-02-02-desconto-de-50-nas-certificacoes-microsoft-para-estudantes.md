@@ -1,6 +1,7 @@
 ---
 slug: "desconto-de-50-nas-certificacoes-microsoft-para-estudantes"
 aliases:
+  - "/2010/02/02/desconto-de-50-nas-certificacoes-microsoft-para-estudantes/"
   - "/posts/desconto-de-50-nas-certificacoes-microsoft-para-estudantes/"
 title: 'Desconto de 50% nas Certificações Microsoft para Estudantes'
 date: '2010-02-02T20:30:10-05:00'
@@ -8,7 +9,7 @@ tags:
     - certificação
 categories:
     - Carreira
-description: "[](/wp-content/uploads/2010/02/Prometric-Student-Priced-Exams4.jpg) Você sabia? Desde Novembro/2009 a Microsoft está com uma promoção oferecendo 50% de"
+description: "Você sabia? Desde Novembro/2009 a Microsoft está com uma promoção oferecendo 50% de"
 ---
 
 [![Prometric Student Priced Exams[4]](/wp-content/uploads/2010/02/Prometric-Student-Priced-Exams4.jpg "Prometric Student Priced Exams[4]")](/wp-content/uploads/2010/02/Prometric-Student-Priced-Exams4.jpg)

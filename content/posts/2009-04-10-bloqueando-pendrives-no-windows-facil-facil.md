@@ -1,6 +1,7 @@
 ---
 slug: "bloqueando-pendrives-no-windows-facil-facil"
 aliases:
+  - "/2009/04/10/bloqueando-pendrives-no-windows-facil-facil/"
   - "/posts/bloqueando-pendrives-no-windows-facil-facil/"
 title: 'Bloqueando pendrives no Windows fácil, fácil'
 date: '2009-04-10T18:08:38-04:00'

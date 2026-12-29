@@ -1,6 +1,7 @@
 ---
 slug: "aproveite-mais-o-google-search"
 aliases:
+  - "/2009/04/10/aproveite-mais-o-google-search/"
   - "/posts/aproveite-mais-o-google-search/"
 title: 'Aproveite mais o Google Search'
 date: '2009-04-10T17:15:18-04:00'

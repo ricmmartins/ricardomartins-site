@@ -1,6 +1,7 @@
 ---
 slug: "bash-script-para-hardening-de-servidores-linux"
 aliases:
+  - "/2014/03/13/bash-script-para-hardening-de-servidores-linux/"
   - "/posts/bash-script-para-hardening-de-servidores-linux/"
 title: 'Bash script para hardening de servidores linux'
 date: '2014-03-13T14:22:57-04:00'

@@ -1,6 +1,7 @@
 ---
 slug: "o-problema-esta-em-voce-ou-no-mercado"
 aliases:
+  - "/2015/07/11/o-problema-esta-em-voce-ou-no-mercado/"
   - "/posts/o-problema-esta-em-voce-ou-no-mercado/"
 title: 'O problema está em você ou no mercado?'
 date: '2015-07-11T02:14:41-04:00'
@@ -8,7 +9,7 @@ tags:
     - carreira
 categories:
     - Carreira
-description: "[](/wp-content/uploads/2015/07/Personal-development-plan-template.jpg) Este texto é uma conversa franca, um desabafo fruto de reflexões pessoais. Conversa"
+description: "Este texto é uma conversa franca, um desabafo fruto de reflexões pessoais. Conversa"
 ---
 
 [![Personal-development-plan-template](/wp-content/uploads/2015/07/Personal-development-plan-template-300x200.jpg)](/wp-content/uploads/2015/07/Personal-development-plan-template.jpg)

@@ -1,6 +1,7 @@
 ---
 slug: "webinar-sobre-computacao-em-nuvem-e-aws"
 aliases:
+  - "/2015/07/06/webinar-sobre-computacao-em-nuvem-e-aws/"
   - "/posts/webinar-sobre-computacao-em-nuvem-e-aws/"
 title: 'Webinar sobre Computação em Nuvem e AWS'
 date: '2015-07-06T21:13:52-04:00'
@@ -10,7 +11,7 @@ tags:
     - aws
 categories:
     - AWS
-description: "[](/wp-content/uploads/2015/02/Introtoec2vid_2.jpg) Estou finalizando os preparativos para a realização do meu primeiro webinar onde vou fazer uma"
+description: "Estou finalizando os preparativos para a realização do meu primeiro webinar onde vou fazer uma"
 ---
 
 [![treinamento-cloud](/wp-content/uploads/2015/02/Introtoec2vid_2-300x168.jpg)](/wp-content/uploads/2015/02/Introtoec2vid_2.jpg)

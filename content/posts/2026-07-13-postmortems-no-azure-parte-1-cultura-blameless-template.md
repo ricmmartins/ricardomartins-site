@@ -19,6 +19,7 @@ tags:
   - observabilidade
 series:
   - "SRE no Azure"
+translationKey: "postmortems-azure-blameless-incident-analysis-part-1"
 ---
 
 Você já automatizou alertas e runbooks, definiu SLIs, SLOs e Error Budgets e validou resiliência com Engenharia de Caos. Mas quando o incidente termina, o que acontece? Na maioria das organizações, nada. O alerta é resolvido e todo mundo segue a vida. Até o mesmo problema voltar.

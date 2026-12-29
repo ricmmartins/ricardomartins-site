@@ -1,6 +1,7 @@
 ---
 slug: "tudo-sobre-o-ssh-parte-1"
 aliases:
+  - "/2009/04/10/tudo-sobre-o-ssh-parte-1/"
   - "/posts/tudo-sobre-o-ssh-parte-1/"
 title: 'Tudo sobre o SSH'
 date: '2009-04-10T17:39:51-04:00'

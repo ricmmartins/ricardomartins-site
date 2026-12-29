@@ -16,6 +16,7 @@ tags:
   - agents
 series:
   - "AI por dentro: de tokens a agents"
+translationKey: "how-mcp-works-the-protocol-connecting-agents-to-the-world"
 ---
 
 Cada vez que um agent precisa acessar um novo data source, alguém escreve uma integração custom. GitHub? Integração custom. Jira? Integração custom. Azure Monitor? Integração custom. Banco de dados? Mais uma.

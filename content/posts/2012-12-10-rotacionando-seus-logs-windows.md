@@ -1,6 +1,7 @@
 ---
 slug: "rotacionando-seus-logs-windows"
 aliases:
+  - "/2012/12/10/rotacionando-seus-logs-windows/"
   - "/posts/rotacionando-seus-logs-windows/"
 title: 'Rotacionando seus logs no Windows'
 date: '2012-12-10T11:14:32-05:00'
@@ -17,7 +18,7 @@ Simples: Compacte tudo e envie para o S3 na Amazon de forma automatizada!
 
 Para esta atividade, eu utilizarei duas ferramentas:
 
-**– Forfiles:** uma ferramenta nativa em versões do Windows posteriores ao 7. Mais detalhes sobre ele, você encontra em um post antigo aqui do blog: <http://ricardomartins.com.br/2011/04/01/exluir-arquivos-com-mais-de-x-dias-de-idade/>
+**– Forfiles:** uma ferramenta nativa em versões do Windows posteriores ao 7. Mais detalhes sobre ele, você encontra em um post antigo aqui do blog: <https://ricardomartins.com.br/exluir-arquivos-com-mais-de-x-dias-de-idade/>
 
 – **S3 Command Line Utility**: ferramenta para enviar arquivos para o S3 via linha de comando. Você encontra ele aqui: <http://s3.codeplex.com/>
 

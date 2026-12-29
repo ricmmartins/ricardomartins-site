@@ -1,6 +1,7 @@
 ---
 slug: "slides-awsome-day-rio-de-janeiro"
 aliases:
+  - "/2014/09/16/slides-awsome-day-rio-de-janeiro/"
   - "/posts/slides-awsome-day-rio-de-janeiro/"
 
 title: 'AWS: Slides do evento AWSomeday no Rio de Janeiro'

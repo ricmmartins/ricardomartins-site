@@ -1,6 +1,6 @@
 ---
 slug: "mcp-e-agentes-101-para-engenheiros-de-infra"
-translationKey: "2026/07/01/mcp-and-agents-101-for-infra-engineers"
+translationKey: "mcp-and-agents-101-for-infra-engineers"
 title: "MCP e Agentes de IA 101 para Engenheiros de Infraestrutura"
 description: "O que é MCP, como agentes de IA funcionam e o que muda operacionalmente, explicado para profissionais de infra/SRE com um exemplo real no AKS."
 date: 2026-07-01T10:00:00-04:00

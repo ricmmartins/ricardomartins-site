@@ -19,6 +19,7 @@ tags:
   - observabilidade
 series:
   - "SRE no Azure"
+translationKey: "platform-engineering-azure-governance-observability-security-part-2"
 ---
 
 Na [Parte 1](/platform-engineering-azure-internal-developer-platform-parte-1/), montamos a base do Internal Developer Platform: Dev Center, templates Bicep para provisionamento self-service e AKS como runtime compartilhado com multi-tenancy. Aqui entram as camadas que deixam a plataforma segura, observável e governada.

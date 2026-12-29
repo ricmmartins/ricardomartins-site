@@ -1,6 +1,7 @@
 ---
 slug: "sandcat-scanner-de-vulnerabilidades-de-sistemas-e-servidores-web"
 aliases:
+  - "/2009/04/10/sandcat-scanner-de-vulnerabilidades-de-sistemas-e-servidores-web/"
   - "/posts/sandcat-scanner-de-vulnerabilidades-de-sistemas-e-servidores-web/"
 id: 821
 title: 'Sandcat - Scanner de vulnerabilidades de sistemas e servidores web'

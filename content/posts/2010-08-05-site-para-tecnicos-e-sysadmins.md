@@ -1,6 +1,7 @@
 ---
 slug: "site-para-tecnicos-e-sysadmins"
 aliases:
+  - "/2010/08/05/site-para-tecnicos-e-sysadmins/"
   - "/posts/site-para-tecnicos-e-sysadmins/"
 title: 'Site para técnicos e sysadmins'
 date: '2010-08-05T22:40:05-04:00'

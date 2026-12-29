@@ -16,6 +16,7 @@ tags:
   - retrieval
 series:
   - "AI por dentro: de tokens a agents"
+translationKey: "how-rag-works-from-theory-to-pipeline"
 ---
 
 O VP de produto chega na daily: "Quero que o chatbot responda perguntas sobre nossa documentação interna. Tem 2000 páginas de runbooks, políticas, e procedimentos. O ChatGPT não sabe nada disso."

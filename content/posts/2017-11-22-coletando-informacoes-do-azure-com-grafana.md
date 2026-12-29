@@ -1,6 +1,7 @@
 ---
 slug: "coletando-informacoes-do-azure-com-grafana"
 aliases:
+  - "/2017/11/22/coletando-informacoes-do-azure-com-grafana/"
   - "/posts/coletando-informacoes-do-azure-com-grafana/"
 title: 'Coletando informações do Azure com Grafana'
 date: '2017-11-22T02:14:33-05:00'

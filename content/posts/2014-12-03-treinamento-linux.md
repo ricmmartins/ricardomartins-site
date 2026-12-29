@@ -1,6 +1,7 @@
 ---
 slug: "treinamento-linux"
 aliases:
+  - "/2014/12/03/treinamento-linux/"
   - "/posts/treinamento-linux/"
 title: 'Linux: Treinamento à distância com instâncias da Amazon'
 date: '2014-12-03T17:21:31-05:00'
