@@ -87,7 +87,7 @@ GPU cobra por hora ligada, com ou sem job. Tag, alerta de orçamento e desligame
 
 | O que você vê | Primeira suspeita | O que rodar |
 |---|---|---|
-| `CUDA out of memory` | Batch, tamanho da sequência ou conta de memória errada | `nvidia-smi` |
+| [`CUDA out of memory`](/cuda-out-of-memory-como-resolver/) | Batch, tamanho da sequência ou conta de memória errada | `nvidia-smi` |
 | Pod com GPU em `Pending` | Toleration, quota ou limite do autoscaler | `kubectl describe pod` |
 | `couldn't communicate with the NVIDIA driver` | Driver quebrado depois de atualizar o kernel | `dkms status` |
 | HTTP 429 no Azure OpenAI | Limite de tokens ou de requisições por minuto | Os headers da resposta |
