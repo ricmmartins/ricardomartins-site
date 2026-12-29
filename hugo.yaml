@@ -122,7 +122,7 @@ params:
       items:
         - { name: "K8s Hackathon", note: "20 desafios, CKA + CKAD + CKS", url: "https://k8shackathon.com" }
         - { name: "Linux Hackathon", note: "O 1º hackathon de Linux by Microsoft", url: "https://linuxhackathon.com" }
-        - { name: "Azure Cert Prep", note: "327 desafios práticos, 5 exames", url: "https://azurecertprep.github.io/" }
+        - { name: "Azure Cert Prep", note: "327 desafios práticos, 8 exames", url: "https://azurecertprep.github.io/" }
         - { name: "PTU Calculator", note: "PAYGO x PTU no Azure OpenAI", url: "https://ptucalc.com" }
         - { name: "Startup-Scale Landing Zone", note: "Landing zone em menos de 1 hora", url: "https://startupscalelanding.zone" }
         - { name: "Azure SRE Agent Skills", note: "8 skills de operação proativa", url: "https://github.com/ricmmartins/azure-sre-agent-skills" }
