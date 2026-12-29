@@ -33,7 +33,7 @@ O log completo e sempre atualizado está no [Activity Log](https://github.com/ri
 | K8s Hackathon | Hackathon hands-on de Kubernetes. 20 desafios cobrindo 100% dos domínios CKA + CKAD + CKS | [k8shackathon.com](https://k8shackathon.com) |
 | Linux Hackathon | O 1º hackathon de Linux by Microsoft, parte do programa oficial "What The Hack" | [linuxhackathon.com](https://linuxhackathon.com) |
 | PTU Calculator | Estimador de PTU para Azure OpenAI. Compara PAYGO, PTU e modelos híbridos de pricing | [ptucalc.com](https://ptucalc.com) |
-| Azure Cert Prep | 327 desafios hands-on cobrindo 5 exames de certificação Microsoft (AZ-900, AZ-104, AZ-305, AZ-400, SC-500). 100% de cobertura dos exames com comandos validados, cenários break-and-fix e labs com um clique no GitHub Codespaces. Gratuito e open-source | [azurecertprep.github.io](https://azurecertprep.github.io/) |
+| Azure Cert Prep | 327 desafios hands-on cobrindo 8 exames de certificação Microsoft (AZ-900, AZ-104, AZ-305, AZ-400, AZ-700, SC-500, AI-901, AI-103). 100% de cobertura dos exames com comandos validados, cenários break-and-fix e labs com um clique no GitHub Codespaces. Gratuito e open-source | [azurecertprep.github.io](https://azurecertprep.github.io/) |
 | Azure Governance Made Simple | Ebook com 30 capítulos sobre identidade, policy, IaC, custo, observabilidade e governança em escala | [azgovernance.com](https://azgovernance.com) |
 | Startup-Scale Landing Zone | Landing Zone opinada para startups no Azure. Deploy em menos de 1 hora (Bicep + Terraform) | [startupscalelanding.zone](https://startupscalelanding.zone) |
 | AKS Newsletter | Curadoria mensal de novidades do Azure Kubernetes Service | [aksnewsletter.com](https://aksnewsletter.com) |
