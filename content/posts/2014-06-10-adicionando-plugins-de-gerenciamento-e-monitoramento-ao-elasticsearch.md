@@ -53,7 +53,7 @@ Agora vamos expandir todos os filtros
 
 [![marvel2](/media/marvel2.png)](/media/marvel2.png)
 
-[![marvel3](marvel3.png)](/media/marvel3.png)
+[![marvel3](/media/marvel3.png)](/media/marvel3.png)
 
 [![marvel4](/media/marvel4.png)](/media/marvel4.png)
 
@@ -63,7 +63,7 @@ Note que o nome do node na imagem acima mudou de Stick para Trump. Isto é apena
 
 [![marvel6](/media/marvel6.png)](/media/marvel6.png)
 
-[![marvel7](/media/marvel71.png)](/media/marvel71.png)
+[![marvel7](/media/marvel7.png)](/media/marvel7.png)
 
 [![marvel8](/media/marvel8.png)](/media/marvel8.png)
 

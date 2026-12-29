@@ -44,13 +44,13 @@ Aqui você deve informar seu Access Key ID, Secret Access Key e seu AWS Account 
 
 Assim que abrir a url, você verá a tela abaixo:
 
-[![asgard](wp-content/uploads/2013/05/19-1024x611.png)](/wp-content/uploads/2013/05/19.png)
+[![asgard](/wp-content/uploads/2013/05/19-1024x611.png)](/wp-content/uploads/2013/05/19.png)
 
 Em alguns instantes será exibido os campos que devem ser preenchidos com as informações da sua conta.
 
 Depois de preencher os campos, você verá a tela abaixo:
 
-[![2](wp-content/uploads/2013/05/2-1024x611.png)](/wp-content/uploads/2013/05/2.png)
+[![2](/wp-content/uploads/2013/05/2-1024x611.png)](/wp-content/uploads/2013/05/2.png)
 
 Visualizando minha instância:
 
@@ -58,7 +58,7 @@ Visualizando minha instância:
 
 Clicando no “Instance ID” em azul acima, vamos para a próxima tela com todos os detalhes sobre ela.
 
-[![4](/wp-content/uploads/2013/05/4-1024x611.png)](h/wp-content/uploads/2013/05/4.png)
+[![4](/wp-content/uploads/2013/05/4-1024x611.png)](/wp-content/uploads/2013/05/4.png)
 
 Gostou? Tá esperando o que pra testar também?
 
