@@ -3,8 +3,8 @@ slug: "seguranca-para-ai-ameacas-que-seu-firewall-nao-pega"
 translationKey: "security-for-ai-threats-your-firewall-wont-catch"
 aliases:
   - "/posts/seguranca-para-ai-ameacas-que-seu-firewall-nao-pega/"
-title: "Segurança para AI: ameaças que seu firewall não pega"
-description: "Prompt injection é o SQL injection do mundo AI. Managed identities, private endpoints, Key Vault, RBAC e as defesas que você precisa além do WAF tradicional."
+title: "Segurança para IA: ameaças que seu firewall não pega"
+description: "Prompt injection é o SQL injection do mundo da IA. Managed identities, private endpoints, Key Vault, RBAC e as defesas que você precisa além do WAF tradicional."
 date: 2026-05-21T10:00:00-04:00
 categories:
   - AI
@@ -24,7 +24,7 @@ series:
 
 Oitavo post da série. No [anterior](/monitoramento-e-observabilidade-para-ai/), aprendemos que dashboard verde não garante modelo saudável. Agora: as ameaças que seu WAF não vai pegar.
 
-**tl;dr:** Em AI, auth, rede e firewall não bastam. Você precisa controlar identidade, dados acessados pelo modelo e exfiltração na própria resposta.
+**tl;dr:** Em IA, auth, rede e firewall não bastam. Você precisa controlar identidade, dados acessados pelo modelo e exfiltração na própria resposta.
 
 ## O chatbot que sabia demais
 
@@ -36,9 +36,9 @@ Em duas semanas, alguém do jurídico descobre que crafting prompts específicos
 
 Suas regras de firewall estão perfeitas. NSGs apertados. Key Vault trancado. E dados sensíveis saíram pela porta da frente através de uma conversa em linguagem natural.
 
-**Tradução infra ↔ AI:** Prompt injection em AI é o parente direto do SQL injection. Entrada não confiável vira instrução. E isso não se resolve com uma trava só, mas com defense in depth.
+**Tradução infra ↔ IA:** Prompt injection em IA é o parente direto do SQL injection. Entrada não confiável vira instrução. E isso não se resolve com uma trava só, mas com defense in depth.
 
-## O mapa de ameaças em AI
+## O mapa de ameaças em IA
 
 | Ameaça | Como funciona | Por que controles tradicionais não pegam |
 |--------|--------------|----------------------------------------|
@@ -49,7 +49,7 @@ Suas regras de firewall estão perfeitas. NSGs apertados. Key Vault trancado. E 
 | **Cost abuse** | Client malicioso/misconfigured gera milhares de requests | Autenticação válida, endpoint válido |
 | **Jailbreaking** | Bypass de safety filters via role-playing/framing | Não viola nenhuma regra de firewall |
 
-> **Cuidado:** As ameaças AI mais perigosas não disparam alertas de segurança tradicionais. Prompt injection que exfiltra dados parece uma chamada API normal: auth válida, endpoint válido, response code válido. Seu IDS não vai flagar. Seu WAF não vai bloquear.
+> **Cuidado:** As ameaças de IA mais perigosas não disparam alertas de segurança tradicionais. Prompt injection que exfiltra dados parece uma chamada API normal: auth válida, endpoint válido, response code válido. Seu IDS não vai flagar. Seu WAF não vai bloquear.
 
 ## Identity e access control
 
@@ -58,7 +58,7 @@ Suas regras de firewall estão perfeitas. NSGs apertados. Key Vault trancado. E 
 Managed identities eliminam o failure mode mais comum: alguém hardcodando API key em código, config file ou environment variable.
 
 ```bash
-# Criar user-assigned managed identity pro workload AI
+# Criar user-assigned managed identity pro workload de IA
 az identity create \
   --name id-ai-workload \
   --resource-group rg-ai-prod \
@@ -80,7 +80,7 @@ az role assignment create \
   --scope /subscriptions/{sub}/resourceGroups/rg-ai-prod/providers/Microsoft.CognitiveServices/accounts/aoai-prod
 ```
 
-### RBAC roles pra recursos AI
+### RBAC roles pra recursos de IA
 
 | Recurso | Role | Concede | Usar quando |
 |---------|------|---------|-------------|
@@ -164,11 +164,11 @@ az aks addon update \
 
 Com isso, o driver volta no Key Vault a cada 120 segundos. Quando o secret muda, o volume montado é atualizado sem precisar recriar o pod.
 
-> **Nunca use storage account keys pra workloads AI.** Keys dão acesso full ao account inteiro. Se vazar, blast radius é tudo. Sempre use managed identity com roles RBAC específicas como `Storage Blob Data Reader`.
+> **Nunca use storage account keys pra workloads de IA.** Keys dão acesso full ao account inteiro. Se vazar, blast radius é tudo. Sempre use managed identity com roles RBAC específicas como `Storage Blob Data Reader`.
 
 ## Network security
 
-### Private endpoints pra serviços AI
+### Private endpoints pra serviços de IA
 
 Tudo que suporta Private Link deve usar. Private endpoints colocam a interface de rede do serviço dentro da sua VNet e tiram a exposição pública da jogada. O tráfego fica no backbone Azure, mas não esqueça do DNS privado, senão a rota bonita no diagrama não funciona no mundo real.
 
@@ -206,9 +206,11 @@ Não exponha Azure OpenAI diretamente pras aplicações. Coloque APIM na frente 
 
 ## No próximo post
 
-Agora que a segurança está coberta, o próximo passo é impedir que aquele chatbot continue vendo mais do que devia. No próximo post, vamos falar do que mantém o CFO feliz: **cost engineering pra AI**. GPU hours, tokens, reserved instances, spot VMs e como manter o budget sob controle.
+Agora que a segurança está coberta, o próximo passo é impedir que aquele chatbot continue vendo mais do que devia. No próximo post, vamos falar do que mantém o CFO feliz: **cost engineering pra IA**. GPU hours, tokens, reserved instances, spot VMs e como manter o budget sob controle.
 
 ## Leitura complementar
 - [AKS Workload Identity overview](https://learn.microsoft.com/azure/aks/workload-identity-overview)
 - [Azure Key Vault RBAC guide](https://learn.microsoft.com/azure/key-vault/general/rbac-guide)
 - [Azure AI Foundry OpenAI](https://learn.microsoft.com/azure/foundry/openai/)
+
+*Este post faz parte do guia de [infraestrutura de IA](/infraestrutura-de-ia/), que reúne a série inteira em ordem de leitura.*

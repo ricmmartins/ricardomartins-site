@@ -3,8 +3,8 @@ slug: "framework-de-adocao-ai-do-entusiasmo-a-governanca"
 translationKey: "ai-adoption-framework-from-enthusiasm-to-governance"
 aliases:
   - "/posts/framework-de-adocao-ai-do-entusiasmo-a-governanca/"
-title: "Framework de adoção AI: do entusiasmo à governança"
-description: "Entusiasmo sem framework é caos caro. As 6 fases de adoção, readiness scorecard, anti-patterns que matam projetos AI e como não virar mais uma empresa com shadow AI."
+title: "Framework de adoção de IA: do entusiasmo à governança"
+description: "Entusiasmo sem framework é caos caro. As 6 fases de adoção, readiness scorecard, anti-patterns que matam projetos de IA e como não virar mais uma empresa com shadow AI."
 date: 2026-06-14T10:00:00-04:00
 categories:
   - AI
@@ -21,13 +21,13 @@ series:
   - "AI para Engenheiros de Infraestrutura"
 ---
 
-Décimo quarto post da série. No [anterior](/ai-use-cases-pra-infra-teams-aiops-e-alem/), a gente usou AI no próprio trabalho de infra. Agora o escopo aumenta: como levar uma organização inteira do "vamos usar AI" pra uma plataforma governada e escalável.
+Décimo quarto post da série. No [anterior](/ai-use-cases-pra-infra-teams-aiops-e-alem/), a gente usou IA no próprio trabalho de infra. Agora o escopo aumenta: como levar uma organização inteira do "vamos usar IA" pra uma plataforma governada e escalável.
 
-**tl;dr:** Adoção de AI sem framework vira custo espalhado, segurança frouxa e GPU ociosa. As 6 fases (assessment, foundation, pilot, scale, govern, optimize) evitam repetir os mesmos erros de cloud adoption.
+**tl;dr:** Adoção de IA sem framework vira custo espalhado, segurança frouxa e GPU ociosa. As 6 fases (assessment, foundation, pilot, scale, govern, optimize) evitam repetir os mesmos erros de cloud adoption.
 
 ## As melhores intenções, os piores resultados
 
-Seu CTO entra no all-hands e manda: "vamos com tudo em AI". A sala anima. Antes do fim da reunião já tem thread no Slack sobre GPU, copiloto, agente e orçamento que ninguém pediu.
+Seu CTO entra no all-hands e manda: "vamos com tudo em IA". A sala anima. Antes do fim da reunião já tem thread no Slack sobre GPU, copiloto, agente e orçamento que ninguém pediu.
 
 Três meses depois, cinco times provisionaram VMs com GPU em quatro subscriptions diferentes. Ninguém sabe dizer o que virou produção e o que ainda é experimento de fim de semana. Dois times compraram capacidade reservada pra carga que passa boa parte do tempo ociosa. Segurança não revisou um deployment sequer. O CFO quer entender por que a conta do Azure subiu 40%.
 
@@ -35,13 +35,13 @@ Entusiasmo tinha. Estrutura, não.
 
 ## O modelo de 6 fases
 
-A ideia pega a disciplina do Cloud Adoption Framework da Microsoft e traz isso pro contexto de AI em infraestrutura. Cada fase tem entrega clara e critério de saída. Se você não consegue dizer se a fase terminou, ela ainda não terminou.
+A ideia pega a disciplina do Cloud Adoption Framework da Microsoft e traz isso pro contexto de IA em infraestrutura. Cada fase tem entrega clara e critério de saída. Se você não consegue dizer se a fase terminou, ela ainda não terminou.
 
 ```
 Diagnóstico → Capacitação → Preparação de Infra → Experimentação → Escala e Governança → Adoção Contínua
 ```
 
-Pensa nisso como o ciclo de vida de infraestrutura aplicado à AI: avaliar, construir, validar, escalar, operar e ajustar.
+Pensa nisso como o ciclo de vida de infraestrutura aplicado à IA: avaliar, construir, validar, escalar, operar e ajustar.
 
 ## Fase 1: diagnóstico
 
@@ -62,7 +62,7 @@ Nota abaixo de 3 em qualquer área pede trabalho na fase seguinte antes de escal
 
 ### Shadow AI detection
 
-É a auditoria que quase todo mundo pula e quase todo mundo precisa fazer. Procure times rodando modelo em subscription pessoal, chave de API em repositório, VM com GPU criada fora do pipeline de IaC, ferramenta SaaS de AI processando dado corporativo sem revisão.
+É a auditoria que quase todo mundo pula e quase todo mundo precisa fazer. Procure times rodando modelo em subscription pessoal, chave de API em repositório, VM com GPU criada fora do pipeline de IaC, ferramenta SaaS de IA processando dado corporativo sem revisão.
 
 > Shadow AI não é só bagunça de governança. Também é exposição de segurança. Endpoint não revisado é um caminho pronto pra vazamento de dado.
 
@@ -74,8 +74,8 @@ Feche as lacunas encontradas no diagnóstico. É aqui que você gasta tempo com 
 
 Engenheiro de infra não precisa virar pesquisador de ML. Precisa entender memória de GPU, padrão de escala em inferência e preço por token. Eu gosto de pensar em três camadas:
 
-1. **Fundação:** conceitos de AI traduzidos pra linguagem de infra
-2. **Operação:** deploy, monitoramento e troubleshooting de workloads de AI
+1. **Fundação:** conceitos de IA traduzidos pra linguagem de infra
+2. **Operação:** deploy, monitoramento e troubleshooting de workloads de IA
 3. **Ajuste fino:** performance, custo e capacidade
 
 ### Security baseline
@@ -143,11 +143,11 @@ Experimento sem critério de sucesso não é experimento. É passatempo caro.
 - Segmentação de rede entre workloads
 - Dashboard de monitoramento por time
 
-### SLA e SLO pra AI
+### SLA e SLO pra IA
 
-Defina SLO pra disponibilidade, latência, throughput e error budget. Endpoint de AI tem falhas próprias, como atraso de carga de modelo, estouro de memória de GPU e rate limiting por token. Seu desenho de SLO precisa considerar isso.
+Defina SLO pra disponibilidade, latência, throughput e error budget. Endpoint de IA tem falhas próprias, como atraso de carga de modelo, estouro de memória de GPU e rate limiting por token. Seu desenho de SLO precisa considerar isso.
 
-**Tradução infra ↔ AI:** SLA de endpoint de inferência continua sendo SLA de API. A diferença é que um cold start pode levar dezenas de segundos porque alguém está empurrando gigabytes pra memória de GPU, e o gargalo pode ser HBM, não CPU.
+**Tradução infra ↔ IA:** SLA de endpoint de inferência continua sendo SLA de API. A diferença é que um cold start pode levar dezenas de segundos porque alguém está empurrando gigabytes pra memória de GPU, e o gargalo pode ser HBM, não CPU.
 
 ### Fleet management e runbooks
 
@@ -155,7 +155,7 @@ Documente procedimento pra pico de tráfego, rotação de versão sem downtime, 
 
 ## Fase 6: adoção contínua
 
-Infra de AI não é projeto com data pra acabar. É capacidade operacional. Ou você trata assim, ou passa o ano repetindo piloto.
+Infra de IA não é projeto com data pra acabar. É capacidade operacional. Ou você trata assim, ou passa o ano repetindo piloto.
 
 ### Cadência trimestral
 
@@ -195,4 +195,6 @@ Esses anti-patterns quase nunca aparecem sozinhos. Big Bang empurra o pessoal pr
 
 ## No próximo post
 
-Se o seu CTO abrir o próximo all-hands com "vamos com tudo em AI", você já tem um jeito prático de evitar a bagunça que abriu este post. Framework pronto. No último post da série vem o **glossário visual**: uma tradução direta entre os termos de AI e os conceitos de infraestrutura que você já domina.
+Se o seu CTO abrir o próximo all-hands com "vamos com tudo em IA", você já tem um jeito prático de evitar a bagunça que abriu este post. Framework pronto. No último post da série vem o **glossário visual**: uma tradução direta entre os termos de IA e os conceitos de infraestrutura que você já domina.
+
+*Este post faz parte do guia de [infraestrutura de IA](/infraestrutura-de-ia/), que reúne a série inteira em ordem de leitura.*

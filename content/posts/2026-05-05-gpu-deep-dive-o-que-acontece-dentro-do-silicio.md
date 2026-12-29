@@ -55,9 +55,9 @@ Pense em cada SM como um pequeno andar de fábrica. Ele tem seus operários, seu
 Dentro de cada SM:
 
 - **CUDA Cores**: processadores paralelos de propósito geral. A100 = 6.912, H100 = 16.896. Lidam com math de ponto flutuante e inteiros.
-- **Tensor Cores**: unidades especializadas em matrix-multiply-and-accumulate. A100 = 432, H100 = 528. São elas que puxam boa parte do desempenho em AI.
+- **Tensor Cores**: unidades especializadas em matrix-multiply-and-accumulate. A100 = 432, H100 = 528. São elas que puxam boa parte do desempenho em IA.
 
-**Tradução infra ↔ AI:** GPU é como uma rodovia enorme com dezenas de faixas fazendo a mesma operação ao mesmo tempo. CPU é uma rodovia bem menor, mas muito melhor em curvas, desvios e decisões. Pra multiplicação de matrizes, a rodovia larga ganha.
+**Tradução infra ↔ IA:** GPU é como uma rodovia enorme com dezenas de faixas fazendo a mesma operação ao mesmo tempo. CPU é uma rodovia bem menor, mas muito melhor em curvas, desvios e decisões. Pra multiplicação de matrizes, a rodovia larga ganha.
 
 ### NVLink: a highway GPU-to-GPU
 
@@ -79,7 +79,7 @@ Se aparecer `PIX` ou `PHB` entre GPUs em vez de `NV#`, você está olhando pra u
 
 ## Memória GPU: o recurso que você mais vai gerenciar
 
-Se você só guardar uma seção desse post, guarda essa. GPU memory, e principalmente ficar sem ela, é o problema mais comum em infra de AI.
+Se você só guardar uma seção desse post, guarda essa. GPU memory, e principalmente ficar sem ela, é o problema mais comum em infra de IA.
 
 ### Hierarquia de memória
 
@@ -149,7 +149,7 @@ Um "modelo de 14 GB" não pede 14 GB pra treinar. Nesse cenário ele pede mais d
 
 **INT8** e **INT4** entram mais na fase de inference. Você treina em BF16 ou FP16, depois quantiza pra reduzir memória e aumentar throughput, aceitando alguma perda de qualidade.
 
-**Tradução infra ↔ AI:** pensa em precisão como formato de imagem. FP32 é o RAW. BF16 é um JPEG de alta qualidade. INT4 já é thumbnail. Em cada etapa você decide se quer mais fidelidade ou mais velocidade.
+**Tradução infra ↔ IA:** pensa em precisão como formato de imagem. FP32 é o RAW. BF16 é um JPEG de alta qualidade. INT4 já é thumbnail. Em cada etapa você decide se quer mais fidelidade ou mais velocidade.
 
 ## Estratégias multi-GPU
 
@@ -367,4 +367,6 @@ Quando o próximo ticket de OOM aparecer às 2 da manhã, a conta já fica mais 
 
 ## No próximo post
 
-Agora que você entende o que acontece dentro da GPU, incluindo arquitetura, memória, stack de software e debugging, faz sentido automatizar o resto. No próximo post eu vou falar sobre **Infrastructure as Code pra AI**: como templatear clusters GPU, endpoints de inference e pipelines de training de forma reproduzível, versionada e auditável.
+Agora que você entende o que acontece dentro da GPU, incluindo arquitetura, memória, stack de software e debugging, faz sentido automatizar o resto. No próximo post eu vou falar sobre **Infrastructure as Code pra IA**: como templatear clusters GPU, endpoints de inference e pipelines de training de forma reproduzível, versionada e auditável.
+
+*Este post faz parte do guia de [infraestrutura de IA](/infraestrutura-de-ia/), que reúne a série inteira em ordem de leitura.*

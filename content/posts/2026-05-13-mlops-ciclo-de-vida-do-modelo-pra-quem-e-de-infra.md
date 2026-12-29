@@ -306,7 +306,7 @@ jobs:
             --workspace-name ${{ env.AZURE_ML_WS }}
 ```
 
-**Tradução infra ↔ AI:** Isso é seu pipeline blue/green, mas pra model weights ao invés de container images. O `--set traffic.*` funciona exatamente como weighted routing no Azure Front Door: você shifta percentual de requests pro novo modelo enquanto o antigo continua servindo.
+**Tradução infra ↔ IA:** Isso é seu pipeline blue/green, mas pra model weights ao invés de container images. O `--set traffic.*` funciona exatamente como weighted routing no Azure Front Door: você shifta percentual de requests pro novo modelo enquanto o antigo continua servindo.
 
 ## Suas responsabilidades em cada stage
 
@@ -339,8 +339,10 @@ az ml online-endpoint update \
 
 ## No próximo post
 
-Agora que modelos estão deployados e servindo tráfego, como saber se estão saudáveis? Se outro `model_final_v2_FIXED.pt` aparecer na sexta, você já tem registry, validação e rollback pra não entrar em pânico. No próximo post: **monitoramento e observabilidade pra AI**, incluindo model drift, GPU metrics, e como detectar degradação antes que o usuário perceba.
+Agora que modelos estão deployados e servindo tráfego, como saber se estão saudáveis? Se outro `model_final_v2_FIXED.pt` aparecer na sexta, você já tem registry, validação e rollback pra não entrar em pânico. No próximo post: **monitoramento e observabilidade pra IA**, incluindo model drift, GPU metrics, e como detectar degradação antes que o usuário perceba.
 
 ## Leitura complementar
 - [Azure Machine Learning](https://learn.microsoft.com/azure/machine-learning/)
 - [MLflow in Azure Machine Learning](https://learn.microsoft.com/azure/machine-learning/how-to-use-mlflow)
+
+*Este post faz parte do guia de [infraestrutura de IA](/infraestrutura-de-ia/), que reúne a série inteira em ordem de leitura.*

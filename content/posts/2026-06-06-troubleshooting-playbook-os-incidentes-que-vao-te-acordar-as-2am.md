@@ -26,7 +26,7 @@ Décimo segundo post da série. No [anterior](/azure-openai-em-producao-tokens-t
 
 Este post está organizado em cenários reais de falha. Cada um segue: **Sintomas → Diagnóstico → Root cause → Resolução → Prevenção**. Leia uma vez pra formar repertório. Depois deixa salvo. Você ainda vai voltar aqui.
 
-**tl;dr:** Este playbook cobre cinco falhas comuns em workloads de AI: driver, CUDA OOM, pod Pending, 429 e latência. A meta é reduzir o tempo entre sintoma, hipótese e ação segura.
+**tl;dr:** Este playbook cobre cinco falhas comuns em workloads de IA: driver, CUDA OOM, pod Pending, 429 e latência. A meta é reduzir o tempo entre sintoma, hipótese e ação segura.
 
 ## Cenário 1: NVIDIA driver crash após kernel update
 
@@ -161,7 +161,7 @@ lora_config = LoraConfig(
 )
 model = get_peft_model(model, lora_config)
 model.print_trainable_parameters()
-# trainable params: 6.5M || all params: 6.74B || trainable%: 0.096%
+# trainable params: 8.4M || all params: 6.75B || trainable%: 0.124%
 ```
 
 ### Prevenção
@@ -308,7 +308,7 @@ Deployment Standard com 80K TPM. O lançamento do produto gerou burst acima de 2
 
 ### Sintomas
 
-A latência P99 salta de 200 ms pra 3 segundos. Ninguém fez deploy, ninguém mexeu em config. A frase da vez vira: "a AI tá lenta".
+A latência P99 salta de 200 ms pra 3 segundos. Ninguém fez deploy, ninguém mexeu em config. A frase da vez vira: "a IA tá lenta".
 
 ### Diagnóstico
 
@@ -359,4 +359,6 @@ Se `Last State` mostrar `OOMKilled`, você já tem um suspeito forte. Se o pod e
 
 ## No próximo post
 
-Se esse playbook estiver pronto antes do pager tocar, 2AM vira checklist em vez de caça ao fantasma. Troubleshooting coberto. No próximo, a conversa muda de lado: **AI use cases pra infra teams**. Não é AI como workload. É AI como ferramenta pro seu próprio operacional, de AIOps até análise de logs e capacity planning.
+Se esse playbook estiver pronto antes do pager tocar, 2AM vira checklist em vez de caça ao fantasma. Troubleshooting coberto. No próximo, a conversa muda de lado: **IA para times de infra**. Não é IA como workload. É IA como ferramenta pro seu próprio operacional, de AIOps até análise de logs e capacity planning.
+
+*Este post faz parte do guia de [infraestrutura de IA](/infraestrutura-de-ia/), que reúne a série inteira em ordem de leitura.*

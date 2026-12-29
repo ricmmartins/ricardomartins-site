@@ -3,8 +3,8 @@ slug: "infrastructure-as-code-para-ai-automatizando-gpu-clusters"
 translationKey: "infrastructure-as-code-for-ai-automating-gpu-clusters"
 aliases:
   - "/posts/infrastructure-as-code-para-ai-automatizando-gpu-clusters/"
-title: "Infrastructure as Code para AI: automatizando GPU clusters"
-description: "Um typo no SKU de VM pode custar $4.000 em três dias. IaC não é nice-to-have pra infra de AI. É sobrevivência. Terraform, Bicep e CI/CD pra clusters GPU."
+title: "Infrastructure as Code para IA: automatizando GPU clusters"
+description: "Um typo no SKU de VM pode custar $4.000 em três dias. IaC não é nice-to-have pra infra de IA. É sobrevivência. Terraform, Bicep e CI/CD pra clusters GPU."
 date: 2026-05-09T10:00:00-04:00
 categories:
   - AI
@@ -24,7 +24,7 @@ series:
 
 Quinto post da série. No [anterior](/posts/gpu-deep-dive-o-que-acontece-dentro-do-silicio/), entramos no detalhe da GPU. Agora é hora de automatizar o que fica ao redor dela. Entender GPU é metade do trabalho. Provisionar tudo isso de forma consistente, repetível e auditável é a outra metade.
 
-**tl;dr:** IaC em AI não é capricho. É o que evita SKU errado, drift, cluster caro esquecido e pipeline sem trilha de auditoria.
+**tl;dr:** IaC em IA não é capricho. É o que evita SKU errado, drift, cluster caro esquecido e pipeline sem trilha de auditoria.
 
 ## O typo de $4.000
 
@@ -36,20 +36,20 @@ Alguém digita o SKU errado. No lugar de `Standard_NC6s_v3`, o pool sobe com **1
 
 Esse tipo de cena é mais comum do que parece. E é exatamente o tipo de prejuízo que IaC evita.
 
-## Por que IaC é não-negociável pra AI
+## Por que IaC é não-negociável pra IA
 
-Infra de aplicação web tradicional tolera erro barato. Infra de AI, não. Uma configuração ruim num App Service machuca pouco. Um cluster GPU ou um pool CPU superdimensionado no lugar errado machuca rápido.
+Infra de aplicação web tradicional tolera erro barato. Infra de IA, não. Uma configuração ruim num App Service machuca pouco. Um cluster GPU ou um pool CPU superdimensionado no lugar errado machuca rápido.
 
-| Razão | Por que importa pra AI |
+| Razão | Por que importa pra IA |
 |-------|------------------------|
 | **Complexidade** | Quotas GPU por região, versões de driver, taints, InfiniBand, NVMe ephemeral, private endpoints. Ninguém segura isso tudo na cabeça |
 | **Custo** | 4 nós `NC24ads_A100_v4` passam de ~$350 por dia. 4 nós `ND96asr_v4` passam de $2.600 por dia |
 | **Reprodutibilidade** | ML experiments precisam ser repetíveis. Mesmo SKU, driver e topologia de rede |
 | **Compliance** | Quem mudou o quê, quando e por quê. Git já entrega esse trilho de auditoria |
 
-**Tradução infra ↔ AI:** quando o ML engineer diz "preciso do mesmo ambiente da semana passada", ele está pedindo reprodutibilidade de infra. Quando compliance pergunta "o que mudou", está pedindo audit trail. IaC responde os dois com o mesmo artefato: código versionado.
+**Tradução infra ↔ IA:** quando o ML engineer diz "preciso do mesmo ambiente da semana passada", ele está pedindo reprodutibilidade de infra. Quando compliance pergunta "o que mudou", está pedindo audit trail. IaC responde os dois com o mesmo artefato: código versionado.
 
-## Landscape de IaC pra AI
+## Landscape de IaC pra IA
 
 | Critério | Terraform | Bicep | Azure CLI | Pulumi |
 |----------|-----------|-------|-----------|--------|
@@ -62,7 +62,7 @@ Infra de aplicação web tradicional tolera erro barato. Infra de AI, não. Uma 
 
 **Quando usar cada um:** Terraform quando você precisa de multi-cloud ou platform engineering em escala. Bicep quando é 100% Azure e você quer o caminho mais curto. Azure CLI pra glue, prototipagem e operação ad-hoc. Em muita empresa, tudo isso convive bem: Terraform ou Bicep pro provisioning, Azure CLI pra operações e GitHub Actions pra orquestrar.
 
-## Terraform pra infra de AI
+## Terraform pra infra de IA
 
 ### Variables com validação (previne typo)
 
@@ -175,7 +175,7 @@ az storage container create \
   --auth-mode login
 ```
 
-## Bicep pra infra de AI
+## Bicep pra infra de IA
 
 A grande vantagem do Bicep é simples: sem state file, sem backend, sem locking. O ARM cuida disso. Pra time 100% Azure, isso tira uma categoria inteira de preocupação operacional.
 
@@ -334,7 +334,7 @@ Um time novo consegue subir um ambiente inteiro, com padrão e compliance, mexen
 
 ## CI/CD: plan -> approve -> apply
 
-Mudança de infra de AI não deveria sair do laptop de ninguém direto pra produção. Pipeline serve justamente pra pôr validação, revisão e trilha de auditoria no caminho.
+Mudança de infra de IA não deveria sair do laptop de ninguém direto pra produção. Pipeline serve justamente pra pôr validação, revisão e trilha de auditoria no caminho.
 
 ### GitHub Actions com OIDC
 
@@ -417,7 +417,7 @@ O fluxo é simples: PR gera `plan`. Merge em `main` dispara `apply`, mas só dep
 
 ## Governance: guardrails pra GPU
 
-Azure Policy pode enforçar regra no nível da subscription. Pra infra de AI, uma policy simples e útil é barrar VM GPU sem tag `cost-center`:
+Azure Policy pode enforçar regra no nível da subscription. Pra infra de IA, uma policy simples e útil é barrar VM GPU sem tag `cost-center`:
 
 ```json
 {
@@ -465,3 +465,5 @@ Da próxima vez que alguém pedir "o mesmo ambiente da semana passada", você n�
 ## No próximo post
 
 Agora que a infra está automatizada e governada, o próximo passo é falar do ciclo de vida do modelo: **MLOps**. Como um modelo sai de "funciona no meu notebook" pra "roda em produção com SLA". O que muda pra quem é de infra, e o que o time de ML espera de você nesse processo.
+
+*Este post faz parte do guia de [infraestrutura de IA](/infraestrutura-de-ia/), que reúne a série inteira em ordem de leitura.*

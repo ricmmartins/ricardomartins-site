@@ -3,7 +3,7 @@ slug: "platform-ops-construindo-uma-plataforma-ai-self-service"
 translationKey: "platform-ops-building-a-self-service-ai-platform"
 aliases:
   - "/posts/platform-ops-construindo-uma-plataforma-ai-self-service/"
-title: "Platform ops: construindo uma plataforma AI self-service"
+title: "Platform ops: construindo uma plataforma de IA self-service"
 description: "Você virou o gargalo. Multi-tenancy, GPU scheduling, Kueue, quotas, priority classes e como parar de ser help desk e virar platform engineer."
 date: 2026-05-29T10:00:00-04:00
 categories:
@@ -32,15 +32,15 @@ Seis meses atrás, você provisionou uma VM GPU pro time de ML. Configurou drive
 
 Hoje, você tem quatro times, três clusters AKS, dezenas de GPU node pools e uma coleção crescente de endpoints Azure OpenAI. Cada time quer seus recursos, suas quotas e seus SLAs. Seus DMs viraram help desk: "Dá pra dar mais GPUs?" "Por que meu training job está Pending?" "Quem tá usando todas as A100s?"
 
-Esse é o ponto de inflexão. Você saiu de "suportar projetos de AI" pra "ser o gargalo de uma plataforma AI". Trabalhar mais horas não resolve. O que resolve é montar os sistemas, políticas e automação que deixam os times se auto-servirem sem você perder o controle.
+Esse é o ponto de inflexão. Você saiu de "suportar projetos de IA" pra "ser o gargalo de uma plataforma de IA". Trabalhar mais horas não resolve. O que resolve é montar os sistemas, políticas e automação que deixam os times se auto-servirem sem você perder o controle.
 
-## De projeto AI pra plataforma AI
+## De projeto de IA pra plataforma de IA
 
 Platform engineering não é novo. Você já faz isso há anos com web apps, bancos de dados e CI/CD. A ideia é infraestrutura reutilizável e self-service que os times consomem sem abrir ticket. Golden paths e workflows opinados, do código à produção.
 
-AI infra segue o mesmo princípio. Em vez de provisionar GPU VMs ad hoc, você constrói templates. Em vez de criar namespaces manualmente, oferece portal self-service. Em vez de responder "como faço deploy de modelo?", oferece um pipeline que faz.
+Infra de IA segue o mesmo princípio. Em vez de provisionar GPU VMs ad hoc, você constrói templates. Em vez de criar namespaces manualmente, oferece portal self-service. Em vez de responder "como faço deploy de modelo?", oferece um pipeline que faz.
 
-**Tradução infra ↔ AI:** Platform engineering é a mesma disciplina que você já conhece, agora aplicada a GPU compute, model registries e inference endpoints em vez de web apps e SQL databases. As camadas de abstração mudam; o raciocínio não.
+**Tradução infra ↔ IA:** Platform engineering é a mesma disciplina que você já conhece, agora aplicada a GPU compute, model registries e inference endpoints em vez de web apps e SQL databases. As camadas de abstração mudam; o raciocínio não.
 
 ## O que automatizar vs. o que controlar
 
@@ -176,7 +176,7 @@ Com essa hierarquia: inference em produção preempta training se GPUs estão es
 
 > **Dica:** Use `preemptionPolicy: Never` pra workloads exploratórios. Previne stampede onde 50 pods de notebook tentam preemptar uns aos outros.
 
-### Kueue: fair scheduling pra batch AI
+### Kueue: fair scheduling pra batch de IA
 
 Kubernetes nativo não entende job queuing. Se você submete 100 jobs e tem capacidade pra 10, Kubernetes cria 100 pods pendentes. Kueue adiciona uma camada de queue que admite jobs baseado em capacidade disponível e fair-share.
 
@@ -305,3 +305,5 @@ Plataforma operando com self-service, quotas e scheduling inteligente. E, mais i
 - [Kubernetes ResourceQuota](https://kubernetes.io/docs/concepts/policy/resource-quotas/)
 - [Kueue](https://kueue.sigs.k8s.io/)
 - [Kubernetes NetworkPolicy](https://kubernetes.io/docs/concepts/services-networking/network-policies/)
+
+*Este post faz parte do guia de [infraestrutura de IA](/infraestrutura-de-ia/), que reúne a série inteira em ordem de leitura.*
