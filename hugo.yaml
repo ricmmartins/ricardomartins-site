@@ -42,7 +42,7 @@ related:
 params:
   env: production
   title: "Ricardo Martins"
-  description: "Guias práticos sobre infraestrutura de AI, Azure, Kubernetes, DevOps e SRE por Ricardo Martins, Principal Cloud & AI Solutions Engineer na Microsoft."
+  description: "Guias práticos sobre infraestrutura de IA, Azure, Kubernetes, DevOps e SRE por Ricardo Martins, Principal Cloud & AI Solutions Engineer na Microsoft."
   keywords: [Cloud, Azure, Kubernetes, DevOps, Linux, Docker, AKS, Cloud Architecture, Blog]
   author: "Ricardo Martins"
   images: ["/images/og-card.png"]
@@ -90,16 +90,16 @@ params:
       Estude. Crie. Documente.
 
       Principal Cloud & AI Solutions Engineer @ Microsoft.
-      Escrevendo sobre infraestrutura desde 2005, cloud desde 2012 e AI desde 2024.
+      Escrevendo sobre infraestrutura desde 2005, cloud desde 2012 e IA desde 2024.
       Faça coisas, escreva sobre isso. Crescemos quando compartilhamos!
     imageUrl: "/images/profile.png"
     imageTitle: "Ricardo Martins"
     imageWidth: 150
     imageHeight: 150
     headline: "Estude. Crie. <mark>Documente.</mark>"
-    tagline: "Infraestrutura de AI, explicada na prática."
+    tagline: "Infraestrutura de IA, explicada na prática."
     role: "Principal Cloud & AI Solutions Engineer na Microsoft"
-    bio: "Escrevendo sobre infraestrutura desde 2005, cloud desde 2012 e AI desde 2024. Crescemos quando compartilhamos."
+    bio: "Escrevendo sobre infraestrutura desde 2005, cloud desde 2012 e IA desde 2024. Crescemos quando compartilhamos."
     buttons:
       - name: "Posts"
         url: "/posts/"
@@ -112,8 +112,8 @@ params:
     - group: "Livros e guias"
       items:
         - { name: "AI Infra Visual", note: "Guia interativo, 26 lições animadas", url: "https://ricmmartins.github.io/ai-infra-visual/pt/" }
-        - { name: "AI for Infra", note: "Handbook de AI para engenheiros de infra", url: "https://github.com/ricmmartins/ai-for-infra-pros" }
-        - { name: "AI for Architects", note: "System design de AI para arquitetos", url: "https://github.com/ricmmartins/ai-infrastructure-for-architects" }
+        - { name: "AI for Infra", note: "Handbook de IA para engenheiros de infra", url: "https://github.com/ricmmartins/ai-for-infra-pros" }
+        - { name: "AI for Architects", note: "System design de IA para arquitetos", url: "https://github.com/ricmmartins/ai-infrastructure-for-architects" }
         - { name: "From Server to Cluster", note: "Kubernetes para profissionais Linux", url: "https://fromservertocluster.com" }
         - { name: "Azure Governance Made Simple", note: "30 capítulos sobre governança", url: "https://azgovernance.com" }
         - { name: "AKS Learning", note: "Do zero à produção no AKS", url: "https://aks-learning.github.io/" }
@@ -184,6 +184,10 @@ menu:
       name: "Posts"
       url: /posts/
       weight: 10
+    - identifier: infraestrutura-de-ia
+      name: "Infra de IA"
+      url: /infraestrutura-de-ia/
+      weight: 15
     - identifier: projects
       name: "Projetos"
       url: /projetos/

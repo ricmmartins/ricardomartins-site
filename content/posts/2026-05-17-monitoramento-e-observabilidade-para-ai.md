@@ -3,7 +3,7 @@ slug: "monitoramento-e-observabilidade-para-ai"
 translationKey: "monitoring-and-observability-for-ai"
 aliases:
   - "/posts/monitoramento-e-observabilidade-para-ai/"
-title: "Monitoramento e observabilidade para AI: quando o dashboard verde mente"
+title: "Monitoramento e observabilidade para IA: quando o dashboard verde mente"
 description: "Infra saudável não significa modelo funcionando. Model drift, GPU metrics, Azure OpenAI throttling e as 6 dimensões de observabilidade que você precisa cobrir."
 date: 2026-05-17T10:00:00-04:00
 categories:
@@ -34,11 +34,11 @@ Mas os tickets de suporte não param. Usuários reportam que o chatbot "dá resp
 
 Você puxa o monitoring stack. Azure Monitor: verde. Application Insights: verde. Grafana: tudo verde. Parede de métricas saudáveis enquanto o sistema está ativamente falhando seus usuários.
 
-O problema? **Model drift**. Um fine-tuning recente introduziu regressão na qualidade. As saídas degradaram gradualmente em duas semanas, mas nenhum alerta disparou porque você monitora métricas de **infraestrutura**, não de **AI**. Seu stack de observabilidade foi construído pra workloads tradicionais onde "o servidor está up e respondendo" = "o sistema está funcionando". Em AI, um modelo pode estar rodando perfeitamente e mesmo assim estar **errado**.
+O problema? **Model drift**. Um fine-tuning recente introduziu regressão na qualidade. As saídas degradaram gradualmente em duas semanas, mas nenhum alerta disparou porque você monitora métricas de **infraestrutura**, não de **IA**. Seu stack de observabilidade foi construído pra workloads tradicionais onde "o servidor está up e respondendo" = "o sistema está funcionando". Em IA, um modelo pode estar rodando perfeitamente e mesmo assim estar **errado**.
 
-## As 6 dimensões de observabilidade AI
+## As 6 dimensões de observabilidade de IA
 
-Monitoramento tradicional cobre compute, rede e storage. Isso continua necessário, mas em AI não basta.
+Monitoramento tradicional cobre compute, rede e storage. Isso continua necessário, mas em IA não basta.
 
 | # | Dimensão | O que monitorar | Prioridade |
 |---|----------|----------------|-----------|
@@ -49,7 +49,7 @@ Monitoramento tradicional cobre compute, rede e storage. Isso continua necessár
 | 5 | **Rede** | InfiniBand health, cross-node latency, throughput | P2 |
 | 6 | **Data** | Pipeline freshness, qualidade, falhas de ingestão | P2 |
 
-**Tradução infra ↔ AI:** Monitorar um web server é acompanhar CPU, memória, disco e rede. Monitorar um workload de AI parece juntar web server, banco de dados, billing e QA no mesmo painel. O modelo consome recurso, mas também produz saída que pode estar certa ou errada. Infra tradicional quase nunca mede isso.
+**Tradução infra ↔ IA:** Monitorar um web server é acompanhar CPU, memória, disco e rede. Monitorar um workload de IA parece juntar web server, banco de dados, billing e QA no mesmo painel. O modelo consome recurso, mas também produz saída que pode estar certa ou errada. Infra tradicional quase nunca mede isso.
 
 ## GPU monitoring: o fundamento
 
@@ -114,7 +114,7 @@ Use esses números como ponto de partida, não como regra universal. Ajuste por 
 | **TTFT** (Time to First Token) | Latência percebida pra streaming | > 2 segundos (sente lento pro usuário) |
 | **HTTP 429 Rate** | Sinal de throttling | > 1% sustentado |
 
-**Tradução infra ↔ AI:** TPM limits são como bandwidth throttling. RPM limits são como connection-rate limiting. Token budgets são o equivalente em AI das quotas de transferência.
+**Tradução infra ↔ IA:** TPM limits são como bandwidth throttling. RPM limits são como connection-rate limiting. Token budgets são o equivalente em IA das quotas de transferência.
 
 ### Habilitar diagnostic logging
 
@@ -133,7 +133,7 @@ az monitor diagnostic-settings create \
 
 ### OpenTelemetry pra distributed tracing
 
-Aplicações AI modernas envolvem vários serviços: API gateway, preprocessing, embedding, vector search, LLM inference, post-processing. OpenTelemetry acompanha um request pelo pipeline inteiro:
+Aplicações de IA modernas envolvem vários serviços: API gateway, preprocessing, embedding, vector search, LLM inference, post-processing. OpenTelemetry acompanha um request pelo pipeline inteiro:
 
 ```python
 from azure.monitor.opentelemetry import configure_azure_monitor
@@ -158,7 +158,7 @@ def process_request(user_query):
         return response
 ```
 
-### Métricas custom pra AI
+### Métricas custom pra IA
 
 - **Inference latency percentiles** (P50, P95, P99): P50 = experiência típica, P95/P99 = tail latency
 - **Tokens per second**: throughput de LLM inference. Caindo = memory pressure ou degradação
@@ -189,9 +189,11 @@ Sempre logue model version e deployment name junto com trace e métrica. Quando 
 
 ## No próximo post
 
-Com monitoring cobrindo as 6 dimensões, você consegue explicar por que o dashboard estava verde enquanto o chatbot piorava. No próximo post, vamos falar de **segurança pra AI**: prompt injection, data leakage, managed identities, private endpoints e as ameaças que seu WAF não vai pegar.
+Com monitoring cobrindo as 6 dimensões, você consegue explicar por que o dashboard estava verde enquanto o chatbot piorava. No próximo post, vamos falar de **segurança pra IA**: prompt injection, data leakage, managed identities, private endpoints e as ameaças que seu WAF não vai pegar.
 
 ## Leitura complementar
 - [Azure Monitor](https://learn.microsoft.com/azure/azure-monitor/)
 - [Azure Monitor OpenTelemetry](https://learn.microsoft.com/azure/azure-monitor/app/opentelemetry-enable)
 - [Azure AI services diagnostic logging](https://learn.microsoft.com/azure/ai-services/diagnostic-logging)
+
+*Este post faz parte do guia de [infraestrutura de IA](/infraestrutura-de-ia/), que reúne a série inteira em ordem de leitura.*

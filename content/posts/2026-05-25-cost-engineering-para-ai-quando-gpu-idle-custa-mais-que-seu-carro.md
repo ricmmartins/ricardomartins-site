@@ -3,7 +3,7 @@ slug: "cost-engineering-para-ai-quando-gpu-idle-custa-mais-que-seu-carro"
 translationKey: "cost-engineering-for-ai-when-idle-gpus-cost-more-than-your-car"
 aliases:
   - "/posts/cost-engineering-para-ai-quando-gpu-idle-custa-mais-que-seu-carro/"
-title: "Cost engineering para AI: quando GPU idle custa mais que seu carro"
+title: "Cost engineering para IA: quando GPU idle custa mais que seu carro"
 description: "GPU idle num fim de semana custa R$25.000. Spot VMs, PTU vs pay-per-token, right-sizing, tagging e FinOps pra manter o CFO feliz sem frear inovação."
 date: 2026-05-25T10:00:00-04:00
 categories:
@@ -32,9 +32,9 @@ Segunda de manhã. Café na mão, e-mail do financeiro no subject line: "URGENTE
 
 Não é hipotético. Variações dessa história acontecem todo mês em organizações ao redor do mundo. O ML engineer que provisionou não era negligente. Ele estava iterando rápido, que é exatamente o que você quer. A falha foi sistêmica: faltavam políticas de auto-shutdown, alertas de budget e tags ligando os VMs a um projeto ou dono.
 
-## Por que cost engineering pra AI é diferente
+## Por que cost engineering pra IA é diferente
 
-| Fator | Infra tradicional | AI workloads |
+| Fator | Infra tradicional | Workloads de IA |
 |-------|-------------------|--------------|
 | **Custo por VM** | ~$0.19/hora (D4s_v5) | ~$98/hora (ND96isr_H100_v5) |
 | **VM idle no fim de semana** | ~$9 | ~$4.700 |
@@ -42,7 +42,7 @@ Não é hipotético. Variações dessa história acontecem todo mês em organiza
 | **Pricing model** | Por hora/segundo | Por hora + por token |
 | **Margem de erro** | Centenas de dólares | Dezenas de milhares |
 
-**Tradução infra ↔ AI:** GPU idle é como deixar todas as luzes de um estádio ligadas depois do jogo. A conta de energia é enorme, ninguém se beneficia, e o fix é um timer simples. Mas alguém precisa instalar o timer antes do primeiro jogo.
+**Tradução infra ↔ IA:** GPU idle é como deixar todas as luzes de um estádio ligadas depois do jogo. A conta de energia é enorme, ninguém se beneficia, e o fix é um timer simples. Mas alguém precisa instalar o timer antes do primeiro jogo.
 
 ## Fórmulas de custo
 
@@ -179,7 +179,7 @@ Um ND96isr_H100_v5 parado durante um fim de semana de 48 horas: ~$4.700. Auto-sh
 
 ## FinOps: tagging obrigatório
 
-Todo recurso AI precisa no mínimo:
+Todo recurso de IA precisa no mínimo:
 
 | Tag | Propósito | Exemplo |
 |-----|-----------|---------|
@@ -215,9 +215,11 @@ Se quiser alertas de 80% e 100% via CLI, complemente com `--notifications` ou us
 
 ## No próximo post
 
-Dinheiro sob controle. E se você não quiser outro e-mail de "URGENTE: fatura Azure", o próximo passo é tirar provisioning manual do caminho. No próximo, vamos falar de **platform ops**: como sair do modo "provisionador de GPU sob demanda" e construir uma plataforma AI self-service com multi-tenancy, quotas, filas de GPU e governança.
+Dinheiro sob controle. E se você não quiser outro e-mail de "URGENTE: fatura Azure", o próximo passo é tirar provisioning manual do caminho. No próximo, vamos falar de **platform ops**: como sair do modo "provisionador de GPU sob demanda" e construir uma plataforma de IA self-service com multi-tenancy, quotas, filas de GPU e governança.
 
 ## Leitura complementar
 - [Azure Cost Management + Billing](https://learn.microsoft.com/azure/cost-management-billing/)
 - [Azure pricing - Virtual Machines](https://azure.microsoft.com/pricing/details/virtual-machines/linux/)
 - [Azure pricing - Azure OpenAI](https://azure.microsoft.com/pricing/details/azure-openai/)
+
+*Este post faz parte do guia de [infraestrutura de IA](/infraestrutura-de-ia/), que reúne a série inteira em ordem de leitura.*

@@ -3,8 +3,8 @@ slug: "dados-e-storage-para-workloads-de-ai"
 translationKey: "data-and-storage-for-ai-workloads"
 aliases:
   - "/posts/dados-e-storage-para-workloads-de-ai/"
-title: "Dados e storage para workloads de AI: o gargalo que ninguém vê"
-description: "GPU cara parada esperando disco lento é o problema #1 em infra de AI. Aprenda a diagnosticar data starvation, escolher o storage certo e montar um pipeline que mantém as GPUs alimentadas."
+title: "Dados e storage para workloads de IA: o gargalo que ninguém vê"
+description: "GPU cara parada esperando disco lento é o problema #1 em infra de IA. Aprenda a diagnosticar data starvation, escolher o storage certo e montar um pipeline que mantém as GPUs alimentadas."
 date: 2026-04-27T10:00:00-04:00
 categories:
   - AI
@@ -21,11 +21,11 @@ series:
   - "AI para Engenheiros de Infraestrutura"
 ---
 
-Esse é o segundo post da série onde traduzo o mundo de AI pra linguagem de engenheiros de infraestrutura. No [primeiro post](/posts/ai-para-engenheiros-de-infraestrutura-por-que-ai-precisa-de-voce/), mostrei que AI é só mais um workload e que suas habilidades de infra já te deixam bem mais perto desse mundo do que parece.
+Esse é o segundo post da série onde traduzo o mundo de IA pra linguagem de engenheiros de infraestrutura. No [primeiro post](/posts/ai-para-engenheiros-de-infraestrutura-por-que-ai-precisa-de-voce/), mostrei que IA é só mais um workload e que suas habilidades de infra já te deixam bem mais perto desse mundo do que parece.
 
 Agora é hora de falar do gargalo que quase todo mundo descobre tarde demais: **storage**.
 
-**tl;dr:** GPU cara parada quase sempre significa dado chegando devagar. Pra treino de AI, storage e cache local decidem a utilização da GPU tanto quanto a placa que você comprou.
+**tl;dr:** GPU cara parada quase sempre significa dado chegando devagar. Pra treino de IA, storage e cache local decidem a utilização da GPU tanto quanto a placa que você comprou.
 
 ## A ligação de meia-noite
 
@@ -45,13 +45,13 @@ Essa história se repete toda semana. Times investem pesado em GPU e descobrem d
 
 ## Por que tudo começa com dados
 
-Todo sistema de AI, de um classificador simples até um LLM de trilhões de parâmetros, depende da mesma conta:
+Todo sistema de IA, de um classificador simples até um LLM de trilhões de parâmetros, depende da mesma conta:
 
-**Dados + Modelo + Compute = AI**
+**Dados + Modelo + Compute = IA**
 
 Tira qualquer um dos três e não sobra nada. O ponto que muita gente demora pra enxergar é outro: dos três componentes, **dados são o que encosta em infraestrutura o tempo inteiro**. O modelo é código. Compute você provisiona e deixa rodando. Já os dados precisam ser ingeridos, armazenados, preparados, servidos pro treinamento e entregues na inferência. Cada etapa dessas cai no seu colo.
 
-| Conceito de infra | Equivalente em AI | Por que importa |
+| Conceito de infra | Equivalente em IA | Por que importa |
 |-------------------|-------------------|-----------------|
 | Storage account / volume | Repositório de dataset | Onde os dados brutos vivem antes do modelo ver |
 | Read throughput (MB/s) | Velocidade do data loader | Determina quão rápido as GPUs recebem batches de treinamento |
@@ -60,7 +60,7 @@ Tira qualquer um dos três e não sobra nada. O ponto que muita gente demora pra
 | NFS/SMB mount | Acesso POSIX pra frameworks | PyTorch e TensorFlow esperam semântica de filesystem |
 | Criptografia em repouso | Compliance de proteção de dados | Obrigatório pra PII, dados médicos e financeiros |
 
-Se você já gerencia storage, rede e controle de acesso, você entende uma boa parte do data stack de AI. O que muda é a intensidade. Workloads de AI apertam throughput de leitura, IOPS e I/O sequencial com uma força que poucas aplicações tradicionais conseguem imitar.
+Se você já gerencia storage, rede e controle de acesso, você entende uma boa parte do data stack de IA. O que muda é a intensidade. Workloads de IA apertam throughput de leitura, IOPS e I/O sequencial com uma força que poucas aplicações tradicionais conseguem imitar.
 
 ## Data starvation: o gargalo invisível
 
@@ -102,7 +102,7 @@ O padrão de diagnóstico costuma ser esse:
 
 ## Escolhendo o storage certo: a matriz de decisão
 
-Essa é a decisão de maior impacto na performance de um workload de AI. O mapa, em geral, é este:
+Essa é a decisão de maior impacto na performance de um workload de IA. O mapa, em geral, é este:
 
 | Storage | Melhor pra | Throughput | Latência | Custo | Não use quando |
 |---------|-----------|------------|----------|-------|----------------|
@@ -182,7 +182,7 @@ azcopy copy \
 
 ## Segurança: embutida, não colada depois
 
-Workloads de AI mexem com alguns dos dados mais sensíveis da organização: registros de clientes, imagens médicas, transações financeiras, corpora de texto proprietário.
+Workloads de IA mexem com alguns dos dados mais sensíveis da organização: registros de clientes, imagens médicas, transações financeiras, corpora de texto proprietário.
 
 Três regras eu trato como inegociáveis:
 
@@ -207,7 +207,7 @@ Antes de qualquer dado entrar no pipeline de treinamento, responda a pergunta ch
 
 Data scientist adora copiar dado pra máquina local, drive compartilhado ou storage account paralela pra um "teste rápido". Use Azure Policy pra restringir criação de storage accounts e Microsoft Purview pra localizar cópias fora dos lugares aprovados.
 
-## Mãos na massa: storage otimizado pra AI de ponta a ponta
+## Mãos na massa: storage otimizado pra IA de ponta a ponta
 
 Vamos montar um fluxo completo: provisionar, transferir, montar e validar. Todos os comandos usam `--auth-mode login`. Nada de storage key largada em script.
 
@@ -290,7 +290,7 @@ Se `nvidia-smi` mostrar GPU util acima de 80% e `iostat` não estiver batendo 10
 
 ## Checklist de saída
 
-Antes de entregar storage pra um workload de AI:
+Antes de entregar storage pra um workload de IA:
 
 - [ ] A camada quente do treino usa **NVMe local, Premium SSD ou cache local bem dimensionado**
 - [ ] O cache do BlobFuse2 aponta pro **NVMe local** (`/mnt/resource`), não pro disco do sistema operacional
@@ -312,10 +312,12 @@ Na próxima ligação de meia-noite, antes de culpar a GPU, você vai olhar pro 
 
 ## No próximo post
 
-Agora que você entende como os dados fluem por um sistema de AI, e como suas decisões de storage mudam direto a performance do treinamento, faz sentido olhar pro compute que consome tudo isso. No próximo post eu vou falar sobre **GPUs, famílias de VMs e arquitetura de cluster**, e por que storage bem resolvido é só metade da história.
+Agora que você entende como os dados fluem por um sistema de IA, e como suas decisões de storage mudam direto a performance do treinamento, faz sentido olhar pro compute que consome tudo isso. No próximo post eu vou falar sobre **GPUs, famílias de VMs e arquitetura de cluster**, e por que storage bem resolvido é só metade da história.
 
 O livro completo está disponível de graça em [ai4infra.com](https://ai4infra.com).
 
 ---
 
-*Esse post faz parte da série **AI para Engenheiros de Infraestrutura**, baseada no livro [AI for Infrastructure Professionals](https://ai4infra.com). Novos posts toda semana.*
+*Esse post faz parte da série **IA para Engenheiros de Infraestrutura**, baseada no livro [AI for Infrastructure Professionals](https://ai4infra.com). Novos posts toda semana.*
+
+*Este post faz parte do guia de [infraestrutura de IA](/infraestrutura-de-ia/), que reúne a série inteira em ordem de leitura.*

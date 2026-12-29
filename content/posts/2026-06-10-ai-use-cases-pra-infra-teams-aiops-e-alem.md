@@ -3,8 +3,8 @@ slug: "ai-use-cases-pra-infra-teams-aiops-e-alem"
 translationKey: "ai-use-cases-for-infra-teams-aiops-and-beyond"
 aliases:
   - "/posts/ai-use-cases-pra-infra-teams-aiops-e-alem/"
-title: "AI use cases pra infra teams: AIOps e além"
-description: "AI não é só pra data scientists. Análise de logs com LLMs, anomaly detection, capacity planning preditivo, IaC generation e como usar AI pra melhorar o seu trabalho de infra."
+title: "IA para times de infra: AIOps e além"
+description: "IA não é só pra data scientists. Análise de logs com LLMs, anomaly detection, capacity planning preditivo, IaC generation e como usar IA pra melhorar o seu trabalho de infra."
 date: 2026-06-10T10:00:00-04:00
 categories:
   - AI
@@ -21,13 +21,13 @@ series:
   - "AI para Engenheiros de Infraestrutura"
 ---
 
-Décimo terceiro post da série. No [anterior](/troubleshooting-playbook-os-incidentes-que-vao-te-acordar-as-2am/), a gente falou dos incidentes que arrancam você da cama. Agora a pergunta é outra: como usar AI pra melhorar o próprio trabalho de infraestrutura.
+Décimo terceiro post da série. No [anterior](/troubleshooting-playbook-os-incidentes-que-vao-te-acordar-as-2am/), a gente falou dos incidentes que arrancam você da cama. Agora a pergunta é outra: como usar IA pra melhorar o próprio trabalho de infraestrutura.
 
-**tl;dr:** AI ajuda muito em análise de logs, detecção de anomalia, capacity planning, rascunho de IaC e apoio em incidente. Não substitui monitoramento, compliance nem execução determinística.
+**tl;dr:** IA ajuda muito em análise de logs, detecção de anomalia, capacity planning, rascunho de IaC e apoio em incidente. Não substitui monitoramento, compliance nem execução determinística.
 
 ## Invertendo a lente
 
-Nos últimos 12 posts, você montou infra pra AI: GPU, cluster, pipeline, segurança, monitoramento, custo. Beleza. Mas e usar AI no **seu** dia a dia? Análise de logs, detecção de anomalia, capacity planning, geração de IaC, apoio em incidentes. AIOps não é mágica e também não nasceu ontem. É só aplicar modelos e inferência em problemas operacionais que já consomem boa parte do seu tempo.
+Nos últimos 12 posts, você montou infra pra IA: GPU, cluster, pipeline, segurança, monitoramento, custo. Beleza. Mas e usar IA no **seu** dia a dia? Análise de logs, detecção de anomalia, capacity planning, geração de IaC, apoio em incidentes. AIOps não é mágica e também não nasceu ontem. É só aplicar modelos e inferência em problemas operacionais que já consomem boa parte do seu tempo.
 
 ## Use case 1: análise de logs com LLMs
 
@@ -120,7 +120,7 @@ Threshold dinâmico aprende a sazonalidade da carga e alerta quando o comportame
 
 ### O problema
 
-Capacity planning clássico assume uso atual, projeta crescimento linear e coloca uma folga. Isso funciona em carga estável. Em AI, o normal é burst, campanha, demo de diretoria e comportamento nada linear.
+Capacity planning clássico assume uso atual, projeta crescimento linear e coloca uma folga. Isso funciona em carga estável. Em IA, o normal é burst, campanha, demo de diretoria e comportamento nada linear.
 
 ### A solução
 
@@ -163,7 +163,7 @@ GitHub Copilot no editor, ou Azure OpenAI como assistente de rascunho:
 
 ### Validação continua sendo sua
 
-AI gera. Você valida. Não aplique IaC gerado por AI sem:
+IA gera. Você valida. Não aplique IaC gerado por IA sem:
 1. Ler o output e entender o papel de cada recurso
 2. Conferir contra a documentação oficial
 3. Rodar `az deployment group what-if` no caso de Bicep ou `terraform plan` no caso de Terraform
@@ -177,7 +177,7 @@ AI gera. Você valida. Não aplique IaC gerado por AI sem:
 
 ### A solução
 
-Runbook interativo com AI como copiloto:
+Runbook interativo com IA como copiloto:
 
 1. O alerta dispara e um webhook chama uma Logic App
 2. A Logic App coleta contexto, como logs recentes, métricas e mudanças recentes
@@ -186,9 +186,9 @@ Runbook interativo com AI como copiloto:
 
 Não troca o engenheiro. Encurta o caminho entre o susto e a hipótese útil.
 
-## Matriz de decisão: quando usar AI e quando ficar no tradicional
+## Matriz de decisão: quando usar IA e quando ficar no tradicional
 
-| Cenário | Use AI | Use ferramenta tradicional |
+| Cenário | Use IA | Use ferramenta tradicional |
 |---------|:---:|:---:|
 | Análise ad-hoc de incidente | ✅ | |
 | Alerting em tempo real | | ✅ (Azure Monitor) |
@@ -199,7 +199,7 @@ Não troca o engenheiro. Encurta o caminho entre o susto e a hipótese útil.
 | Forecast de capacidade | ✅ (pra narrativa) | ✅ (pra números, KQL) |
 | Detecção de anomalia | ✅ | ✅ |
 
-A regra é simples: AI ajuda muito quando o trabalho envolve texto bagunçado, correlação de padrões ou rascunho. Ferramenta tradicional continua ganhando quando o requisito é enforcement, auditoria ou execução determinística.
+A regra é simples: IA ajuda muito quando o trabalho envolve texto bagunçado, correlação de padrões ou rascunho. Ferramenta tradicional continua ganhando quando o requisito é enforcement, auditoria ou execução determinística.
 
 ## Leitura complementar
 
@@ -210,4 +210,6 @@ A regra é simples: AI ajuda muito quando o trabalho envolve texto bagunçado, c
 
 ## No próximo post
 
-Use cases práticos cobertos. No próximo, a conversa sobe um nível: o **framework de adoção de AI**. Como sair do "vamos usar AI" e chegar numa plataforma governada, escalável e que não torra dinheiro em silêncio.
+Use cases práticos cobertos. No próximo, a conversa sobe um nível: o **framework de adoção de IA**. Como sair do "vamos usar IA" e chegar numa plataforma governada, escalável e que não torra dinheiro em silêncio.
+
+*Este post faz parte do guia de [infraestrutura de IA](/infraestrutura-de-ia/), que reúne a série inteira em ordem de leitura.*

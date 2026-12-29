@@ -3,7 +3,7 @@ slug: "compute-para-ai-escolhendo-o-hardware-certo"
 translationKey: "compute-for-ai-choosing-the-right-hardware"
 aliases:
   - "/posts/compute-para-ai-escolhendo-o-hardware-certo/"
-title: "Compute para AI: escolhendo o hardware certo (e conectando ele direito)"
+title: "Compute para IA: escolhendo o hardware certo (e conectando ele direito)"
 description: "A diferença entre um training job de dois dias e um de 90 minutos não é uma GPU mais rápida. É saber qual GPU usar e como conectar elas. Guia completo de VMs GPU no Azure."
 date: 2026-05-01T10:00:00-04:00
 categories:
@@ -22,11 +22,11 @@ series:
   - "AI para Engenheiros de Infraestrutura"
 ---
 
-Terceiro post da série onde traduzo AI pra linguagem de quem vive infraestrutura. No [post anterior](/posts/dados-e-storage-para-workloads-de-ai/), falamos do gargalo escondido de storage. Hoje a conversa é sobre **compute**.
+Terceiro post da série onde traduzo IA pra linguagem de quem vive infraestrutura. No [post anterior](/posts/dados-e-storage-para-workloads-de-ai/), falamos do gargalo escondido de storage. Hoje a conversa é sobre **compute**.
 
 A diferença não está em comprar a GPU mais cara da prateleira. Está em escolher a GPU certa e ligar tudo do jeito certo.
 
-**tl;dr:** Em AI, escolher compute é escolher workload, memória e interconexão. GPU errada ou rede errada faz você pagar caro pra terminar mais devagar.
+**tl;dr:** Em IA, escolher compute é escolher workload, memória e interconexão. GPU errada ou rede errada faz você pagar caro pra terminar mais devagar.
 
 ## A história que você não quer viver
 
@@ -36,7 +36,7 @@ O time lança o script de treinamento. Barra de progresso: estimativa de conclus
 
 Aí um colega sugere dois nós `Standard_ND96asr_v4`, cada um com oito GPUs A100 conectadas por InfiniBand HDR de 200 Gb/s. Mesmo training job, mesmo dataset, mesmo código. O job termina em **90 minutos**.
 
-A diferença não é só ter GPU. É como elas conversam entre si dentro do nó, como sincronizam gradientes entre nós e como o dado flui sem a CPU virar gargalo. Compute pra AI é muito menos sobre força bruta e muito mais sobre combinação de hardware, topologia e rede.
+A diferença não é só ter GPU. É como elas conversam entre si dentro do nó, como sincronizam gradientes entre nós e como o dado flui sem a CPU virar gargalo. Compute pra IA é muito menos sobre força bruta e muito mais sobre combinação de hardware, topologia e rede.
 
 ## Training vs. inference: dois mundos diferentes
 
@@ -52,21 +52,21 @@ Antes de escolher qualquer SKU, você precisa saber que workload vai rodar. Trai
 | **Impacto de falha** | Restart do último checkpoint, horas perdidas | Request perdido, retry em milissegundos |
 | **Sensibilidade à rede** | Alta: sincronização de gradientes o tempo todo | Moderada: payloads menores, foco em latência |
 
-**Tradução infra ↔ AI:** pense em **training** como um job batch pesado, tipo reindexar um data warehouse gigante. Pense em **inference** como um endpoint de API de alta demanda. Os padrões de infra continuam sendo os mesmos. Só mudam as peças do hardware.
+**Tradução infra ↔ IA:** pense em **training** como um job batch pesado, tipo reindexar um data warehouse gigante. Pense em **inference** como um endpoint de API de alta demanda. Os padrões de infra continuam sendo os mesmos. Só mudam as peças do hardware.
 
 ### Quando CPU basta
 
-Nem todo workload de AI precisa de GPU. Cenários leves de inference, como modelos pequenos de classificação, geração de embeddings pra search e deploy em edge, costumam rodar bem em VMs `Standard_D` ou `Standard_F`. Se o modelo cabe folgado na RAM e o requisito de latência passa de 50 ms, vale benchmark em CPU antes de sair queimando quota de GPU.
+Nem todo workload de IA precisa de GPU. Cenários leves de inference, como modelos pequenos de classificação, geração de embeddings pra search e deploy em edge, costumam rodar bem em VMs `Standard_D` ou `Standard_F`. Se o modelo cabe folgado na RAM e o requisito de latência passa de 50 ms, vale benchmark em CPU antes de sair queimando quota de GPU.
 
 **Dica prática:** antes de provisionar qualquer coisa, pergunte ao time de ML duas coisas: (1) "estamos treinando ou servindo?" e (2) "qual o tamanho do modelo em parâmetros?" Um modelo de 350 milhões de parâmetros muitas vezes roda inference em CPU se a latência permitir. Um de 70 bilhões não.
 
-## Por que GPUs dominam AI
+## Por que GPUs dominam IA
 
 Uma CPU moderna de servidor tem algumas dezenas de cores otimizados pra lógica complexa e branching. Uma GPU como a NVIDIA H100 tem **16.896 CUDA cores** e **528 Tensor Cores**, todos desenhados pra uma tarefa muito específica: multiplicar matrizes em paralelo.
 
-Na prática, workloads de AI passam boa parte do tempo fazendo multiplicação de matrizes. Cada camada de uma rede neural multiplica uma matriz de entrada por uma de pesos, soma um bias e aplica uma função de ativação. A CPU faz isso com poucos núcleos bem versáteis. A GPU faz milhares dessas operações ao mesmo tempo.
+Na prática, workloads de IA passam boa parte do tempo fazendo multiplicação de matrizes. Cada camada de uma rede neural multiplica uma matriz de entrada por uma de pesos, soma um bias e aplica uma função de ativação. A CPU faz isso com poucos núcleos bem versáteis. A GPU faz milhares dessas operações ao mesmo tempo.
 
-**Tradução infra ↔ AI:** pense na GPU como uma SmartNIC que descarrega do host um trabalho pesadíssimo. O CPU orquestra. A GPU faz a matemática dura.
+**Tradução infra ↔ IA:** pense na GPU como uma SmartNIC que descarrega do host um trabalho pesadíssimo. O CPU orquestra. A GPU faz a matemática dura.
 
 ### CUDA Cores vs. Tensor Cores
 
@@ -75,7 +75,7 @@ Nem todos os cores de GPU são iguais:
 - **CUDA cores** são processadores paralelos de propósito geral, usados pra ponto flutuante e inteiros
 - **Tensor Cores** são unidades especializadas em operações de matriz, especialmente em precisões como FP16 e BF16
 
-Pra workloads de AI em FP16 ou BF16, que é o normal hoje, Tensor Cores costumam ser o que mais pesa no throughput real. Quando for comparar placas, olhe além da contagem de CUDA cores.
+Pra workloads de IA em FP16 ou BF16, que é o normal hoje, Tensor Cores costumam ser o que mais pesa no throughput real. Quando for comparar placas, olhe além da contagem de CUDA cores.
 
 ## Famílias de VMs GPU no Azure: a matriz de decisão
 
@@ -87,7 +87,7 @@ Escolher a família certa de VM GPU é a decisão com mais impacto no resultado 
 | **NC T4 v3** | `Standard_NC64as_T4_v3` | 4× T4 | 64 GiB | Ethernet | Multi-model inference, batch scoring | $4.35 |
 | **ND A100 v4** | `Standard_ND96asr_v4` | 8× A100 40GB | 320 GiB | 8× 200 Gb/s InfiniBand | Training distribuído, fine-tuning de modelos grandes | $27.20 |
 | **ND H100 v5** | `Standard_ND96isr_H100_v5` | 8× H100 80GB | 640 GiB | 8× 400 Gb/s InfiniBand | Training de ponta, LLMs, NCCL-optimized | $98.32 |
-| **NV A10 v5** | `Standard_NV36ads_A10_v5` | 1× A10 (full) | 24 GiB | Ethernet | Visualização, AI leve, dev/test | $3.20 |
+| **NV A10 v5** | `Standard_NV36ads_A10_v5` | 1× A10 (full) | 24 GiB | Ethernet | Visualização, IA leve, dev/test | $3.20 |
 | **NV A10 v5** | `Standard_NV6ads_A10_v5` | ⅙× A10 | 4 GiB | Ethernet | GPU fracionada pra workloads pequenos | $0.45 |
 | **D/E/F series** | `Standard_D16s_v5` | Nenhuma | - | Accelerated Networking | Pré-processamento, data pipelines, CPU inference | $0.77 |
 
@@ -117,7 +117,7 @@ Se a coluna `Restrictions` mostrar `NotAvailableForSubscription`, você provavel
 
 ## Clustering: quando uma VM não basta
 
-Existem três motivos clássicos pra distribuir um workload de AI: o modelo não cabe na memória de uma GPU, o training demora demais em um único nó ou a inference precisa servir mais requests do que uma VM aguenta. Cada caso leva a uma estratégia diferente.
+Existem três motivos clássicos pra distribuir um workload de IA: o modelo não cabe na memória de uma GPU, o training demora demais em um único nó ou a inference precisa servir mais requests do que uma VM aguenta. Cada caso leva a uma estratégia diferente.
 
 | Plataforma | Melhor Para | Suporte GPU | Scaling | Complexidade |
 |------------|-------------|-------------|---------|--------------|
@@ -128,7 +128,7 @@ Existem três motivos clássicos pra distribuir um workload de AI: o modelo não
 
 ### AKS pra workloads GPU
 
-AKS é a plataforma mais comum pra servir modelos de AI em escala. Se você estiver usando **GPU node pools self-managed**, precisa acertar três peças: o **taint no node pool**, o **NVIDIA device plugin** e as **tolerations nos pods**. Se estiver usando **AKS-managed GPU node pools**, o AKS já instala e mantém driver, device plugin e exporter de métricas pra você.
+AKS é a plataforma mais comum pra servir modelos de IA em escala. Se você estiver usando **GPU node pools self-managed**, precisa acertar três peças: o **taint no node pool**, o **NVIDIA device plugin** e as **tolerations nos pods**. Se estiver usando **AKS-managed GPU node pools**, o AKS já instala e mantém driver, device plugin e exporter de métricas pra você.
 
 AKS aplica um taint em pools GPU pra workloads comuns não caírem em nós caros:
 
@@ -163,7 +163,7 @@ No modelo self-managed, o NVIDIA device plugin roda como DaemonSet nos nós GPU 
 
 ## Rede: o multiplicador escondido
 
-Tem uma coisa que costuma surpreender quem chega em AI vindo de infra tradicional: **a rede frequentemente vira gargalo antes da GPU**. Em training distribuído, GPUs sincronizam gradientes depois de cada forward-backward pass. Com oito GPUs por nó e vários nós no cluster, isso gera dezenas de gigabytes de tráfego em poucos segundos. Se a rede não acompanha, as GPUs ficam ociosas esperando.
+Tem uma coisa que costuma surpreender quem chega em IA vindo de infra tradicional: **a rede frequentemente vira gargalo antes da GPU**. Em training distribuído, GPUs sincronizam gradientes depois de cada forward-backward pass. Com oito GPUs por nó e vários nós no cluster, isso gera dezenas de gigabytes de tráfego em poucos segundos. Se a rede não acompanha, as GPUs ficam ociosas esperando.
 
 ### InfiniBand e RDMA
 
@@ -348,3 +348,5 @@ Se o time pedir "um cluster GPU" amanhã cedo, você já sabe a primeira respost
 ## No próximo post
 
 Agora que você sabe quais VMs provisionar e como conectar tudo, faz sentido olhar **dentro** da GPU. No próximo post eu vou falar de hierarquia de memória CUDA, estratégias multi-GPU, stack de drivers e leitura de `nvidia-smi` sem chute. Você não precisa escrever CUDA kernel. Mas entender o que acontece dentro do silício te transforma num troubleshooter bem melhor.
+
+*Este post faz parte do guia de [infraestrutura de IA](/infraestrutura-de-ia/), que reúne a série inteira em ordem de leitura.*
