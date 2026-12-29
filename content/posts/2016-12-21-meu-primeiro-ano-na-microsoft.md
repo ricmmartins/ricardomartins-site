@@ -1,6 +1,7 @@
 ---
 slug: "meu-primeiro-ano-na-microsoft"
 aliases:
+  - "/2016/12/21/meu-primeiro-ano-na-microsoft/"
   - "/posts/meu-primeiro-ano-na-microsoft/"
 title: 'Meu primeiro ano na Microsoft'
 date: '2016-12-21T15:44:55-05:00'
@@ -14,7 +15,7 @@ description: "Hoje eu completo meu primeiro ano trabalhando na Microsoft e por i
 
 ![Imagem do post Meu primeiro ano na Microsoft](/wp-content/uploads/2016/12/13246354_10206280130913371_918757031935210288_o.jpg)
 
-Hoje eu completo meu primeiro ano trabalhando na Microsoft e por isto assim como eu fiz quando fui [reprovado na primeira vez que participei no processo seletivo](https://www.ricardomartins.com.br/perdeu-a-tao-desejada-vaga-e-agora/), e em seguida quando eu consegui ser aprovado e [completava o terceiro mês](https://www.ricardomartins.com.br/como-e-trabalhar-onde-tantos-gostariam/), vou registrar aqui algumas palavras…
+Hoje eu completo meu primeiro ano trabalhando na Microsoft e por isto assim como eu fiz quando fui [reprovado na primeira vez que participei no processo seletivo](https://ricardomartins.com.br/perdeu-a-tao-desejada-vaga-e-agora/), e em seguida quando eu consegui ser aprovado e [completava o terceiro mês](https://ricardomartins.com.br/como-e-trabalhar-onde-tantos-gostariam/), vou registrar aqui algumas palavras…
 
 Este foi um ano de muito aprendizado, desenvolvimento de novos skills, muita superação e muito trabalho. É como se todos os dias eu tivesse uma competição comigo mesmo, superando minhas limitações, descobrindo novas aptidões, testando e validando novas idéias/conceitos, assumindo riscos e me tornando um profissional melhor a cada dia. Para alguém que sempre trabalhou no lado do cliente, estar “*do outro lado da bancada*” tem sido um desafio incrível.
 

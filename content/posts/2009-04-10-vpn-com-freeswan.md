@@ -1,6 +1,7 @@
 ---
 slug: "vpn-com-freeswan"
 aliases:
+  - "/2009/04/10/vpn-com-freeswan/"
   - "/posts/vpn-com-freeswan/"
 title: 'VPN com FreeS/WAN'
 date: '2009-04-10T17:42:43-04:00'

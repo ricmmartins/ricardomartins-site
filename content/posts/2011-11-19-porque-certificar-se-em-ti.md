@@ -1,6 +1,7 @@
 ---
 slug: "porque-certificar-se-em-ti"
 aliases:
+  - "/2011/11/19/porque-certificar-se-em-ti/"
   - "/posts/porque-certificar-se-em-ti/"
 title: 'Porque certificar-se em TI?'
 date: '2011-11-19T12:01:11-05:00'
@@ -196,7 +197,7 @@ Mudei para Ciências da Computação na [Unipli](http://www.unipli.com.br/siteun
 
 Em 2008 voltei para Redes e por motivos de viagens à trabalho paguei 3 meses sem assistir uma aula e acabei trancando novamente.
 
-Em 2010 passei para Sistemas de Computação no [Cederj](http://www.cederj.edu.br/fundacao/) (clique no link ao lado ou [aqui](http://ricardomartins.com.br/2010/09/21/sem-tempo-pra-frequentar-faculdade-conheca-o-cederj/) para conhecer), uma modalidade de ensino EAD e iniciei simulâneamente curso de Engenharia de Computação na [UVA](http://www.uva.br/).
+Em 2010 passei para Sistemas de Computação no [Cederj](http://www.cederj.edu.br/fundacao/) (clique no link ao lado ou [aqui](https://ricardomartins.com.br/sem-tempo-pra-frequentar-faculdade-conheca-o-cederj/) para conhecer), uma modalidade de ensino EAD e iniciei simulâneamente curso de Engenharia de Computação na [UVA](http://www.uva.br/).
 
 Acabou não dando certo e com dois meses cancelei a matrícula na UVA.
 

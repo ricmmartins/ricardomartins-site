@@ -1,6 +1,7 @@
 ---
 slug: "problemas-apt-get-update"
 aliases:
+  - "/2012/07/05/problemas-apt-get-update/"
   - "/posts/problemas-apt-get-update/"
 title: 'Problemas no apt-get update'
 date: '2012-07-05T16:35:43-04:00'

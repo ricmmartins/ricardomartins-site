@@ -1,6 +1,7 @@
 ---
 slug: "backup-inteligente-com-rsync"
 aliases:
+  - "/2013/01/23/backup-inteligente-com-rsync/"
   - "/posts/backup-inteligente-com-rsync/"
 title: 'Backup inteligente com RSync'
 date: '2013-01-23T16:39:36-05:00'

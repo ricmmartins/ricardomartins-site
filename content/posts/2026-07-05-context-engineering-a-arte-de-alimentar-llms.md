@@ -15,6 +15,7 @@ tags:
   - llm
 series:
   - "AI por dentro: de tokens a agents"
+translationKey: "context-engineering-the-art-of-feeding-llms"
 ---
 
 Você monta um pipeline de RAG, conecta no Azure OpenAI, e as respostas saem meia-boca. Genéricas. Às vezes o modelo ignora o contexto. Às vezes inventa. O modelo pode ser ótimo, mas a forma como você monta o input pesa muito no resultado.

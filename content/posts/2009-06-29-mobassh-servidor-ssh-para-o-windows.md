@@ -1,6 +1,7 @@
 ---
 slug: "mobassh-servidor-ssh-para-o-windows"
 aliases:
+  - "/2009/06/29/mobassh-servidor-ssh-para-o-windows/"
   - "/posts/mobassh-servidor-ssh-para-o-windows/"
 iitle: 'MobaSSH - Servidor SSH para o Windows'
 date: '2009-06-29T13:01:14-04:00'
@@ -10,7 +11,7 @@ tags:
     - windows
 categories:
     - Windows
-description: "[](/wp-content/uploads/2009/06/mobasshserver-thumb.png) MobaSSH é um servidor SSH para Windows. Ele permite que você execute comandos e transfira arquivos"
+description: "MobaSSH é um servidor SSH para Windows. Ele permite que você execute comandos e transfira arquivos"
 ---
 
 [![mobasshserver-thumb](/wp-content/uploads/2009/06/mobasshserver-thumb.png "mobasshserver-thumb")](/wp-content/uploads/2009/06/mobasshserver-thumb.png)

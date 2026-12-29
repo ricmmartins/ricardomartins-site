@@ -1,6 +1,7 @@
 ---
 slug: "pimpmylog-uma-ferramenta-web-para-visualizacao-de-logs"
 aliases:
+  - "/2015/04/01/pimpmylog-uma-ferramenta-web-para-visualizacao-de-logs/"
   - "/posts/pimpmylog-uma-ferramenta-web-para-visualizacao-de-logs/"
 title: 'PimpMyLog: Uma ferramenta web para visualização de logs'
 date: '2015-04-01T16:11:54-04:00'

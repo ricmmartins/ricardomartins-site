@@ -1,6 +1,7 @@
 ---
 slug: "opsworks-tutorial-pratico-de-implementacao-e-uso"
 aliases:
+  - "/2015/03/12/opsworks-tutorial-pratico-de-implementacao-e-uso/"
   - "/posts/opsworks-tutorial-pratico-de-implementacao-e-uso/"
 title: 'OpsWorks: Tutorial prático de implementação e uso - Parte II/III'
 date: '2015-03-12T17:27:58-04:00'
@@ -9,12 +10,12 @@ tags:
     - opsworks
 categories:
     - AWS
-description: "[](/wp-content/uploads/2015/01/AWS_OpsWorks-512x320-1.png) Continuando o post anterior sobre o OpsWorks, vou mostrar neste post como criar uma instância"
+description: "Continuando o post anterior sobre o OpsWorks, vou mostrar neste post como criar uma instância"
 ---
 
 [![AWS_OpsWorks-512x320](/wp-content/uploads/2015/01/AWS_OpsWorks-512x320-1.png)](/wp-content/uploads/2015/01/AWS_OpsWorks-512x320-1.png)
 
-Continuando o[ post anterior](http://www.ricardomartins.com.br/opsworks-conhecendo-ferramenta-de-gerencia-de-configuracao-da-amazon/) sobre o OpsWorks, vou mostrar neste post como criar uma instância com Nginx hospedando um site estático bem simples, apenas para teste e demonstração.
+Continuando o[ post anterior](https://ricardomartins.com.br/opsworks-conhecendo-ferramenta-de-gerencia-de-configuracao-da-amazon/) sobre o OpsWorks, vou mostrar neste post como criar uma instância com Nginx hospedando um site estático bem simples, apenas para teste e demonstração.
 
 Antes de começar, para entender um pouco mais sobre o conceito de cookbooks e recipes do OpsWorks, você pode dar uma lida aqui: [http://docs.aws.amazon.com/opsworks/latest/userguide/gettingstarted-db-recipes.html](http://docs.aws.amazon.com/opsworks/latest/userguide/getktingstarted-db-recipes.html)
 

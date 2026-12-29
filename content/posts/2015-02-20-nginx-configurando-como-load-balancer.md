@@ -1,6 +1,7 @@
 ---
 slug: "nginx-configurando-como-load-balancer"
 aliases:
+  - "/2015/02/20/nginx-configurando-como-load-balancer/"
   - "/posts/nginx-configurando-como-load-balancer/"
 title: 'Nginx: Configurando como load balancer'
 date: '2015-02-20T20:47:20-05:00'
@@ -52,4 +53,4 @@ Desta forma, quando chamar loadbalancer.ricardomartins.com.br, como estou usando
 
 <iframe allow="autoplay; encrypted-media" allowfullscreen="" frameborder="0" height="281" loading="lazy" src="https://www.youtube.com/embed/uEyYDRWuWSg?feature=oembed" width="500"></iframe>
 
-\* Caso queira saber como fazer balanceamento com o HAProxy, veja aqui: <http://www.ricardomartins.com.br/balanceamento-de-carga-com-haproxy/>
+\* Caso queira saber como fazer balanceamento com o HAProxy, veja aqui: <https://ricardomartins.com.br/balanceamento-de-carga-com-haproxy/>

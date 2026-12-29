@@ -1,6 +1,6 @@
 ---
 slug: "watchdog-agente-autonomia-decisao-guardrails"
-translationKey: "2026/07/14/agentic-watchdog-decision-autonomy-guardrails"
+translationKey: "agentic-watchdog-decision-autonomy-guardrails"
 title: "De Script a Agente: Dando Autonomia de Decisão ao Watchdog"
 description: "Adicionando uma camada de raciocínio ao watchdog 429 para distinguir um spike benigno de batch de um agente descontrolado, com guardrails explícitos."
 date: 2026-07-14T10:00:00-04:00

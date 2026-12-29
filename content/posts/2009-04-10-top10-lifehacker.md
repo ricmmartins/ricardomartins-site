@@ -1,6 +1,7 @@
 ---
 slug: "top10-lifehacker"
 aliases:
+  - "/2009/04/10/top10-lifehacker/"
   - "/posts/top10-lifehacker/"
 title: 'Top10 LifeHacker'
 date: '2009-04-10T18:01:26-04:00'

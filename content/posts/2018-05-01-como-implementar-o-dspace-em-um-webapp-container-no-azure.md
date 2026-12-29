@@ -1,6 +1,7 @@
 ---
 slug: "como-implementar-o-dspace-em-um-webapp-container-no-azure"
 aliases:
+  - "/2018/05/01/como-implementar-o-dspace-em-um-webapp-container-no-azure/"
   - "/posts/como-implementar-o-dspace-em-um-webapp-container-no-azure/"
 title: 'Como implementar o DSpace em um WebApp Container no Azure'
 description: "Como implementar o DSpace em um Web App Container no Azure usando Docker. Tutorial completo com Tomcat e Ubuntu."

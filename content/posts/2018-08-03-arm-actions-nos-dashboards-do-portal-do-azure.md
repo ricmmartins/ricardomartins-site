@@ -1,6 +1,7 @@
 ---
 slug: "arm-actions-nos-dashboards-do-portal-do-azure"
 aliases:
+  - "/2018/08/03/arm-actions-nos-dashboards-do-portal-do-azure/"
   - "/posts/arm-actions-nos-dashboards-do-portal-do-azure/"
 title: 'ARM Actions nos dashboards do portal do Azure'
 description: "Aprenda a usar ARM Data e ARM Actions para customizar dashboards no Portal do Azure com visualizações e ações automatizadas."

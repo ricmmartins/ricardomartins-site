@@ -1,6 +1,7 @@
 ---
 slug: "monit-monitoramento-de-aplicacoes-e-servicos-de-forma-inteligente"
 aliases:
+  - "/2015/06/26/monit-monitoramento-de-aplicacoes-e-servicos-de-forma-inteligente/"
   - "/posts/monit-monitoramento-de-aplicacoes-e-servicos-de-forma-inteligente/"
 
 title: 'Monit: Monitoramento de aplicações e serviços de forma inteligente'

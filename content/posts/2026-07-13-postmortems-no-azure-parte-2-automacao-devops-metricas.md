@@ -19,6 +19,7 @@ tags:
   - incident-management
 series:
   - "SRE no Azure"
+translationKey: "postmortems-azure-automation-devops-metrics-part-2"
 ---
 
 Na [Parte 1](/postmortems-no-azure-analise-pos-incidente-blameless-parte-1/), falamos de cultura blameless, template de postmortem, queries KQL e automação com Logic Apps. Aqui, o foco é ligar o postmortem ao fluxo de engenharia: Azure DevOps, métricas de eficácia, cenários avançados e reuniões de revisão.

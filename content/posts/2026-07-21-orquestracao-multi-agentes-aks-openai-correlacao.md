@@ -1,6 +1,6 @@
 ---
 slug: "orquestracao-multi-agentes-aks-openai-correlacao"
-translationKey: "2026/07/21/multi-agent-orchestration-aks-openai-correlation"
+translationKey: "multi-agent-orchestration-aks-openai-correlation"
 title: "Orquestração Multi-Agentes: Correlacionando AKS e Azure OpenAI"
 description: "Um orquestrador que combina o agente de diagnóstico AKS com o watchdog de tokens para responder 'alguém fez deploy?' automaticamente."
 date: 2026-07-21T10:00:00-04:00

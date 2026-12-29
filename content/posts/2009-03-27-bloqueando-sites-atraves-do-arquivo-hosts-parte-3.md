@@ -1,6 +1,7 @@
 ---
 slug: "bloqueando-sites-atraves-do-arquivo-hosts-parte-3"
 aliases:
+  - "/2009/03/27/bloqueando-sites-atraves-do-arquivo-hosts-parte-3/"
   - "/posts/bloqueando-sites-atraves-do-arquivo-hosts-parte-3/"
 title: 'Bloqueando sites através do arquivo HOSTS - Parte 3'
 date: '2009-03-27T00:33:12-04:00'
@@ -11,7 +12,7 @@ categories:
 description: "Este post é uma continuação do post  – Parte 2 Continuando a série, estou hoje com a terceira parte."
 ---
 
-Este post é uma continuação do post <http://ricardomartins.com.br/bloqueando-sites-atraves-do-arquivo-hosts/> – Parte 2
+Este post é uma continuação do post <https://ricardomartins.com.br/bloqueando-sites-atraves-do-arquivo-hosts/> – Parte 2
 
 Continuando a série, estou hoje com a terceira parte.
 

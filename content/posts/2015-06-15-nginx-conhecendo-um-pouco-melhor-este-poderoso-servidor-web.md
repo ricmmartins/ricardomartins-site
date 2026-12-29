@@ -1,6 +1,7 @@
 ---
 slug: "nginx-conhecendo-um-pouco-melhor-este-poderoso-servidor-web"
 aliases:
+  - "/2015/06/15/nginx-conhecendo-um-pouco-melhor-este-poderoso-servidor-web/"
   - "/posts/nginx-conhecendo-um-pouco-melhor-este-poderoso-servidor-web/"
 title: 'Nginx: Conhecendo um pouco melhor este poderoso servidor web'
 date: '2015-06-15T12:06:46-04:00'
@@ -8,7 +9,7 @@ tags:
     - nginx
 categories:
     - Geral
-description: "[](/wp-content/uploads/2015/02/nginx_logo.gif) Pessoal este é um post rápido, apenas para compartilhar dois links interessantes sobre o Nginx."
+description: "Pessoal este é um post rápido, apenas para compartilhar dois links interessantes sobre o Nginx."
 ---
 
 [![nginx_logo](/wp-content/uploads/2015/02/nginx_logo-300x206.gif)](/wp-content/uploads/2015/02/nginx_logo.gif)

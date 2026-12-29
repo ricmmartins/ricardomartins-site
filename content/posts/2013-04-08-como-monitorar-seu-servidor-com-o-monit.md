@@ -1,6 +1,7 @@
 ---
 slug: "como-monitorar-seu-servidor-com-o-monit"
 aliases:
+  - "/2013/04/08/como-monitorar-seu-servidor-com-o-monit/"
   - "/posts/como-monitorar-seu-servidor-com-o-monit/"
 title: 'Como monitorar seu servidor com o Monit'
 date: '2013-04-08T11:17:01-04:00'
@@ -18,7 +19,7 @@ No exemplo do post anterior, monitoramos dois processos, e configuramos para que
 
 Hoje vou mostrar como monitorar a carga do seu servidor (LoadAverage), uso de CPU e Memória, e fazer com que caso ultrapasse valores pré-definidos, sejamos alertados por e-mail.
 
-Lembrando apenas que para que o envio de e-mails funcione, você precisa ter instalado um serviço de MTA como o Exim ou Postfix, e o Monit configurado para o uso de e-mail. Mais detalhes sobre como fazer isso você encontra aqui: <http://www.ricardomartins.com.br/como-instalar-o-nginx-com-php-fpm-e-wordpress-no-centos/>
+Lembrando apenas que para que o envio de e-mails funcione, você precisa ter instalado um serviço de MTA como o Exim ou Postfix, e o Monit configurado para o uso de e-mail. Mais detalhes sobre como fazer isso você encontra aqui: <https://ricardomartins.com.br/como-instalar-o-nginx-com-php-fpm-e-wordpress-no-centos/>
 
 Como neste caso quero monitorar o sistema, vou criar um arquivo com nome que facilite a identificação do arquivo em relação ao que ele faz.  
 

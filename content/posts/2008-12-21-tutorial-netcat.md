@@ -1,6 +1,7 @@
 ---
 slug: "tutorial-netcat"
 aliases:
+  - "/2008/12/21/tutorial-netcat/"
   - "/posts/tutorial-netcat/"
 title: 'Tutorial Netcat'
 date: '2008-12-21T22:13:31-05:00'

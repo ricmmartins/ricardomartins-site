@@ -1,6 +1,7 @@
 ---
 slug: "monte-arquivos-iso-zip-e-cfs-como-pastas-virtuais"
 aliases:
+  - "/2010/08/15/monte-arquivos-iso-zip-e-cfs-como-pastas-virtuais/"
   - "/posts/monte-arquivos-iso-zip-e-cfs-como-pastas-virtuais/"
 title: 'Monte arquivos ISO, ZIP e CFS como pastas virtuais'
 date: '2010-08-15T21:48:58-04:00'

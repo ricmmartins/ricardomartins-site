@@ -1,6 +1,7 @@
 ---
 slug: "repositorio-interno-pacotes-centos"
 aliases:
+  - "/2013/07/22/repositorio-interno-pacotes-centos/"
   - "/posts/repositorio-interno-pacotes-centos/"
 title: 'Como criar um repositório interno do CentOS'
 date: '2013-07-22T15:20:37-04:00'

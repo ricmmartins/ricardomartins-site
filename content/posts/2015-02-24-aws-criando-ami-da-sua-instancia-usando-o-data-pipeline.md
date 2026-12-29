@@ -1,6 +1,7 @@
 ---
 slug: "aws-criando-ami-da-sua-instancia-usando-o-data-pipeline"
 aliases:
+  - "/2015/02/24/aws-criando-ami-da-sua-instancia-usando-o-data-pipeline/"
   - "/posts/aws-criando-ami-da-sua-instancia-usando-o-data-pipeline/"
 title: 'AWS: Criando AMI da sua instância usando o Data Pipeline'
 date: '2015-02-24T21:38:37-05:00'
@@ -12,7 +13,7 @@ categories:
 description: "Depois do post demonstrando como criar uma AMI da sua instância utilizando um script shell de dentro de um bastion host (), neste post vou mostrar como"
 ---
 
-Depois do post demonstrando como criar uma AMI da sua instância utilizando um script shell de dentro de um bastion host (<http://www.ricardomartins.com.br/aws-script-para-geracao-automatica-de-ami-de-instancia/>), neste post vou mostrar como utilizar o DataPipeline para fazer a mesma tarefa. O [Data Pipeline](http://aws.amazon.com/datapipeline/) é um serviço web que ajuda na automação de atividades de movimentação, integração e processamento de dados entre os recursos de computação e storage.
+Depois do post demonstrando como criar uma AMI da sua instância utilizando um script shell de dentro de um bastion host (<https://ricardomartins.com.br/aws-script-para-geracao-automatica-de-ami-de-instancia/>), neste post vou mostrar como utilizar o DataPipeline para fazer a mesma tarefa. O [Data Pipeline](http://aws.amazon.com/datapipeline/) é um serviço web que ajuda na automação de atividades de movimentação, integração e processamento de dados entre os recursos de computação e storage.
 
 Em resumo o que faremos será criar um Pipeline que irá rodar os comandos necessários dentro do agendamento escolhido. Para isso o Data Pipeline irá iniciar uma instância t1.micro para executar o que definirmos e ao término ele irá terminar a instância. Com isto, você elimina por exemplo a necessidade de manter uma instância ligada 24 horas por dia apenas para executar scripts e/ou tarefas administrativas, reduzindo custos e automatizando tarefas. Basta você criar os scripts e configurar o Data Pipeline para executar nos horários determinados. Assim, você irá pagar apenas pela quantidade de horas que a instância estiver ligada para rodar os scripts. Levando em consideração que a execução é muito rápida e seus scripts rodariam em alguns poucos minutos, como é cobrada a hora cheia, digamos que você pagaria apenas pelo preço de uma hora de uma instância t1.micro.
 

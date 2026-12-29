@@ -1,6 +1,7 @@
 ---
 slug: "bloqueando-sites-atraves-do-arquivo-hosts"
 aliases:
+  - "/2009/03/19/bloqueando-sites-atraves-do-arquivo-hosts/"
   - "/posts/bloqueando-sites-atraves-do-arquivo-hosts/"
 title: 'Bloqueando sites através do arquivo HOSTS - Parte 2'
 date: '2009-03-19T00:29:53-04:00'
@@ -11,7 +12,7 @@ categories:
 description: "Esse post é uma atualização do post “Bloqueando sites na unha – Parte 1″ Há um programa muito bom pra gerenciar o HOST do windows (inclusive o próprio"
 ---
 
-Esse post é uma atualização do post “[Bloqueando sites na unha](http://ricardomartins.com.br/2009/02/20/bloqueando-sites-na-unha/) – Parte 1″
+Esse post é uma atualização do post “[Bloqueando sites na unha](https://ricardomartins.com.br/bloqueando-sites-na-unha/) – Parte 1″
 
 Há um programa muito bom pra gerenciar o HOST do windows (inclusive o próprio software tem uma lista negra dele que bloqueia milhares de sites, você baixa e carrega o mesmo se quiser). Mas como (acredito eu) não vem ao caso o programa lhe possibilita também criar sua própria lista de bloqueio, sendo assim também possível copiar o arquivo e usar este software em outras maquinas fazendo o mesmo processo (sem ter que editar como você faria apenas na primeira).
 

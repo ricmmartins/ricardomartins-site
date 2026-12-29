@@ -1,6 +1,7 @@
 ---
 slug: "criando-um-ambiente-escalavel-na-aws"
 aliases:
+  - "/2013/04/29/criando-um-ambiente-escalavel-na-aws/"
   - "/posts/criando-um-ambiente-escalavel-na-aws/"
 title: 'Criando um ambiente escalável na AWS'
 date: '2013-04-29T12:46:50-04:00'
@@ -90,7 +91,7 @@ Pronto! Tudo funcionando!
 
 ## **Terceiro Passo**: Configurar o Auto Scalling.
 
-Desde ponto em diante, precisamos das ferramentas AWS instaladas e configuradas. Caso você não tenha feito isto ainda, confira neste post como fazer: <http://www.ricardomartins.com.br/2013/04/26/configurando-as-ferramentas-aws-aws-tools/>
+Desde ponto em diante, precisamos das ferramentas AWS instaladas e configuradas. Caso você não tenha feito isto ainda, confira neste post como fazer: <https://ricardomartins.com.br/configurando-as-ferramentas-aws-aws-tools/>
 
 Rode o comando **ec2-describe-instances**. Ele irá trazer todas as informações sobre a sua instância:  
 

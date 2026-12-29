@@ -1,6 +1,7 @@
 ---
 slug: "convertando-espacos-para-underscore"
 aliases:
+  - "/2009/03/19/convertando-espacos-para-underscore/"
   - "/posts/convertando-espacos-para-underscore/"
 title: 'Convertando espaços para underscore'
 date: '2009-03-19T00:46:55-04:00'

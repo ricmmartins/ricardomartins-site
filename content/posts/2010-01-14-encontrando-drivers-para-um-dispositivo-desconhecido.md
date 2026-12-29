@@ -1,6 +1,7 @@
 ---
 slug: "encontrando-drivers-para-um-dispositivo-desconhecido"
 aliases:
+  - "/2010/01/14/encontrando-drivers-para-um-dispositivo-desconhecido/"
   - "/posts/encontrando-drivers-para-um-dispositivo-desconhecido/"
 title: 'Encontrando drivers para um dispositivo desconhecido'
 date: '2010-01-14T22:07:36-05:00'

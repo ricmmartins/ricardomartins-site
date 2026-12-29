@@ -1,6 +1,7 @@
 ---
 slug: "crie-e-teste-suas-expressoes-regulares-online"
 aliases:
+  - "/2010/12/29/crie-e-teste-suas-expressoes-regulares-online/"
   - "/posts/crie-e-teste-suas-expressoes-regulares-online/"
 title: 'Crie e teste suas expressões regulares online!'
 date: '2010-12-29T12:31:21-05:00'
@@ -9,7 +10,7 @@ tags:
     - regex
 categories:
     - Geral
-description: "[](/wp-content/uploads/2010/12/regular-expressions.png)As expressões regulares são uma daquelas coisas que são incrivelmente poderosas … se você souber"
+description: "As expressões regulares são uma daquelas coisas que são incrivelmente poderosas … se você souber"
 ---
 
 [![regular-expressions](/wp-content/uploads/2010/12/regular-expressions.png "regular-expressions")](/wp-content/uploads/2010/12/regular-expressions.png)As expressões regulares são uma daquelas coisas que são incrivelmente poderosas … se você souber como usá-las.

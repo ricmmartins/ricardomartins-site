@@ -1,6 +1,7 @@
 ---
 slug: "docker-um-engine-linux-container"
 aliases:
+  - "/2014/03/28/docker-um-engine-linux-container/"
   - "/posts/docker-um-engine-linux-container/"
 title: 'Docker: Um linux container engine - Parte I/III'
 date: '2014-03-28T13:09:20-04:00'
@@ -85,4 +86,4 @@ Mais alguns links:
 – <http://dockerbook.com/>  
 – <http://stefanteixeira.com.br/2015/03/17/comandos-essenciais-docker-monitoramento-containers/>
 
-**UPDATE:** Novo post com um tutorial mão na massa sobre docker em: <http://www.ricardomartins.com.br/docker-tutorial-mao-na-massa/>
+**UPDATE:** Novo post com um tutorial mão na massa sobre docker em: <https://ricardomartins.com.br/docker-tutorial-mao-na-massa/>

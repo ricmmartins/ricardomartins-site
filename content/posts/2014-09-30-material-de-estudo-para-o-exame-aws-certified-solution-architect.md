@@ -1,6 +1,7 @@
 ---
 slug: "material-de-estudo-para-o-exame-aws-certified-solution-architect"
 aliases:
+  - "/2014/09/30/material-de-estudo-para-o-exame-aws-certified-solution-architect/"
   - "/posts/material-de-estudo-para-o-exame-aws-certified-solution-architect/"
 id: 5180
 title: 'Material de estudo para o exame AWS Certified Solution Architect'

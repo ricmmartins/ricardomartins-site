@@ -17,6 +17,7 @@ tags:
   - projeto-pratico
 series:
   - "AI por dentro: de tokens a agents"
+translationKey: "building-a-personal-ai-assistant-on-azure"
 ---
 
 No [post anterior](/projetando-um-assistente-ai-pessoal/), eu desenhei um assistente que consulta runbooks, mantém contexto e chama ferramentas de infraestrutura. A arquitetura fazia sentido, mas ainda tinha um problema: os exemplos eram recortes. Faltavam os arquivos que conectam uma parte à outra.

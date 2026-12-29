@@ -1,6 +1,7 @@
 ---
 slug: "tenha-foco"
 aliases:
+  - "/2009/12/21/tenha-foco/"
   - "/posts/tenha-foco/"
 title: 'Tenha foco!'
 date: '2009-12-21T11:55:54-05:00'

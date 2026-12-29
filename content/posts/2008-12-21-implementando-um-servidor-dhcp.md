@@ -1,6 +1,7 @@
 ---
 slug: "implementando-um-servidor-dhcp"
 aliases:
+  - "/2008/12/21/implementando-um-servidor-dhcp/"
   - "/posts/implementando-um-servidor-dhcp/"
 title: 'Implementando um servidor DHCP'
 date: '2008-12-21T22:12:02-05:00'

@@ -1,6 +1,7 @@
 ---
 slug: "technical-cheat-sheets"
 aliases:
+  - "/2017/05/24/technical-cheat-sheets/"
   - "/posts/technical-cheat-sheets/"
 title: 'Technical Cheat Sheets'
 date: '2017-05-24T15:49:35-04:00'

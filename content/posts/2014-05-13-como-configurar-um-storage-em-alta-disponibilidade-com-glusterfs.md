@@ -1,6 +1,7 @@
 ---
 slug: "como-configurar-um-storage-em-alta-disponibilidade-com-glusterfs"
 aliases:
+  - "/2014/05/13/como-configurar-um-storage-em-alta-disponibilidade-com-glusterfs/"
   - "/posts/como-configurar-um-storage-em-alta-disponibilidade-com-glusterfs/"
 title: 'Como configurar um storage em alta disponibilidade com GlusterFS'
 date: '2014-05-13T23:17:14-04:00'
@@ -15,7 +16,7 @@ description: "Recentemente eu mostrei como configurar balanceamento de carga com
 
 ![glusterfs](/media/orange-ant-glusterfs.png)
 
-Recentemente eu mostrei como configurar balanceamento de carga com o HAProxy. Caso você não tenha visto, pode acessá-lo [aqui](http://www.ricardomartins.com.br/balanceamento-de-carga-com-haproxy/).
+Recentemente eu mostrei como configurar balanceamento de carga com o HAProxy. Caso você não tenha visto, pode acessá-lo [aqui](https://ricardomartins.com.br/balanceamento-de-carga-com-haproxy/).
 
 Nele eu demonstrei como configurar um servidor funcionando como balanceador, jogando as requisições para dois servidores, dividindo a carga entre eles. Muito útil para equilibrar a carga entre dois ou mais servidores, e/ou por exemplo garantir que um site continuará acessível no caso de falha em um dos servidores que compõem a arquitetura.
 

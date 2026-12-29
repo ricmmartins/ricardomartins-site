@@ -1,6 +1,7 @@
 ---
 slug: "global-azure-bootcamp"
 aliases:
+  - "/2017/04/22/global-azure-bootcamp/"
   - "/posts/global-azure-bootcamp/"
 title: 'Global Azure Bootcamp'
 date: '2017-04-22T01:16:58-04:00'

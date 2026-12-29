@@ -1,6 +1,7 @@
 ---
 slug: "como-e-trabalhar-onde-tantos-gostariam"
 aliases:
+  - "/2016/03/21/como-e-trabalhar-onde-tantos-gostariam/"
   - "/posts/como-e-trabalhar-onde-tantos-gostariam/"
 title: 'Como é trabalhar onde tantos gostariam?'
 date: '2016-03-21T21:30:59-04:00'
@@ -36,7 +37,7 @@ Hoje, depois de todos esses anos e estas experiências vejo que tudo valeu a pen
 
 Antes de conseguir estar aqui, eu já me candidatei dezenas de vezes para outras grandes empresas. Pense em todas as grandes empresas de tecnologia da atualidade. Estas são as empresas para as quais eu já me candidatei para vagas, fui entrevistado para quase todas, cheguei a avançar no processo seletivo porém nunca conseguia ser aprovado. Confesso que por muitas vezes isso me deixou um pouco desanimado por não ter a maturidade e entendimento que o problema era minha falta de preparo.
 
-Inclusive para a empresa onde estou hoje eu também não passei de primeira. Eu participei do processo e fui avançando, mas na última etapa acabei não sendo aprovado. Sabe quando você já está quase certo pra conseguir e não consegue? Foi exatamente assim. Então eu escrevi o post anterior à este contando esta experiência (<http://www.ricardomartins.com.br/perdeu-a-tao-desejada-vaga-e-agora>) e acabou que pouco menos de um mês depois recebi um novo contato me convidando para retornar ao processo, fui aprovado e agora três meses depois estou aqui escrevendo este post 😀
+Inclusive para a empresa onde estou hoje eu também não passei de primeira. Eu participei do processo e fui avançando, mas na última etapa acabei não sendo aprovado. Sabe quando você já está quase certo pra conseguir e não consegue? Foi exatamente assim. Então eu escrevi o post anterior à este contando esta experiência (<https://ricardomartins.com.br/perdeu-a-tao-desejada-vaga-e-agora/>) e acabou que pouco menos de um mês depois recebi um novo contato me convidando para retornar ao processo, fui aprovado e agora três meses depois estou aqui escrevendo este post 😀
 
 Hoje entendo que muitas vezes um NÃO, não quer dizer que você não seja um bom profissional, ou ainda, que não tenha capacidade para assumir determinado cargo. Este NÃO pode significar apenas um *flag* setado para que você se aprimore mais em alguns pontos específicos. Você pode ser muito bom em um sentido mas nem tanto em outro e o que as empresas procuram hoje é um profissional completo. Não adianta você ser tecnicamente excepcional mas que não saiba se comunicar bem, por exemplo.
 

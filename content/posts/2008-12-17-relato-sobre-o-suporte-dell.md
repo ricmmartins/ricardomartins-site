@@ -1,6 +1,7 @@
 ---
 slug: "relato-sobre-o-suporte-dell"
 aliases:
+  - "/2008/12/17/relato-sobre-o-suporte-dell/"
   - "/posts/relato-sobre-o-suporte-dell/"
 title: 'Relato sobre o Suporte Dell'
 date: '2008-12-17T22:07:43-05:00'

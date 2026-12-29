@@ -1,6 +1,7 @@
 ---
 slug: "bloqueando-sites-na-unha"
 aliases:
+  - "/2009/02/20/bloqueando-sites-na-unha/"
   - "/posts/bloqueando-sites-na-unha/"
 title: 'Bloqueando sites  na unha - Parte 1'
 date: '2009-02-20T17:32:22-05:00'
@@ -13,7 +14,7 @@ description: "Essa dica é para você que tem um filho pequeno em casa, empregad
 
 Essa dica é para você que tem um filho pequeno em casa, empregados espertinhos na sua pequena rede do trabalho, e precisa bloquear alguns sites de maneira rápida e fácil, sem muita complicação.
 
-Existe um método mais “completo” de bloqueio de sites através do já citado aqui OpenDNS. Caso você não saiba do que eu estou falando e se interessou, basta acessar [aqui](http://ricardomartins.com.br/2008/12/07/voce-conhece-o-opendns/).
+Existe um método mais “completo” de bloqueio de sites através do já citado aqui OpenDNS. Caso você não saiba do que eu estou falando e se interessou, basta acessar [aqui](https://ricardomartins.com.br/voce-conhece-o-opendns/).
 
 Agora vamos ao que interessa.
 
@@ -45,4 +46,4 @@ Note-se que não há nenhuma maneira de bloquear tudo explícito o conteúdo da 
 
 Por hoje é só ! Até a próxima.
 
-> Leia também a continuação deste post em <http://ricardomartins.com.br/2009/03/19/bloqueando-sites-atraves-do-arquivo-hosts/> – Parte 2
+> Leia também a continuação deste post em <https://ricardomartins.com.br/bloqueando-sites-atraves-do-arquivo-hosts/> – Parte 2

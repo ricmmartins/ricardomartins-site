@@ -1,6 +1,7 @@
 ---
 slug: "coreos-o-que-e-e-como-funciona"
 aliases:
+  - "/2015/05/05/coreos-o-que-e-e-como-funciona/"
   - "/posts/coreos-o-que-e-e-como-funciona/"
 title: 'CoreOS: O que é e como funciona?'
 date: '2015-05-05T19:05:52-04:00'
@@ -21,9 +22,9 @@ Atualmente o Docker é a ferramenta mais utilizada e indicada para trabalhar com
 
 > Se você quiser ler mais sobre Docker, faça uma visita nestes links:
 > 
-> <http://www.ricardomartins.com.br/docker-um-engine-linux-container/>  
-> <http://www.ricardomartins.com.br/docker-tutorial-mao-na-massa/>  
-> <http://www.ricardomartins.com.br/docker-criando-suas-proprias-imagens/>
+> <https://ricardomartins.com.br/docker-um-engine-linux-container/>  
+> <https://ricardomartins.com.br/docker-tutorial-mao-na-massa/>  
+> <https://ricardomartins.com.br/docker-criando-suas-proprias-imagens/>
 
 O CoreOS já possui seu próprio runtime para containers, chamado **Rocket** (RKT – <https://github.com/coreos/rkt>). Neste link (<https://coreos.com/blog/rocket/>) existe uma explicação sobre os principais motivos para a construção do próprio container runtime pelo time de desenvolvimento do CoreOS.
 

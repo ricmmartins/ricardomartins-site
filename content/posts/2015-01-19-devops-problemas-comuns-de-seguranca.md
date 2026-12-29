@@ -1,6 +1,7 @@
 ---
 slug: "devops-problemas-comuns-de-seguranca"
 aliases:
+  - "/2015/01/19/devops-problemas-comuns-de-seguranca/"
   - "/posts/devops-problemas-comuns-de-seguranca/"
 title: 'DevOps: Problemas comuns de segurança'
 date: '2015-01-19T11:16:27-05:00'

@@ -1,6 +1,7 @@
 ---
 slug: "materiais-amazon-aws-roadshow-rio-de-janeiro"
 aliases:
+  - "/2013/08/26/materiais-amazon-aws-roadshow-rio-de-janeiro/"
   - "/posts/materiais-amazon-aws-roadshow-rio-de-janeiro/"
 title: 'Materiais Online do Amazon AWS Roadshow Rio de Janeiro'
 date: '2013-08-26T11:50:39-04:00'

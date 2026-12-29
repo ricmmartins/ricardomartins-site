@@ -1,6 +1,7 @@
 ---
 slug: "verificando-o-arquivo-mais-recente"
 aliases:
+  - "/2008/11/25/verificando-o-arquivo-mais-recente/"
   - "/posts/verificando-o-arquivo-mais-recente/"
 title: 'Verificando o arquivo mais recente'
 date: '2008-11-25T19:49:24-05:00'

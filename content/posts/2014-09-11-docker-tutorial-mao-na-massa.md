@@ -1,6 +1,7 @@
 ---
 slug: "docker-tutorial-mao-na-massa"
 aliases:
+  - "/2014/09/11/docker-tutorial-mao-na-massa/"
   - "/posts/docker-tutorial-mao-na-massa/"
 title: 'Docker: Tutorial mão na massa -  Parte II/III'
 date: '2014-09-11T13:21:33-04:00'
@@ -9,7 +10,7 @@ tags:
     - nginx
 categories:
     - Containers
-description: "[](/media/docker1.png) Houve centenas de notícias sobre Docker nos últimos meses. É fato que estamos prestes a ver uma grande mudança na maneira de pensar"
+description: "Houve centenas de notícias sobre Docker nos últimos meses. É fato que estamos prestes a ver uma grande mudança na maneira de pensar"
 ---
 
 [![docker](/media/docker1.png)](/media/docker1.png)
@@ -26,7 +27,7 @@ O Docker é mais do que mais um software. É um padrão de container, que pode s
 
 O Docker nasceu em uma empresa de hospedagem chamada dotCloud. Basicamente, a dotCloud usava containers internamente para executar códigos de clientes, e com o tempo, eles construíram uma monte de ferramentas úteis capazes de gerenciar muitos containers. Em 2013, dotCloud percebeu que suas ferramentas poderiam ser úteis para outras pessoas e então lançaram como opensource, chamando de Docker. Desde então, o projeto tornou vida própria, e tem crescido exponencialmente, além de diversas parcerias com grandes empresas como Google, RedHat, Rackspace e Canonical.
 
-Neste post (<http://www.ricardomartins.com.br/docker-um-engine-linux-container/>) fiz uma introdução sobre o Docker. O docker é um projeto opensource que torna a criação e gerenciamento de containers Linux muito fácil.
+Neste post (<https://ricardomartins.com.br/docker-um-engine-linux-container/>) fiz uma introdução sobre o Docker. O docker é um projeto opensource que torna a criação e gerenciamento de containers Linux muito fácil.
 
 De grosso modo, containers podem ser comparados com pequenas VMs. E eles permitem códigos e aplicações rodarem isoladamente de outros containers de forma muito rápida, compartilhando os mesmos recursos de hardware de forma segura e sem um hypervisor.
 
@@ -550,6 +551,6 @@ Referências:
 <https://github.com/wsargent/docker-cheat-sheet/>  
 <http://www.allthingsdistributed.com/2014/04/docker-in-elastic-beanstalk.html>  
 <http://pt.slideshare.net/dotCloud/docker-intro-november/>  
-<http://www.ricardomartins.com.br/docker-um-engine-linux-container/>  
+<https://ricardomartins.com.br/docker-um-engine-linux-container/>  
 <https://www.docker.com/tryit/>  
 <https://www.digitalocean.com/community/tutorials/how-to-install-and-use-docker-getting-started>
