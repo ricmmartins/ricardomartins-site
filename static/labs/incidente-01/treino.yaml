@@ -1,0 +1,21 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: treino-7b
+  namespace: ml-team
+spec:
+  backoffLimit: 0
+  template:
+    metadata:
+      labels: {app: treino-7b}
+    spec:
+      restartPolicy: Never
+      nodeSelector:
+        accelerator: nvidia
+      containers:
+        - name: treino
+          image: busybox:1.36
+          command: ["sh", "-c", "echo 'treino iniciado'; sleep 5; echo 'treino concluído'"]
+          resources:
+            limits:
+              nvidia.com/gpu: 1

@@ -1,0 +1,9 @@
+{{- $inicio := time.AsTime "2026-12-29" -}}
+{{- $posts := where site.RegularPages "Section" "posts" -}}
+{{- $posts = where $posts "Date" "ge" $inicio -}}
+{{- $posts = where $posts "Params.tags" "intersect" (slice "gpu") -}}
+<ul>
+{{- range $posts.ByDate }}
+<li><a href="{{ .RelPermalink }}">{{ .Title }}</a></li>
+{{- end }}
+</ul>
