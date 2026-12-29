@@ -63,7 +63,7 @@ Vamos clicar agora em “Pimp my logs now!” e vamos para a proxima tela onde i
 
 Depois do login, vejamos a interface da ferramenta:
 
-[![11](/wp-content/uploads/2015/04/11.png)](/wp-content/uploads/2015/04/11.png)
+[![11](/wp-content/uploads/2015/04/11-1.png)](/wp-content/uploads/2015/04/11-1.png)
 
 Note onde alterar para o outro arquivo de log:
 

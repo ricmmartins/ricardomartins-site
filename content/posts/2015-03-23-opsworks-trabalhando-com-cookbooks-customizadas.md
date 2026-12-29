@@ -235,7 +235,7 @@ Agora voltamos no meu Layers, e vamos fazer um ajuste nas configurações de red
 
 Dentro da parte de Network, clicamos em Edit e vamos configurar para que a instância obtenha um endereço ip público quando for iniciada:
 
-[![opsworks13](/wp-content/uploads/2015/03/opsworks13-1.png)](/wp-content/uploads/2015/03/opsworks13-1.png)
+[![opsworks13](/wp-content/uploads/2015/03/opsworks13-2.png)](/wp-content/uploads/2015/03/opsworks13-2.png)
 
 Agora podemos adicionar nossa instância e em seguida ela será inicializada. No processo de setup terá nossa receita customizada aplicada.
 
