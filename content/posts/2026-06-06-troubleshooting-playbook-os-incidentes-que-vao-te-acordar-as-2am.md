@@ -161,7 +161,7 @@ lora_config = LoraConfig(
 )
 model = get_peft_model(model, lora_config)
 model.print_trainable_parameters()
-# trainable params: 6.5M || all params: 6.74B || trainable%: 0.096%
+# trainable params: 8.4M || all params: 6.75B || trainable%: 0.124%
 ```
 
 ### Prevenção
