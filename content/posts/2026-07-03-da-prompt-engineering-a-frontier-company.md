@@ -179,7 +179,7 @@ Escrevi sobre isso em detalhe no [post sobre context engineering](/posts/context
 
 ## MCP: o USB-C dos agents
 
-Outro componente do harness que explodiu em 2026: o Model Context Protocol. Já escrevi sobre isso [aqui](/posts/mcp-e-agentes-101-para-engenheiros-de-infra/) e [aqui](/posts/como-mcp-funciona-o-protocolo-que-conecta-agents-ao-mundo/), mas no contexto desse post o ponto é simples.
+Outro componente do harness que explodiu em 2026: o Model Context Protocol. Já escrevi sobre isso [aqui](/mcp-e-agentes-101-para-engenheiros-de-infra/) e [aqui](/posts/como-mcp-funciona-o-protocolo-que-conecta-agents-ao-mundo/), mas no contexto desse post o ponto é simples.
 
 Antes do MCP, cada ferramenta pedia uma integração feita sob medida. Agora existe um protocolo aberto pra ligar hosts e clients que falam MCP a sistemas expostos como MCP servers. Não elimina trabalho, claro. Mas tira muito código repetido do caminho e facilita reaproveitar a mesma integração em mais de um agent.
 
@@ -222,4 +222,4 @@ Empresas não competem por modelo. Competem por processo, integração e capacid
 
 ---
 
-*Este post também está disponível em [inglês](https://rmmartins.com/2026/07/02/from-prompt-engineering-to-frontier-company/). Se você quer se aprofundar nos conceitos técnicos mencionados aqui, recomendo os posts da série [AI por dentro: de tokens a agents](/series/ai-engineering-pra-quem-é-de-infra/), especialmente os sobre [context engineering](/posts/context-engineering-a-arte-de-alimentar-llms/), [RAG](/posts/como-rag-funciona-da-teoria-ao-pipeline/) e [MCP](/posts/mcp-e-agentes-101-para-engenheiros-de-infra/).*
+*Este post também está disponível em [inglês](https://rmmartins.com/2026/07/02/from-prompt-engineering-to-frontier-company/). Se você quer se aprofundar nos conceitos técnicos mencionados aqui, recomendo os posts da série [AI por dentro: de tokens a agents](/series/ai-por-dentro-de-tokens-a-agents/), especialmente os sobre [context engineering](/posts/context-engineering-a-arte-de-alimentar-llms/), [RAG](/posts/como-rag-funciona-da-teoria-ao-pipeline/) e [MCP](/mcp-e-agentes-101-para-engenheiros-de-infra/).*

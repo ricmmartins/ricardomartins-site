@@ -2,6 +2,8 @@
 title: "Azure AI Foundry: do zero à produção"
 slug: azure-ai-foundry-do-zero-a-producao
 aliases:
+  - "/azure-ai-foundry/"
+  - "/azure-ai-foundry-zero-to-production/"
   - /azure-ai-foundry-do-zero-a-producao/
 description: "O que eu cubro quando um cliente pergunta como ir do playground à produção com Azure AI Foundry: seleção de modelo, Standard vs Priority vs PTU, arquitetura spillover, APIM como AI Gateway, e checklist de produção."
 date: 2026-07-30

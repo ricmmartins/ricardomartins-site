@@ -81,6 +81,6 @@ Agora que você leu até o final, vou dar o pulo do gato. Clique nos links abaix
 
 – [Ghost.exe](http://www.klaer.org/files/ghost/Ghost/ghost.exe)
 
-– [Insumos](/ricardo/arquivos/Insumos.zip)
+– [Insumos](/arquivos/Insumos.zip)
 
 Até a próxima!
