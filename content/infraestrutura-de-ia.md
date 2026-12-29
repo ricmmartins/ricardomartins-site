@@ -95,6 +95,12 @@ GPU cobra por hora ligada, com ou sem job. Tag, alerta de orçamento e desligame
 
 Sintoma, causa e correção de cada um estão no [playbook de troubleshooting](/troubleshooting-playbook-os-incidentes-que-vao-te-acordar-as-2am/) e no [GPU deep dive](/gpu-deep-dive-o-que-acontece-dentro-do-silicio/).
 
+## Guias rápidos e laboratórios
+
+Posts curtos, cada um sobre um problema específico. Sai um novo a cada poucos dias.
+
+{{< guia_posts >}}
+
 ## Para praticar
 
 - [AI Infra Visual](https://ricmmartins.github.io/ai-infra-visual/pt/): 26 lições interativas em português. Você mexe num controle e vê o KV cache encher a GPU ou um 429 aparecer.
