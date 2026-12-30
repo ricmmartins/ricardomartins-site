@@ -137,7 +137,7 @@ Após registrar a aplicação, vamos pegar as informações de Application Id e 
 
 [![Imagem5 - Coletando informações do Azure com Grafana](/wp-content/uploads/2017/11/imagem5.png)](/wp-content/uploads/2017/11/imagem5.png)
 
-Após clicar na aplicação, basta copiar o Application ID, neste caso, addd1254-cb9b-4589-a99c-ac382ebd33ba
+Após clicar na aplicação, basta copiar o Application ID, no formato `xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx`.
 
 [![Imagem6 - Coletando informações do Azure com Grafana](/wp-content/uploads/2017/11/imagem6.png)](/wp-content/uploads/2017/11/imagem6.png)
 
@@ -150,7 +150,7 @@ Para gerar a Authentication Key, basta ir em Keys dentro de All Settings:
 Ao clicar em salvar, a key será gerada e exibida:  
 [![Imagem9 - Coletando informações do Azure com Grafana](/wp-content/uploads/2017/11/imagem9.png)](/wp-content/uploads/2017/11/imagem9.png)
 
-Neste caso, **3NZ4F2FBwm6h8sfF48dE2Owg3si7xHSWtEAnBwAKqjk=**
+Copie o valor nessa hora, porque ele não aparece de novo depois que você sai da tela. Guarde num cofre como o Key Vault e nunca publique.
 
 Agora precisamos do Directory ID do AAD, que é obtido nas propriedades do AAD:
 
