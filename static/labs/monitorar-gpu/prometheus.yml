@@ -1,0 +1,11 @@
+global:
+  scrape_interval: 5s
+  evaluation_interval: 5s
+
+rule_files: [alertas.yml]
+
+scrape_configs:
+  - job_name: dcgm-exporter
+    honor_labels: true
+    static_configs:
+      - targets: ["gpu:9400"]
