@@ -51,11 +51,11 @@ modinfo nvidia
 
 # Kernel atual
 uname -r
-# 6.5.0-44-generic
+# 6.8.0-1044-azure
 
 # Verificar o estado do DKMS
 dkms status | grep nvidia
-# nvidia/535.183.01: added
+# nvidia/580.178.04: added
 
 # O que aconteceu
 grep -A 5 "linux-image" /var/log/apt/history.log
@@ -68,20 +68,34 @@ O `unattended-upgrades` do Ubuntu instalou um kernel novo sozinho. O módulo do 
 
 ### Resolução
 
+Primeiro tente recompilar o módulo para o kernel que está rodando. Em geral o que faltou foi o pacote de headers:
+
 ```bash
-# Opção A: reinstalar a extensão de driver (VMs Azure)
+sudo apt-get update
+sudo apt-get install -y linux-headers-$(uname -r)
+sudo dkms autoinstall
+sudo modprobe nvidia
+nvidia-smi
+```
+
+Se precisar da GPU agora e a compilação falhar, volte pelo GRUB para o kernel anterior, que ainda tem o módulo, e investigue com calma.
+
+Se o driver foi instalado pela extensão do Azure, remova e instale de novo. Rodar o `set` por cima de uma extensão que já está lá pode não refazer nada:
+
+```bash
+az vm extension delete \
+  --resource-group myRG \
+  --vm-name myGPUVM \
+  --name NvidiaGpuDriverLinux
+
 az vm extension set \
   --resource-group myRG \
   --vm-name myGPUVM \
   --name NvidiaGpuDriverLinux \
-  --publisher Microsoft.HpcCompute \
-  --version 1.9
-
-# Opção B: segurar a versão do kernel e reinstalar o driver
-sudo apt-mark hold linux-image-$(uname -r) linux-headers-$(uname -r)
-sudo apt install --reinstall nvidia-driver-535
-sudo reboot
+  --publisher Microsoft.HpcCompute
 ```
+
+Se o módulo existe e mesmo assim não carrega, olhe o Secure Boot com `mokutil --sb-state`. A extensão não suporta Secure Boot.
 
 ### Prevenção
 
@@ -89,13 +103,18 @@ Desabilite upgrade automático de kernel nas VMs com GPU. Adicione isto em `/etc
 
 ```
 Unattended-Upgrade::Package-Blacklist {
+    "linux-azure";
     "linux-image";
     "linux-headers";
     "linux-modules";
 };
 ```
 
-Use a Azure NVIDIA GPU Driver Extension pra gerenciar o ciclo de vida do driver e trate upgrade de kernel como manutenção planejada.
+Isso também segura correção de segurança do kernel. Então marque a janela: atualize numa VM de teste, confira o `nvidia-smi` depois do reboot e só aí leve para as outras. Não use `apt-mark hold` no kernel que acabou de quebrar, porque você prende a máquina justamente na versão com problema.
+
+A extensão instala o driver, mas não atualiza depois. Isso continua com você.
+
+Em AKS a história muda. O driver vem com a imagem do nó, e o caminho é atualizar o node pool, não mexer no nó por SSH.
 
 > **Essa falha é silenciosa.** A VM sobe, responde a SSH e passa health check. Só a parte de GPU morre. Se você não monitora `nvidia-smi`, descobre quando alguém começa a reclamar.
 
@@ -108,7 +127,7 @@ O job de fine-tuning começa bem, roda de 10 a 30 minutos e cai:
 ```
 RuntimeError: CUDA out of memory. Tried to allocate 2.00 GiB
 (GPU 0; 79.15 GiB total capacity; 77.42 GiB already allocated;
-1.08 GiB free; 78.50 GiB reserved in total by PyTorch)
+1.08 GiB free; 78.02 GiB reserved in total by PyTorch)
 ```
 
 "Mas funcionou nos primeiros 500 steps."
@@ -124,15 +143,17 @@ nvidia-smi --query-gpu=timestamp,memory.used,memory.free,utilization.gpu \
   --format=csv -l 5 > gpu_memory.csv
 ```
 
-Calcule a memória esperada para um modelo 7B com Adam em BF16:
+Calcule a memória esperada para um modelo 7B com AdamW. O número depende de como os pesos ficam na memória:
 
-| Componente | Memória |
-|-----------|---------|
-| Parâmetros (BF16) | ~14 GB |
-| Gradientes (BF16) | ~14 GB |
-| Estados do otimizador (FP32, Adam) | ~56 GB |
-| Ativações | Varia com o batch |
-| **Mínimo total** | **~84 GB + ativações** |
+| Componente | Tudo em BF16 | Pesos em FP32 (`bf16=True` com modelo carregado em FP32) |
+|-----------|---------|---------|
+| Parâmetros | ~14 GB | ~28 GB |
+| Gradientes | ~14 GB | ~28 GB |
+| Estados do otimizador (2 por parâmetro) | ~28 GB | ~56 GB |
+| **Subtotal** | **~56 GB** | **~112 GB** |
+| Ativações | Crescem com batch × tamanho da sequência | Idem |
+
+Na segunda coluna o job cairia no primeiro `optimizer.step()` numa GPU de 80 GB. O nosso passou de 500 steps, então estávamos na primeira: 56 GB fixos e uns 23 GB de folga para ativações.
 
 ### Root cause
 
@@ -141,24 +162,30 @@ O batch size estava em 8. No começo do treino, as sequências curtas do dataset
 ### Resolução
 
 ```python
+from peft import LoraConfig, get_peft_model
+from transformers import TrainingArguments
+
 # Correção imediata: reduzir batch size e manter batch efetivo com acumulação
 training_args = TrainingArguments(
+    output_dir="./out",
+    bf16=True,
     per_device_train_batch_size=2,
     gradient_accumulation_steps=4,
 )
 
 # Correção melhor: gradient checkpointing troca mais compute por menos memória
+model.config.use_cache = False
 model.gradient_checkpointing_enable()
 
 # Para modelos maiores: LoRA treina uma fração pequena dos parâmetros
-from peft import LoraConfig, get_peft_model
-
 lora_config = LoraConfig(
     r=16,
     lora_alpha=32,
     target_modules=["q_proj", "v_proj"],
     lora_dropout=0.05,
+    task_type="CAUSAL_LM",
 )
+model.enable_input_require_grads()  # necessário com gradient checkpointing
 model = get_peft_model(model, lora_config)
 model.print_trainable_parameters()
 # trainable params: 8.4M || all params: 6.75B || trainable%: 0.124%
@@ -167,10 +194,11 @@ model.print_trainable_parameters()
 ### Prevenção
 
 - Calcule a memória antes de começar
-- Defina `max_seq_length` explicitamente pra segurar o tamanho das ativações
+- Defina o tamanho máximo de sequência explicitamente pra segurar as ativações (`max_length` no TRL atual, `max_seq_length` em versões antigas)
+- Antes do job longo, rode alguns steps só com as sequências maiores do dataset. Se for estourar, estoura em dois minutos
 - Use `gradient_accumulation_steps` pra manter batch efetivo alto com batch por GPU menor
 
-> Se o OOM aparece em steps aleatórios, e não sempre no mesmo step, desconfie de sequência com tamanho variável. `max_seq_length`, padding e truncation costumam resolver boa parte da novela.
+> Se o OOM aparece em steps aleatórios, e não sempre no mesmo step, desconfie de sequência com tamanho variável. Limite de tamanho e truncation costumam resolver boa parte da novela. Se a memória sobe um pouco a cada step, sem parar, aí é vazamento, como guardar `loss` em lista em vez de `loss.item()`.
 
 ## Cenário 3: AKS GPU pods presos em Pending
 
@@ -192,7 +220,7 @@ Events:
     9 node(s) didn't match Pod's node affinity/selector.
 ```
 
-A mensagem de taint costuma entregar o problema. Node pools de GPU no AKS normalmente usam `sku=gpu:NoSchedule`. O pod precisa da toleration correspondente.
+A mensagem de taint costuma entregar o problema. Node pools de GPU no AKS costumam ser criados com `sku=gpu:NoSchedule`, o taint usado na documentação. Ele não vem sozinho, alguém colocou. O pod precisa da toleration correspondente.
 
 ```bash
 # Verificar se também existe problema de quota
@@ -210,6 +238,8 @@ O pod estava sem a toleration necessária. Para o scheduler, os nodes de GPU era
 Outras causas comuns:
 - Quota de GPU esgotada, então o cluster autoscaler não consegue subir novos nós
 - Node pool já no `maxCount`, então o autoscaler até quer escalar, mas não pode
+- Evento `Insufficient nvidia.com/gpu` com nó sobrando: o device plugin não está rodando, então o Kubernetes não sabe que o nó tem GPU. Confira com `kubectl get node <nó> -o jsonpath='{.status.allocatable}'`
+- Quota disponível e nó que não sobe com `AllocationFailed` ou `SkuNotAvailable`: falta capacidade na região. Quota é permissão, não é estoque
 
 ### Resolução
 
@@ -231,17 +261,19 @@ spec:
 Se o problema for quota, descubra primeiro o nome exato da família na região:
 
 ```bash
+az extension add --name quota
+
 az quota list \
   --scope "/subscriptions/{sub-id}/providers/Microsoft.Compute/locations/eastus" \
   --query "[].{family:name.value,limit:properties.limit.value}" \
   -o table
 ```
 
-Depois atualize a família certa. Exemplo:
+Depois peça o aumento para a família certa, usando o nome que saiu na lista. O valor é em vCPUs, não em GPUs. Uma `NC24ads_A100_v4` tem 24 vCPUs, então 48 dá duas VMs:
 
 ```bash
 az quota update \
-  --resource-name "standardNDSv2Family" \
+  --resource-name "StandardNCADSA100v4Family" \
   --resource-type dedicated \
   --scope "/subscriptions/{sub-id}/providers/Microsoft.Compute/locations/eastus" \
   --limit-object value=48
@@ -272,11 +304,18 @@ Mais de 30% dos requests começam a voltar com HTTP 429. Usuário reclama de len
 
 ### Diagnóstico
 
-Olhe o header `Retry-After`:
-- `Retry-After: 1` normalmente indica que você passou pouco do limite
-- `Retry-After: 30` normalmente indica que você atropelou feio
+Olhe o header `retry-after-ms` (ou `Retry-After`, em segundos). Ele diz quanto esperar antes da próxima tentativa. Respeite o valor em vez de inventar o seu.
 
-Alguns SDKs expõem o mesmo sinal como `retry-after-ms`. O recado é o mesmo: recue.
+Depois separe os 429 dos requests normais, e compare com os tokens por minuto:
+
+```bash
+az monitor metrics list \
+  --resource "/subscriptions/{sub}/resourceGroups/{rg}/providers/Microsoft.CognitiveServices/accounts/{account}" \
+  --metrics "AzureOpenAIRequests" \
+  --interval PT1M \
+  --aggregation Total \
+  --filter "ModelDeploymentName eq 'chat-prod' and StatusCode eq '*'"
+```
 
 ```bash
 az monitor metrics list \
@@ -284,7 +323,7 @@ az monitor metrics list \
   --metrics "TokenTransaction" \
   --interval PT1M \
   --aggregation Total \
-  --filter "ModelDeploymentName eq 'gpt-4o-prod'"
+  --filter "ModelDeploymentName eq 'chat-prod'"
 ```
 
 ### Root cause
@@ -293,16 +332,18 @@ Deployment Standard com 80K TPM. O lançamento do produto gerou burst acima de 2
 
 ### Resolução
 
-1. **Imediato:** implementar exponential backoff com jitter
+1. **Imediato:** exponential backoff com jitter, num lugar só. O SDK da OpenAI já faz retry. Se você põe outro loop por cima, as tentativas se multiplicam e a tempestade piora
 2. **Curto prazo:** criar um segundo deployment em outra região pra overflow
 3. **Longo prazo:** avaliar PTU para carga previsível e alta
 
 ### Prevenção
 
 - Arquitetura com múltiplos deployments e lógica explícita de roteamento no APIM
-- Alertas em 80% do TPM contratado
+- Alertas em 80% do TPM atribuído ao deployment
 - Fila no cliente com noção de tokens antes do envio
 - Log de token por request pra prever pico antes de lançamento
+
+> **429 com métrica abaixo do limite?** O limite de requests por minuto é cobrado em janelas de poucos segundos, então uma rajada estoura mesmo com o minuto tranquilo. E `max_tokens` alto demais conta na estimativa que o serviço faz antes de gerar a resposta.
 
 ## Cenário 5: P99 de inferência disparou
 
@@ -313,8 +354,12 @@ A latência P99 salta de 200 ms pra 3 segundos. Ninguém fez deploy, ninguém me
 ### Diagnóstico
 
 ```bash
-# GPU ocupada?
-nvidia-smi --query-gpu=utilization.gpu,utilization.memory,temperature.gpu \
+# Fila no servidor de inferência? (exemplo com vLLM)
+curl -s http://model-serve:8000/metrics | \
+  grep -E "vllm:num_requests_(waiting|running)|vllm:.*cache_usage"
+
+# GPU ocupada? Clock reduzido, e por quê?
+nvidia-smi --query-gpu=utilization.gpu,memory.used,temperature.gpu,clocks.sm,clocks_event_reasons.active \
   --format=csv -l 2
 
 # Container reiniciou?
@@ -323,29 +368,35 @@ kubectl describe pod model-serve-abc -n inference | grep -A 5 "Last State"
 
 # Cold start? Modelo sendo recarregado?
 kubectl logs model-serve-abc -n inference | grep -i "model loaded\|loading model"
-# [2024-07-15 08:14:47] Model loaded in 164.2 seconds
+# [2026-05-18 08:14:47] Model loaded in 164.2 seconds
 ```
+
+Comece pela fila. Se `num_requests_waiting` está acima de zero e subindo, você não tem um problema de lentidão, tem falta de capacidade. O request passa o tempo esperando a vez, e a GPU mostra 100% como sempre mostrou.
 
 Com 164 segundos pra carregar o modelo, cada restart do container deixa essa réplica quase 3 minutos sem responder. No gráfico, isso aparece como latência alta.
 
-Se `Last State` mostrar `OOMKilled`, você já tem um suspeito forte. Se o pod entrou em `CrashLoopBackOff`, o Kubernetes está avisando que o processo morre mais rápido do que a plataforma consegue estabilizar.
+Se `Last State` mostrar `OOMKilled`, você já tem um suspeito forte. Mas isso é a memória RAM do container, não a da GPU. Falta de VRAM aparece como `CUDA out of memory` no log. Se o pod entrou em `CrashLoopBackOff`, o Kubernetes está avisando que o processo morre mais rápido do que a plataforma consegue estabilizar.
 
 ### Root cause
 
-1. **Cold start de container:** o pod foi evicted, sofreu node drain ou perdeu spot, então o modelo precisou ser recarregado do Blob Storage
-2. **Thermal throttling de GPU:** uso sustentado encosta no limite térmico, o clock cai e a latência sobe junto
-3. **Noisy neighbor:** outro pod no mesmo nó está consumindo CPU, memória ou rede que o pipeline de inferência precisava
+1. **Saturação:** chegou mais tráfego, ou os prompts ficaram maiores. Ninguém fez deploy na plataforma, mas alguém passou a mandar 20 mil tokens de contexto por request
+2. **Cold start de container:** o pod foi evicted, sofreu node drain ou perdeu spot, então o modelo precisou ser recarregado do Blob Storage
+3. **Thermal throttling de GPU:** raro em VM do Azure, onde a refrigeração é do datacenter, mais comum em máquina própria. Uso sustentado encosta no limite térmico, o clock cai e a latência sobe junto
+4. **Noisy neighbor:** outro pod no mesmo nó está consumindo CPU, memória ou rede que o pipeline de inferência precisava
 
 ### Resolução
 
-**Pra cold start:** use init container pra baixar os pesos pra NVMe local antes do serving container subir. Configure readiness probe que só marca `Ready` depois do modelo carregado.
+**Pra saturação:** escale por requests na fila, não por utilização de GPU, que fica em 100% com 1 ou com 50 na espera. Limite o tamanho do prompt e separe requests longos dos interativos.
 
-**Pra thermal throttling:** monitore `DCGM_FI_DEV_GPU_TEMP` e alerte antes da temperatura virar problema. Reduzir batch size costuma baixar a pressão sustentada na placa.
+**Pra cold start:** guarde os pesos em NVMe local, num volume que sobreviva ao restart do pod naquele nó. Um init container baixando para `emptyDir` ajuda quando o container reinicia, mas baixa tudo de novo quando o pod é recriado. Configure readiness probe que só marca `Ready` depois do modelo carregado, e uma startup probe com folga para esses 164 segundos. Sem ela, a liveness mata o container no meio da carga e você ganha um loop.
+
+**Pra thermal throttling:** confirme pelo motivo do clock reduzido antes de culpar a temperatura. Numa VM do Azure com throttling térmico que não passa, desaloque e aloque de novo para trocar de host, e abra chamado.
 
 **Pra noisy neighbor:** use `nodeSelector` ou taints dedicados pra isolar pods de inferência em nós exclusivos.
 
 ### Prevenção
 
+- Alerta na fila e no tempo até o primeiro token, não só no P99 total
 - Readiness probe que verifica modelo carregado, e não só container vivo
 - Cache de modelo em NVMe local em vez de baixar do Blob a cada restart
 - Monitoramento de temperatura de GPU com alerta proativo
