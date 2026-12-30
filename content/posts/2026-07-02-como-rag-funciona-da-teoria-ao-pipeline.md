@@ -152,7 +152,7 @@ RAG tem duas fases: **indexação** (offline, periódica) e **query** (online, a
 
 ## Implementação prática com Azure AI Search
 
-Vamos montar um pipeline RAG básico. Uso o Azure AI Search porque ele faz **hybrid search** (vector + keyword) no mesmo índice, e é aí que a qualidade costuma subir em documentação técnica.
+Vamos montar um pipeline RAG básico. Vamos usar o Azure AI Search, que agora aparece na documentação como Foundry IQ, porque ele faz **hybrid search** (vector + keyword) no mesmo índice, e é aí que a qualidade costuma subir em documentação técnica.
 
 ### Passo 1: Criar os recursos
 
