@@ -6,6 +6,7 @@ aliases:
 title: "Troubleshooting playbook: os incidentes que vão te acordar às 2AM"
 description: "NVIDIA driver crash, CUDA OOM, pods stuck em Pending, 429 storm e latency spikes. Sintomas, diagnóstico, root cause e prevenção pra cada cenário real."
 date: 2026-06-06T10:00:00-04:00
+lastmod: 2026-12-30T16:00:00-05:00
 categories:
   - AI
   - Azure
@@ -343,7 +344,7 @@ Deployment Standard com 80K TPM. O lançamento do produto gerou burst acima de 2
 - Fila no cliente com noção de tokens antes do envio
 - Log de token por request pra prever pico antes de lançamento
 
-> **429 com métrica abaixo do limite?** O limite de requests por minuto é cobrado em janelas de poucos segundos, então uma rajada estoura mesmo com o minuto tranquilo. E `max_tokens` alto demais conta na estimativa que o serviço faz antes de gerar a resposta.
+> **429 com métrica abaixo do limite?** O limite de requests por minuto é cobrado em janelas de poucos segundos, então uma rajada estoura mesmo com o minuto tranquilo. E `max_tokens` alto demais pesa no PTU, que reserva capacidade pela estimativa antes de gerar a resposta. No Standard, a [página de quota do Learn](https://learn.microsoft.com/azure/foundry/openai/how-to/quota#understanding-rate-limits) diz que só contam os tokens de entrada e os gerados. Outras páginas do Learn ainda dizem que o `max_tokens` conta, então confira o header `x-ratelimit-remaining-tokens` no seu deployment.
 
 ## Cenário 5: P99 de inferência disparou
 
