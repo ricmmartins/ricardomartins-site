@@ -101,6 +101,8 @@ Use esses números como ponto de partida, não como regra universal. Ajuste por 
 | GPU Temperature | `DCGM_FI_DEV_GPU_TEMP` | > 78°C | > 83°C | Thermal throttling |
 | ECC Errors | `DCGM_FI_DEV_ECC_DBE_VOL_TOTAL` | > 0 | > 0 | Hardware degradando |
 
+> **Atenção à versão:** estes são os nomes até o dcgm-exporter 4.8. A partir da 4.9, de novembro de 2026, a lista padrão usa `DCGM_FI_DEV_GPU_UTIL_RATIO` (de 0 a 1), `DCGM_FI_DEV_FB_USED_BYTES` e `DCGM_FI_DEV_GPU_TEMP_CELSIUS`. Ajuste o nome e o limite dos alertas, porque uma métrica que não existe mais não gera erro.
+
 > **Nuance:** Low GPU utilization nem sempre é problema. Workloads de inference latency-sensitive intencionalmente mantêm utilização baixa pra manter respostas rápidas. Verifique se o workload otimiza pra throughput (training, alta utilização esperada) ou latência (inference, moderada OK).
 
 ## Monitoramento Azure OpenAI

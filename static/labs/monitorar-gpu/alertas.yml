@@ -1,0 +1,37 @@
+# Os tempos são curtos para o laboratório. Em produção, use a coluna do post.
+groups:
+  - name: gpu
+    rules:
+      - alert: GPUReservadaEParada
+        expr: avg_over_time(DCGM_FI_DEV_GPU_UTIL_RATIO{pod!=""}[1m]) < 0.05
+        for: 1m
+        labels: { severity: aviso }
+        annotations:
+          summary: "{{ $labels.namespace }}/{{ $labels.pod }} reservou a GPU {{ $labels.gpu }} e não usa"
+
+      - alert: GPUMemoriaQuaseCheia
+        expr: DCGM_FI_DEV_FB_USED_BYTES / DCGM_FI_DEV_FB_CAPACITY_BYTES > 0.95
+        for: 1m
+        labels: { severity: aviso }
+        annotations:
+          summary: "GPU {{ $labels.gpu }} com {{ $value | humanizePercentage }} da memória em uso"
+
+      - alert: GPUQuente
+        expr: DCGM_FI_DEV_GPU_TEMP_CELSIUS > 85
+        for: 1m
+        labels: { severity: critico }
+        annotations:
+          summary: "GPU {{ $labels.gpu }} a {{ $value | humanize }} °C"
+
+      - alert: GPUErroXid
+        expr: DCGM_FI_DEV_XID_ERROR > 0
+        labels: { severity: critico }
+        annotations:
+          summary: "GPU {{ $labels.gpu }} registrou o erro XID {{ $value }}"
+
+      - alert: GPUSemMetricas
+        expr: absent(DCGM_FI_DEV_GPU_UTIL_RATIO)
+        for: 1m
+        labels: { severity: critico }
+        annotations:
+          summary: "Nenhuma métrica de GPU está chegando"
