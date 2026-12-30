@@ -5,6 +5,7 @@ aliases:
 title: "Padrões agentic: os building blocks"
 description: "Reflection, tool use, planning, multi-step reasoning. Os design patterns que compõem agents modernos, mapeados pra patterns de sistemas distribuídos que você já conhece."
 date: 2026-07-23T10:00:00-04:00
+lastmod: 2026-12-30T17:00:00-05:00
 categories:
   - AI
   - Arquitetura
@@ -71,54 +72,88 @@ O agent gera output, depois critica o próprio output e refina.
 
 ### Implementação
 
+Os exemplos deste post usam o mesmo client e a mesma função `ask`:
+
 ```python
-def reflection_pattern(task, max_reflections=2):
-    # Step 1: gerar draft
-    draft = client.chat.completions.create(
-        model="gpt-4o",
-        messages=[
-            {"role": "system", "content": "Gere uma resposta completa."},
-            {"role": "user", "content": task}
-        ]
-    ).choices[0].message.content
-    
-    # Step 2: criticar
-    for i in range(max_reflections):
-        critique = client.chat.completions.create(
-            model="gpt-4o",
-            messages=[
-                {"role": "system", "content": 
-                 "Analise esta resposta criticamente. "
-                 "Identifique erros factuais, gaps, e pontos que podem melhorar. "
-                 "Se está boa, responda apenas 'APPROVED'."},
-                {"role": "user", "content": f"Tarefa: {task}\n\nResposta:\n{draft}"}
-            ]
-        ).choices[0].message.content
-        
-        if "APPROVED" in critique:
-            break
-        
-        # Step 3: refinar com base na crítica
-        draft = client.chat.completions.create(
-            model="gpt-4o",
-            messages=[
-                {"role": "system", "content": "Melhore a resposta com base no feedback."},
-                {"role": "user", "content": f"Resposta original:\n{draft}\n\nFeedback:\n{critique}"}
-            ]
-        ).choices[0].message.content
-    
-    return draft
+import json
+from azure.identity import DefaultAzureCredential, get_bearer_token_provider
+from openai import OpenAI
+
+BASE_URL = "https://meu-recurso.openai.azure.com/openai/v1/"
+token_provider = get_bearer_token_provider(
+    DefaultAzureCredential(), "https://ai.azure.com/.default"
+)
+client = OpenAI(base_url=BASE_URL, api_key=token_provider)
+
+# Nomes dos seus deployments
+MAIN, SMALL = "chat-prod", "chat-small"  # ex.: gpt-5.4 e gpt-5.4-mini
+
+def ask(system, user, model=MAIN, schema=None):
+    extra = {}
+    if schema:
+        extra["response_format"] = {
+            "type": "json_schema",
+            "json_schema": {"name": "output", "strict": True, "schema": schema},
+        }
+    choice = client.chat.completions.create(
+        model=model,
+        max_completion_tokens=4000,
+        messages=[{"role": "system", "content": system},
+                  {"role": "user", "content": user}],
+        **extra,
+    ).choices[0]
+    if choice.finish_reason != "stop" or not choice.message.content:
+        raise RuntimeError(f"resposta incompleta: {choice.finish_reason}")
+    return json.loads(choice.message.content) if schema else choice.message.content
+
+def obj(**properties):
+    return {"type": "object", "properties": properties,
+            "required": list(properties), "additionalProperties": False}
 ```
 
-**Quando usar**: code generation, respostas longas, análise técnica. Sempre que o custo de um erro é alto o suficiente pra justificar 2-3x mais tokens.
+```python
+CRITIQUE = obj(approved={"type": "boolean"},
+               problems={"type": "array", "items": {"type": "string"}})
 
-**Quando NÃO usar**: tasks rápidas e baratas onde o custo de 2-3x em tokens não se paga (ex: classificação simples, routing). Se a task já tem validação externa (testes automatizados, linter), reflection duplica o trabalho.
+def reflection_pattern(task, max_reflections=2):
+    # Step 1: gerar draft
+    draft = ask("Gere uma resposta completa.", task)
+    
+    for _ in range(max_reflections):
+        # Step 2: criticar
+        critique = ask(
+            "Analise a resposta. Liste só problemas que mudam a correção ou "
+            "deixam a tarefa incompleta. Sem problemas, approved é true.",
+            f"Tarefa: {task}\n\nResposta:\n{draft}",
+            schema=CRITIQUE,
+        )
+        if critique["approved"]:
+            return {"answer": draft, "approved": True}
+        
+        # Step 3: refinar com base na crítica
+        draft = ask(
+            "Corrija a resposta com base no feedback. Mantenha o que está certo.",
+            f"Tarefa: {task}\n\nResposta:\n{draft}\n\n"
+            f"Feedback:\n{json.dumps(critique['problems'], ensure_ascii=False)}",
+        )
+    
+    # O último refino não passou pelo critic
+    return {"answer": draft, "approved": False}
+```
+
+O `approved` vem como booleano por schema. Procurar a palavra `APPROVED` no texto parece mais simples, mas "NOT APPROVED" também contém `APPROVED`, e o loop sairia no pior momento.
+
+O limite do pattern é que o critic tem os mesmos dados que o gerador. Ele acha contradição, passo faltando e formato errado. Fato inventado ele tende a deixar passar, porque não tem com o que comparar. Se você pode dar ao critic uma fonte, como a saída do `terraform validate` ou o documento original, a crítica passa a valer bem mais.
+
+**Quando usar**: code generation, respostas longas, análise técnica. Sempre que o custo de um erro é alto o suficiente pra justificar pelo menos duas chamadas a mais.
+
+**Quando NÃO usar**: tasks rápidas e baratas onde as chamadas extras não se pagam (ex: classificação simples, routing). Se a task já tem validação externa (testes automatizados, linter), reflection duplica o trabalho.
 
 **Cuidado**: reflection pode entrar em loop. O critic pode ser mais exigente que necessário e nunca aprovar. Limite as iterações.
 
 ## Pattern 2: Tool use (já cobrimos em posts anteriores)
 
-Agent decide quais tools chamar e em que ordem. É o pattern mais fundamental e já exploramos em detalhes nos posts 8 e 9.
+Agent decide quais tools chamar e em que ordem. É o pattern mais fundamental e já exploramos em detalhes em [como AI agents funcionam por dentro](/como-ai-agents-funcionam-por-dentro/) e [como projetar um AI agent do zero](/como-projetar-um-ai-agent-do-zero/).
 
 Resumo rápido do que importa:
 
@@ -132,47 +167,40 @@ Resumo rápido do que importa:
 Agent cria um plano antes de executar. Diferente de ReAct (decide step by step), planning cria overview primeiro.
 
 ```python
-def planning_pattern(task, tools):
-    # Step 1: criar plano
-    plan = client.chat.completions.create(
-        model="gpt-4o",
-        messages=[
-            {"role": "system", "content": f"""
-Crie um plano pra resolver a tarefa. Formato:
-1. [AÇÃO] descrição - usando tool X
-2. [AÇÃO] descrição - usando tool Y
-3. [VERIFICAÇÃO] confirmar resultado
-4. [RESPOSTA] consolidar e responder
+PLAN = obj(steps={"type": "array", "items": obj(
+    tool={"type": "string"},
+    args_json={"type": "string", "description": "argumentos da tool em JSON"},
+    expected={"type": "string", "description": "o que confirma que o step deu certo"},
+)})
 
-Tools disponíveis: {[t['function']['name'] for t in tools]}
-"""},
-            {"role": "user", "content": task}
-        ]
-    ).choices[0].message.content
-    
-    # Step 2: executar cada step do plano
-    results = []
-    for step in parse_plan_steps(plan):
-        if step["type"] == "AÇÃO":
-            result = execute_tool(step["tool"], step["args"])
-            results.append(result)
-            
-            # Replanejar se step falhou
-            if not result.get("success", True):
-                plan = replan(task, plan, step, result)
+def planning_pattern(task, tool_specs, execute_tool, max_replans=2):
+    history = []
+    for _ in range(max_replans + 1):
+        # Step 1: criar (ou refazer) o plano com o que já se sabe
+        plan = ask(
+            "Planeje os próximos steps pra resolver a tarefa, no máximo 5. "
+            "Use só as tools listadas. Não repita step que já deu certo.",
+            json.dumps({"task": task, "tools": tool_specs, "history": history},
+                       ensure_ascii=False),
+            schema=PLAN,
+        )["steps"][:5]
         
-        elif step["type"] == "VERIFICAÇÃO":
-            if not verify(step["condition"], results):
-                # Voltar e tentar abordagem diferente
-                plan = replan(task, plan, step, "verification_failed")
-    
-    # Step 3: consolidar
-    return summarize(task, plan, results)
+        # Step 2: executar até o fim ou até o plano deixar de valer
+        for step in plan:
+            result = execute_tool(step["tool"], json.loads(step["args_json"]))
+            history.append({**step, "result": result})
+            if not result["success"]:
+                break
+        else:
+            # Step 3: consolidar
+            return ask("Responda a tarefa usando só o histórico de execução.",
+                       json.dumps({"task": task, "history": history}, ensure_ascii=False))
+    raise RuntimeError("plano não convergiu, escalar pra uma pessoa")
 ```
 
 **Vantagem sobre ReAct**: fica mais previsível e mais fácil de auditar. Você consegue olhar o plano e entender a linha de raciocínio antes da execução.
 
-**Desvantagem**: o plano envelhece rápido se o passo 2 muda o contexto de forma inesperada. Aí não tem milagre, precisa replanejar.
+**Desvantagem**: o plano envelhece rápido se o passo 2 muda o contexto de forma inesperada. Aí não tem milagre, precisa replanejar. Repare que o replanejamento abandona o `for` atual. Trocar a variável `plan` dentro do loop não tem efeito nenhum, porque o Python continua percorrendo a lista antiga. O `execute_tool` ainda é quem valida nome da tool, argumentos e permissão, como em qualquer tool call.
 
 ## Pattern 4: Routing
 
@@ -212,38 +240,29 @@ Nem toda tarefa vai pro mesmo agent/modelo. Routing classifica a tarefa e direci
 </svg>
 
 ```python
-def routing_pattern(task):
-    # Classificar com modelo leve (barato e rápido)
-    classification = client.chat.completions.create(
-        model="gpt-4o-mini",
-        messages=[
-            {"role": "system", "content": """
-Classifique a tarefa em uma categoria:
-- database: problemas com SQL, replicação, backup, performance de queries
-- network: conectividade, DNS, firewall, VPN, load balancer
-- kubernetes: pods, deployments, services, ingress, node issues
-- general: outros
+ROUTE = obj(category={"type": "string",
+                      "enum": ["database", "network", "kubernetes", "general"]})
 
-Responda APENAS com a categoria."""},
-            {"role": "user", "content": task}
-        ]
-    ).choices[0].message.content.strip().lower()
+def routing_pattern(task, agents):
+    # Classificar com modelo leve (barato e rápido)
+    category = ask(
+        "Classifique a tarefa:\n"
+        "- database: SQL, replicação, backup, performance de queries\n"
+        "- network: conectividade, DNS, firewall, VPN, load balancer\n"
+        "- kubernetes: pods, deployments, services, ingress, nodes\n"
+        "- general: outros, ou mais de uma categoria",
+        task, model=SMALL, schema=ROUTE,
+    )["category"]
     
     # Rotear pra agent especializado
-    agents = {
-        "database": DatabaseAgent(tools=DB_TOOLS),
-        "network": NetworkAgent(tools=NET_TOOLS),
-        "kubernetes": K8sAgent(tools=K8S_TOOLS),
-        "general": GeneralAgent(tools=ALL_TOOLS),
-    }
-    
-    agent = agents.get(classification, agents["general"])
-    return agent.run(task)
+    return category, agents[category].run(task)
 ```
 
 **Quando usar**: quando você tem domínios distintos com tools diferentes. Menos tools por agent costuma melhorar a chance de o modelo escolher a ação certa.
 
-**Quando NÃO usar**: se você tem só um domínio com 5-6 tools, routing adiciona uma chamada de LLM extra sem benefício. O overhead de classificação (~200-500 tokens + latência) só se paga quando reduz confusão de tool selection de forma mensurável.
+**Quando NÃO usar**: se você tem só um domínio com 5-6 tools, routing adiciona uma chamada de LLM extra sem benefício. O overhead da classificação (uma chamada curta a mais, com a latência dela) só se paga quando reduz confusão de tool selection de forma mensurável.
+
+**Cuidado**: o sintoma relatado nem sempre está no domínio da causa. "O pod não conecta no banco" pode ser rede, DNS, credencial ou limite de conexões. O agent escolhido precisa poder devolver a tarefa dizendo "não é aqui", e o router precisa de um teto de reencaminhamentos, senão a tarefa fica pulando entre dois especialistas. Registre a categoria junto com o resultado pra medir os erros.
 
 ## Pattern 5: Parallelization
 
@@ -251,71 +270,69 @@ Executar múltiplas ações independentes ao mesmo tempo. Fan-out e fan-in.
 
 ```python
 import asyncio
-import json
 
-async def parallelization_pattern(task, servers):
-    """Verificar múltiplos servidores em paralelo."""
+async def check_all(servers, check_server, max_parallel=5, timeout=30):
+    """Fan-out com teto de concorrência e timeout por item."""
+    gate = asyncio.Semaphore(max_parallel)
     
-    # Fan-out: lançar verificações em paralelo
-    tasks = [check_server(server) for server in servers]
-    raw_results = await asyncio.gather(*tasks, return_exceptions=True)
+    async def guarded(server):
+        async with gate:
+            try:
+                async with asyncio.timeout(timeout):
+                    return {"server": server, "success": True,
+                            "data": await check_server(server)}
+            except Exception as exc:  # inclui TimeoutError
+                return {"server": server, "success": False,
+                        "error": type(exc).__name__}
     
-    results = []
-    for server, result in zip(servers, raw_results):
-        if isinstance(result, Exception):
-            results.append({
-                "server": server,
-                "success": False,
-                "error": str(result),
-            })
-        else:
-            results.append(result)
+    return await asyncio.gather(*(guarded(s) for s in servers))
+
+def parallelization_pattern(task, servers, check_server):
+    results = asyncio.run(check_all(servers, check_server))
+    failed = [r["server"] for r in results if not r["success"]]
     
     # Fan-in: consolidar resultados
-    summary = client.chat.completions.create(
-        model="gpt-4o",
-        messages=[
-            {"role": "system", "content": "Analise os resultados e identifique problemas."},
-            {"role": "user", "content": f"Resultados de {len(servers)} servidores:\n{json.dumps(results, indent=2, default=str)}"},
-        ],
-    ).choices[0].message.content
-    
-    return summary
+    summary = ask(
+        "Analise os resultados e identifique problemas. "
+        "Servidor sem dado não é servidor saudável.",
+        f"Tarefa: {task}\n\n{json.dumps(results, ensure_ascii=False, default=str)}",
+    )
+    return {"summary": summary, "not_checked": failed}
 ```
 
 **Quando usar**: tasks onde múltiplas verificações são independentes. Verificar N servidores, buscar em múltiplas fontes, validar múltiplas condições.
 
 **Quando NÃO usar**: quando as tasks têm dependência entre si (output de uma é input da outra). Nesse caso, pipeline é o pattern certo. Também evite com tasks que fazem writes, porque paralelizar writes sem coordenação pode causar race conditions.
 
-**Cuidado**: rate limits. Se cada check chama Azure OpenAI, você pode bater no TPM limit com fan-out agressivo.
+**Cuidado**: rate limits. Se cada check chama Azure OpenAI, você pode bater no TPM limit com fan-out agressivo, e o semáforo controla quantas chamadas saem juntas. O `check_server` precisa ser assíncrono de verdade (`AsyncOpenAI`, `httpx.AsyncClient`). Com um client síncrono dentro dele, as chamadas voltam a rodar em fila e o timeout não interrompe nada. E a lista `not_checked` sai do código, porque um resumo escrito pelo modelo pode omitir o servidor que não respondeu.
 
 ## Pattern 6: Evaluator-optimizer loop
 
 O output é avaliado e, se não atender critérios, volta pro agent melhorar. Diferente de Reflection (auto-crítica), aqui o evaluator pode ser um sistema separado.
 
 ```python
-def evaluator_optimizer(task, quality_threshold=0.8):
-    for attempt in range(3):
-        # Gerar
-        output = agent.run(task)
+def evaluator_optimizer(task, generate, evaluate, threshold=0.8, max_attempts=3):
+    """evaluate devolve {"score": 0 a 1, "feedback": texto}."""
+    best = None
+    prompt = task
+    for _ in range(max_attempts):
+        output = generate(prompt)
+        review = evaluate(task, output)
         
-        # Avaliar (pode ser outro modelo, regras, ou humano)
-        score = evaluate(output, criteria={
-            "correctness": "informação factual correta?",
-            "completeness": "respondeu tudo que foi perguntado?",
-            "actionable": "inclui steps concretos?"
-        })
+        if best is None or review["score"] > best["score"]:
+            best = {"output": output, **review}
+        if review["score"] >= threshold:
+            break
         
-        if score >= quality_threshold:
-            return output
-        
-        # Otimizar: dar feedback pro agent e tentar de novo
-        feedback = generate_feedback(output, score)
-        task = f"{task}\n\nFeedback da tentativa anterior: {feedback}"
+        # Sempre a partir da tarefa original, pra não acumular feedback velho
+        prompt = (f"{task}\n\nTentativa anterior:\n{output}\n\n"
+                  f"Corrija:\n{review['feedback']}")
     
-    # Se não atingiu qualidade em 3 tentativas, entrega o melhor
-    return output
+    # Pode ser a melhor de três tentativas ruins. Quem chama decide.
+    return {**best, "passed": best["score"] >= threshold}
 ```
+
+Prefira um `evaluate` com critério que não dependa de opinião: o Bicep compila, o JSON obedece ao schema, os testes passam. Quando o critério é subjetivo e você usa um LLM como juiz, compare as notas dele com as de pessoas em uma amostra antes de escolher o `threshold`. Os 0,8 do exemplo são arbitrários.
 
 ## Pattern 7: Orchestrator-worker
 
@@ -323,34 +340,32 @@ Um agent central (orchestrator) coordena múltiplos workers especializados. O or
 
 ```python
 class Orchestrator:
-    def __init__(self):
-        self.workers = {
-            "researcher": ResearchWorker(),
-            "executor": ExecutorWorker(),
-            "validator": ValidatorWorker(),
-        }
+    def __init__(self, workers, decompose, consolidate, escalate):
+        self.workers = workers          # nome -> função(sub_task, inputs)
+        self.decompose = decompose
+        self.consolidate = consolidate
+        self.escalate = escalate
     
     def run(self, task):
         # Orquestrador decompõe a tarefa
-        plan = self.decompose(task)
-        
         results = {}
-        for step in plan:
-            worker = self.workers[step["worker"]]
-            result = worker.execute(step["sub_task"])
-            results[step["id"]] = result
+        for step in self.decompose(task):
+            # Cada worker recebe só os resultados de que depende
+            inputs = {dep: results[dep] for dep in step.get("depends_on", [])}
+            result = self.workers[step["worker"]](step["sub_task"], inputs)
             
-            # Orquestrador decide próximo passo baseado no resultado
+            fallback = step.get("fallback_worker")
+            if not result["success"] and fallback:
+                result = self.workers[fallback](step["sub_task"], inputs)
+            
+            results[step["id"]] = result
             if not result["success"]:
-                # Pode re-assignar, escalar, ou adaptar
-                recovery = self.decide_recovery(step, result)
-                if recovery == "retry_different_worker":
-                    result = self.workers["executor"].execute(step["sub_task"])
-                elif recovery == "escalate":
-                    return self.escalate(task, results)
+                return self.escalate(task, results)
         
-        return self.consolidate(results)
+        return self.consolidate(task, results)
 ```
+
+A decomposição é o ponto único de falha. Se o orchestrator esquece uma subtarefa, nenhum worker percebe, porque cada um só vê o seu pedaço. Valide o plano antes de executar: os workers existem, as dependências apontam pra steps anteriores, há um step de verificação no final. O outro ponto fraco é a passagem de contexto. Um worker que recebe só "reinicie o serviço" não sabe que o anterior descobriu um backup em andamento, a menos que isso venha em `inputs`.
 
 ## Combinando patterns
 
@@ -394,45 +409,47 @@ Na prática, agents sofisticados combinam múltiplos patterns:
 </g>
 </svg>
 
-Mas eu começaria simples. Um agent com Tool Use + Planning já resolve a maioria dos casos. Adicione Reflection quando o erro custar caro. Adicione Routing quando os domínios realmente se separarem.
+Mas eu começaria simples. Tool Use sozinho já resolve muita tarefa curta. Adicione Planning quando a sequência importar ou alguém precisar revisar os passos antes. Adicione Reflection quando o erro custar caro. Adicione Routing quando os domínios realmente se separarem.
 
 ## Custo comparativo dos patterns
 
-Os multiplicadores abaixo são baseados em benchmarks com GPT-4o em tasks de diagnóstico de infra (5-8 tools, 3-5 iterações por task). O baseline é um agent simples com Tool Use.
+Dá pra estimar pela contagem de chamadas. O baseline é um agent com Tool Use, que faz uma chamada por iteração:
 
-| Pattern | Overhead de tokens | Quando vale o custo |
-|---------|-------------------|---------------------|
-| Tool use (básico) | 1x (baseline) | Sempre |
-| Reflection (1 iter) | 2-3x | Outputs que precisam de accuracy alta |
-| Planning | 1.5x | Tasks com 4+ steps |
-| Routing | +200-500 tokens | Múltiplos domínios, 10+ tools total |
-| Parallelization | N × custo_individual | Tasks independentes, latência importa |
-| Evaluator-optimizer | 2-4x | Outputs que vão pro cliente/produção |
-| Orchestrator-worker | 3-5x | Tasks complexas, multi-domínio |
+| Pattern | Chamadas a mais | O que faz o custo variar | Quando vale o custo |
+|---------|-----------------|--------------------------|---------------------|
+| Tool use (básico) | Nenhuma (baseline) | Iterações e tamanho do histórico | Sempre |
+| Reflection | 2 por rodada reprovada, 1 na aprovada | Tamanho do draft, que entra de novo em cada chamada | Outputs que precisam de accuracy alta |
+| Planning | 1 pelo plano, 1 por replanejamento, 1 pra consolidar | Pode reduzir o total se os steps rodarem sem consultar o modelo | Tasks com 4+ steps |
+| Routing | 1 curta, em modelo menor | Reencaminhamentos | Múltiplos domínios, catálogo grande de tools |
+| Parallelization | 1 pra consolidar, se os checks não usam LLM | Tamanho dos resultados somados | Tasks independentes, latência importa |
+| Evaluator-optimizer | Até 3 gerações e 3 avaliações | Número de tentativas | Outputs que vão pro cliente/produção |
+| Orchestrator-worker | Decompor, consolidar e o loop de cada worker | Número de workers | Tasks complexas, multi-domínio |
 
-> **Exemplo concreto:** um agent de triagem de alertas com Planning + Reflection (1 iteração) custa ~3-4x o baseline. Se o baseline é US$0.05 por task, isso vira US$0.15-0.20. Em 1000 alertas/dia, a diferença é ~US$100-150/dia. Vale a pena? Depende de quanto custa um alerta mal classificado.
+A versão anterior deste post trazia multiplicadores fixos (2-3x, 3-5x). Eles saíram porque dependem do tamanho do prompt, do draft e do número de rodadas da sua aplicação. Some `usage.prompt_tokens` e `usage.completion_tokens` de todas as chamadas da mesma tarefa e compare com o baseline.
+
+> **Exemplo ilustrativo:** suponha que a sua medição mostre 3x a 4x o baseline em um agent de triagem com Planning + Reflection. Se o baseline é US$0.05 por task, isso vira US$0.15-0.20. Em 1000 alertas/dia, a diferença é ~US$100-150/dia. Vale a pena? Depende de quanto custa um alerta mal classificado.
 
 ## O que pode dar errado
 
 - **Reflection loop infinito**: critic exigente demais que nunca aprova. Sempre defina `max_reflections` e monitore quantas iterações cada task consome.
 - **Routing misclassification**: se o classificador erra o domínio, o agent errado recebe a task e falha sem entender por quê. Implemente fallback para `general` e monitore a taxa de reclassificação.
-- **Parallelization estourando rate limit**: 10 checks simultâneos no Azure OpenAI com 100K TPM limit. Faça a conta: se cada check consome 2K tokens, 10 em paralelo = 20K tokens de uma vez. Com bursts, isso pode bater no teto.
+- **Parallelization estourando rate limit**: 10 checks simultâneos no Azure OpenAI com 100K TPM limit. Faça a conta: se cada check consome 2K tokens, 10 em paralelo são 20K tokens de uma vez. Cinco rodadas dessas no mesmo minuto já chegam ao teto. O Azure OpenAI estima o consumo na entrada da chamada, usando também o `max_completion_tokens` pedido, então um limite de saída exagerado gasta quota que você não usa.
 - **Evaluator concordando com o agent**: quando evaluator e agent usam o mesmo modelo, o viés é similar. Considere usar um modelo diferente pro evaluator, ou critérios determinísticos (regex, schema validation) em vez de avaliação por LLM.
 - **Complexidade acidental**: empilhar patterns sem necessidade. Se Tool Use resolve, não adicione Planning + Reflection + Evaluator "por segurança". Cada camada multiplica custo e latência.
 
 ## O que levar pra segunda-feira
 
 - Patterns são blocos de construção. Não precisa inventar arquitetura do zero toda vez.
-- Comece com Tool Use + Planning. Complexidade entra depois, quando houver motivo.
-- Reflection costuma ter ótimo custo-benefício quando você precisa subir a qualidade sem mexer no resto da infra.
+- Comece com Tool Use. Complexidade entra depois, quando houver motivo medido.
+- Reflection ajuda mais quando o critic tem algo externo pra comparar. Sem isso, é o mesmo modelo relendo o próprio texto.
 - Routing reduz confusão porque cada agent trabalha com menos tools e menos contexto inútil.
 - Parallelization vale muito a pena quando as tarefas são independentes, mas continue respeitando rate limits.
-- Cada pattern multiplica o custo. Reflection pode triplicar tokens. Orchestrator pode multiplicar várias chamadas. Faça a conta antes.
+- Cada pattern acrescenta chamadas. Conte quantas antes de adotar e meça o custo por tarefa depois.
 
-No próximo post, vamos escalar: **[arquitetura multi-agent](/arquitetura-multi-agent-orquestrando-a-complexidade/)**, onde múltiplos agents colaboram em sistemas complexos. Se você quer ver esses patterns aplicados a um caso real de infra, a série sobre [MCP e Agentes](/mcp-e-agentes-101-para-engenheiros-de-infra/) usa vários deles em produção.
+No próximo post, vamos escalar: **[arquitetura multi-agent](/arquitetura-multi-agent-orquestrando-a-complexidade/)**, onde múltiplos agents colaboram em sistemas complexos. Se você quer ver esses patterns aplicados a um caso real de infra, a série sobre [MCP e Agentes](/mcp-e-agentes-101-para-engenheiros-de-infra/) aplica routing por prioridade, orchestrator-worker e limites de tool em um exemplo de AKS e Azure OpenAI.
 
 ## Leitura complementar
 
 - [Agentic Patterns Explained](https://lnkd.in/dfsAsc7c) (Neo Kim, System Design Newsletter)
-- [Building effective agents (Anthropic)](https://docs.anthropic.com/en/docs/build-with-claude/agent-patterns)
+- [Building effective agents (Anthropic)](https://www.anthropic.com/engineering/building-effective-agents)
 - [Andrew Ng on Agentic Design Patterns](https://www.deeplearning.ai/the-batch/how-agents-can-improve-llm-performance/)
