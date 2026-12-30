@@ -22,7 +22,7 @@ series:
 
 Essa é uma das perguntas mais clássicas de system design porque um sistema de vídeo encosta em quase tudo que costuma cair na entrevista: upload grande, processamento assíncrono, storage massivo, CDN global, adaptive streaming e leitura pesada com cache.
 
-Nesse artigo, vamos aplicar o [framework do post anterior](/posts/system-design-na-pratica-como-pensar-sistemas-em-escala/) pra projetar uma plataforma de vídeo do zero. Não vou fingir que estamos inventando o YouTube. Vou explicar **por que** cada decisão arquitetural faz sentido no contexto de escala real.
+Nesse artigo, vamos aplicar o [framework do post anterior](/system-design-na-pratica-como-pensar-sistemas-em-escala/) pra projetar uma plataforma de vídeo do zero. Em cada decisão, a pergunta é qual número obriga a fazer daquele jeito.
 
 **tl;dr:** o desenho vencedor separa upload e streaming desde o começo: upload direto no blob, transcoding assíncrono, metadata relacional e entrega via CDN com HLS/DASH.
 
@@ -48,7 +48,7 @@ Antes de desenhar qualquer coisa, precisamos entender o problema. Numa entrevist
 | Tempo de processamento | Upload disponível em 10-30 minutos |
 | Disponibilidade | 99.9% (< 9 horas de downtime/ano) |
 | Consistência | Eventual (upload não precisa aparecer instantaneamente) |
-| Ratio leitura/escrita | ~100:1 (100 views pra cada upload) |
+| Ratio leitura/escrita | ~500:1 (500M plays pra 1M uploads por dia) |
 
 ### Fora do escopo
 
@@ -57,7 +57,7 @@ Antes de desenhar qualquer coisa, precisamos entender o problema. Numa entrevist
 - Comentários e likes (outro bounded context)
 - Monetização/ads
 
-**Por que esse scoping importa:** o entrevistador quer ver que você sabe **conter a complexidade**. Projetar YouTube completo em 45 minutos é impossível. Projetar o core de upload + streaming + busca é viável e demonstra profundidade.
+YouTube completo não cabe em 45 minutos. Upload, streaming e busca cabem, e sobra tempo pra entrar no transcoding, que é onde está a maior parte do custo.
 
 ## Fase 2: Estimativas (back-of-the-envelope)
 
@@ -106,18 +106,33 @@ Cada vídeo é transcodificado em ~6 resoluções (240p, 360p, 480p, 720p, 1080p
 1080p: ~400 MB
 4K:    ~1.5 GB
 
-Total por vídeo: ~2.3 GB (original + todas resoluções)
-Storage com transcoding/dia: 1M × 2.3 GB = ~2.3 PB/dia
+Resoluções: ~2.3 GB
+Total por vídeo: ~2.8 GB (com o original)
+Storage com transcoding/dia: 1M × 2.8 GB = ~2.8 PB/dia, ou ~1 EB/ano
 ```
 
-Agora você entende por que YouTube precisa de **exabytes** de storage.
+Esse é o teto. Ninguém gera 4K a partir de um original em 1080p, porque só aumenta o arquivo sem criar detalhe. Um original em 1080p para nas cinco primeiras resoluções e fica em ~1.3 GB, menos da metade. A primeira regra do pipeline é nunca passar da resolução de origem.
+
+### Compute de transcoding
+
+Essa conta quase sempre falta, e é ela que define o tamanho da frota:
+
+```
+500 MB a ~50 MB/min (720p) = ~10 minutos de vídeo por upload
+1M uploads × 10 min / 1.440 min = ~7.000 minutos de vídeo por minuto
+  (ou ~116 horas de vídeo por minuto)
+
+6 resoluções × 7.000 = ~42.000 streams de encoding simultâneos
+```
+
+Se um worker codifica uma resolução em tempo real, são 42 mil workers só pra empatar com a média, sem pico. Por isso faz sentido gerar primeiro as resoluções baixas, publicar o vídeo, e deixar 1080p e 4K pra uma fila de prioridade menor.
 
 ## Fase 3: High-level design
 
 O sistema tem dois fluxos principais completamente diferentes:
 
 1. **Write path** (upload + processamento): assíncrono, tolerante a latência
-2. **Read path** (streaming): síncrono, latency-sensitive, 100x mais tráfego
+2. **Read path** (streaming): síncrono, latency-sensitive, ~500 plays por upload
 
 Vamos separar os dois.
 
@@ -147,7 +162,7 @@ Vamos separar os dois.
 <g>
 <rect x="580" y="140" width="150" height="52" rx="6" fill="#e1d5e7" stroke="#9673a6" />
 <text x="655" y="162.5" text-anchor="middle" font-size="12" font-weight="bold" fill="#4a235a">Message Queue</text>
-<text x="655" y="177.5" text-anchor="middle" font-size="10" fill="#555">Kafka</text>
+<text x="655" y="177.5" text-anchor="middle" font-size="10" fill="#555">fila de jobs</text>
 </g>
 <g>
 <rect x="190" y="245" width="140" height="52" rx="6" fill="#e1d5e7" stroke="#9673a6" />
@@ -248,21 +263,29 @@ POST /v1/videos
 // Response (201 Created)
 {
   "video_id": "vid_abc123",
-  "upload_url": "https://storage.example.com/uploads/vid_abc123?X-Signature=...",
-  "upload_url_expires_at": "2026-05-19T15:00:00Z",
-  "chunk_size_bytes": 5242880
+  "upload_id": "upl_789",
+  "part_size_bytes": 5242880,
+  "parts": [
+    {"part_number": 1, "url": "https://storage.example.com/uploads/vid_abc123?partNumber=1&X-Signature=..."},
+    {"part_number": 2, "url": "https://storage.example.com/uploads/vid_abc123?partNumber=2&X-Signature=..."}
+  ],
+  "urls_expire_at": "2026-05-19T15:00:00Z"
 }
 ```
 
 **Decisão de design: Pre-Signed URLs**
 
-O client **não** faz upload através do nosso API server. Ele recebe uma URL temporária assinada e faz upload direto pro blob storage (S3, Azure Blob, GCS).
+O client **não** faz upload através do nosso API server. Ele recebe URLs temporárias assinadas, uma por parte no caso do S3, e faz upload direto pro blob storage (S3, Azure Blob, GCS). No Azure, um SAS token no blob cobre todos os blocos.
 
 Por quê?
 
-1. **Elimina bottleneck:** se 36 uploads/s passassem pelo API server, cada um com 500 MB, seriam 18 GB/s de bandwidth no server. Impossível.
+1. **Elimina bottleneck:** se 36 uploads/s passassem pelo API server, cada um com 500 MB, seriam 18 GB/s, ou ~144 Gbps, atravessando servidores que só copiariam bytes de um lado pro outro.
 2. **Escala independente:** blob storage é projetado pra receber petabytes. Seus API servers não.
 3. **Resumable:** se a conexão cair, o client retoma de onde parou (multipart upload com chunk retry).
+
+**O tamanho da parte não pode ser fixo.** O S3 aceita [no máximo 10.000 partes por upload](https://docs.aws.amazon.com/AmazonS3/latest/userguide/qfacts.html). Com partes de 5 MB, o maior arquivo possível fica em ~49 GB, e o nosso requisito é 256 GB. O upload falharia na parte 10.001, depois de horas. Por isso o server calcula a parte a partir do `file_size_bytes`: pra 256 GB, precisa de pelo menos 27 MB, e 32 MB dá uma folga boa.
+
+Upload abandonado também custa: as partes ficam guardadas e cobradas até alguém completar ou cancelar. Configure uma regra de lifecycle pra abortar multipart incompleto depois de alguns dias.
 
 O API server só lida com **metadata** (título, descrição, thumbnail): dados pequenos, rápidos de processar.
 
@@ -289,7 +312,7 @@ O player do client usa o `manifest_url` pra iniciar **adaptive bitrate streaming
 ### 3. Busca
 
 ```
-GET /v1/search?q=system+design&cursor=eyJvZmZzZXQiOjIwfQ&limit=20
+GET /v1/search?q=system+design&cursor=eyJzY29yZSI6MTIuODEsImlkIjoidmlkX3h5ejc4OSJ9&limit=20
 ```
 
 ```json
@@ -304,12 +327,14 @@ GET /v1/search?q=system+design&cursor=eyJvZmZzZXQiOjIwfQ&limit=20
       "duration_seconds": 1847
     }
   ],
-  "next_cursor": "eyJvZmZzZXQiOjQwfQ",
+  "next_cursor": "eyJzY29yZSI6MTEuMDcsImlkIjoidmlkX2FiYzEyMyJ9",
   "has_more": true
 }
 ```
 
-**Cursor-based pagination** em vez de offset. Com offset, `SKIP 10.000.000` no banco é catastrófico. Com cursor, o banco sabe exatamente onde continuar.
+**Cursor-based pagination** em vez de offset. Com offset, o banco lê e descarta tudo o que vem antes da página, então a página 500 custa 500 vezes a primeira.
+
+O cursor precisa carregar a posição do último item, e não um número de página disfarçado. Aqui ele é `{"score": 12.81, "id": "vid_xyz789"}` em base64, e a próxima query pede tudo que vem depois desse par. O `id` desempata vídeos com o mesmo score. Se você colocar `{"offset": 20}` em base64, continua com o custo do offset, só que mais difícil de perceber.
 
 ### 4. Progresso de visualização
 
@@ -326,7 +351,7 @@ POST /v1/progress/{video_id}
 }
 ```
 
-Esse endpoint recebe **milhões de writes/segundo** (cada player reportando posição a cada poucos segundos). Estratégia: fire-and-forget, sem esperar confirmação. Armazena num banco otimizado pra escrita (DynamoDB, Cassandra).
+Com 5 milhões de streams simultâneos reportando a cada 10 segundos, são ~500 mil writes/s em média e ~1 milhão no pico. O intervalo é a alavanca mais barata: reportar a cada 30 segundos corta a carga em 3x, e o usuário perde no máximo 30 segundos ao retomar. O player manda fire-and-forget e também envia a posição ao pausar ou fechar. O destino é um banco otimizado pra escrita (DynamoDB, Cassandra).
 
 ## Deep Dive 1: Pipeline de transcoding
 
@@ -358,7 +383,7 @@ Um vídeo de 1 hora em 6 resoluções com segmentos de 4 segundos = **900 segmen
 <!-- Message Queue -->
 <rect x="310" y="100" width="240" height="55" rx="6" fill="#e1d5e7" stroke="#9673a6" stroke-width="2"/>
 <text x="430" y="125" text-anchor="middle" font-size="13" font-weight="bold" fill="#4a235a">Message Queue</text>
-<text x="430" y="143" text-anchor="middle" font-size="10" fill="#555">Kafka</text>
+<text x="430" y="143" text-anchor="middle" font-size="10" fill="#555">fila de jobs</text>
 <!-- Arrow -->
 <line x1="430" y1="155" x2="430" y2="183" stroke="#555" stroke-width="2" marker-end="url(#arr-pipe)"/>
 <!-- Transcoding Orchestrator -->
@@ -431,9 +456,13 @@ Um vídeo de 1 hora em 6 resoluções com segmentos de 4 segundos = **900 segmen
 ### Por que usar Message Queue aqui?
 
 1. **Desacoplamento:** upload e transcoding são processos independentes. Se o transcoding está lento, uploads não são bloqueados.
-2. **Retry automático:** se um worker falha no meio do job, a mensagem volta pra fila e outro worker pega.
+2. **Retry automático:** se um worker falha no meio do job, o job volta pra fila e outro worker pega.
 3. **Backpressure:** se há mais uploads que capacidade de transcoding, a fila absorve o pico. Nada é perdido.
-4. **Priorização:** vídeos de canais grandes podem ter prioridade na fila.
+4. **Priorização:** 360p de um vídeo novo passa na frente do 4K de outro, com uma fila por prioridade.
+
+**Que tipo de fila?** Aqui eu usaria uma fila de jobs, como SQS, Service Bus ou RabbitMQ, em vez de Kafka. Um encoding de 10 minutos não combina com um consumer group tradicional: se o consumer passa mais de `max.poll.interval.ms` sem chamar `poll()`, e o [default são 5 minutos](https://docs.conduktor.io/learn/advanced/consumers/consumer-important-settings), o Kafka o considera morto e entrega a partição pra outro. O mesmo vídeo passa a ser codificado duas vezes, e o rebalance ainda interrompe os vizinhos.
+
+Além disso, uma partição é consumida em ordem, então um 4K de 3 horas segura todo mundo que está atrás dele. Numa fila de jobs, cada mensagem tem seu próprio lock, que o worker renova enquanto trabalha. Kafka continua ótimo pra publicar o evento "vídeo pronto" pra busca, notificação e analytics.
 
 ### Paralelismo no transcoding
 
@@ -441,15 +470,22 @@ Cada resolução pode ser processada **em paralelo** (workers independentes). Ma
 
 Vídeo de 1 hora dividido em chunks de 5 minutos = 12 chunks × 6 resoluções = 72 jobs paralelos. Um vídeo de 1 hora que levaria 6 horas sequencialmente pode ficar pronto em **10-15 minutos** com paralelismo suficiente.
 
+O corte precisa respeitar os keyframes. Cada segmento tem que começar num keyframe, e os keyframes têm que cair no mesmo instante em todas as resoluções. Se o 720p corta em 4,0s e o 1080p em 4,3s, o player troca de qualidade e o vídeo dá um salto ou trava. Por isso o orchestrator define os pontos de corte uma vez e manda os mesmos pra todos os workers.
+
 ## Deep Dive 2: CDN e Adaptive Bitrate Streaming
 
 ### O problema
 
 Você está em São Paulo e quer ver um vídeo. O blob storage está em Virginia (us-east-1). Round-trip: ~120ms. O vídeo tem segmentos de 4 segundos a 2.5 Mbps.
 
-Sem CDN: cada segmento precisa percorrer 120ms de latência + tempo de download. Buffering constante.
+Antes do primeiro frame, o player precisa abrir TCP, negociar TLS, baixar o manifest, baixar a playlist da resolução e só então o primeiro segmento. São pelo menos 5 round-trips:
 
-Com CDN: o segmento está cacheado num edge server em São Paulo. Latência: <10ms. O primeiro byte chega muito mais rápido e o player precisa de menos buffer.
+```
+Sem CDN: 5 × 120 ms = 600 ms, fora o download. O target de 500 ms já estourou.
+Com CDN: 5 × 10 ms  = 50 ms. Sobram 450 ms pro download e pro decode.
+```
+
+Depois que o vídeo começa, 120 ms de latência quase não incomodam, porque o buffer absorve. O que mata sem CDN é o agregado: 25 Tbps saindo de uma região só.
 
 ### Como CDN funciona pra vídeo
 
@@ -491,7 +527,9 @@ Com CDN: o segmento está cacheado num edge server em São Paulo. Latência: <10
 <text x="722" y="357" text-anchor="middle" font-size="10" fill="#555">e cacheia localmente</text>
 </svg>
 
-**Cache hit ratio** pra vídeo popular: >95%. A grande maioria dos views é de vídeos populares (distribuição power-law). Os 1% mais populares respondem por >80% do tráfego. Esses estão **sempre** no cache.
+**Cache hit ratio:** o acesso segue power law, com poucos vídeos concentrando a maior parte dos views, então 95% de hit é uma meta razoável pra entrevista.
+
+Só que 5% de miss em 25 Tbps ainda são **1.25 Tbps batendo no origin**. E quando um vídeo estoura, centenas de edges dão miss no mesmo segmento ao mesmo tempo. A solução é uma camada intermediária (origin shield): os edges de uma região perguntam a um cache regional, que junta os pedidos iguais e faz um só ao blob storage.
 
 ### Adaptive Bitrate Streaming (ABR)
 
@@ -580,7 +618,7 @@ Com 1 milhão de vídeos/dia, após 3 anos temos ~1 bilhão de registros. Precis
 - ❌ Hot spots: um canal com 10M vídeos sobrecarrega um shard
 - ❌ Distribuição desigual
 
-**Solução híbrida:** shard por user_id com consistent hashing pra distribuir melhor + tabela de mapeamento user→shard. Channels grandes podem ser split em múltiplos shards.
+**O que eu faria:** shard por `video_id`, porque abrir um vídeo é de longe a query mais frequente, e uma tabela `videos_by_user` shardeada por `user_id`, só com IDs e datas, pra listar o canal. O preço é manter as duas em sincronia: a segunda é atualizada por evento e pode atrasar alguns segundos, o que o requisito de consistência eventual permite.
 
 ### Search Index (Elasticsearch)
 
@@ -599,17 +637,20 @@ Com 1 milhão de vídeos/dia, após 3 anos temos ~1 bilhão de registros. Precis
 
 Elasticsearch roda em paralelo ao banco principal. Toda vez que um vídeo fica "ready", um evento atualiza o índice de busca. Search queries nunca tocam o PostgreSQL.
 
+Cuidado com a escrita dupla. Se o worker atualiza o banco e morre antes de publicar o evento, o vídeo existe mas nunca aparece na busca, e nenhum alerta dispara. Grave o evento numa tabela `outbox` na mesma transação do status e deixe um processo separado publicar a partir dela.
+
 ### Progress tracking (DynamoDB / Cassandra - NoSQL)
 
 ```json
 {
-  "partition_key": "usr_xyz#vid_abc123",
+  "partition_key": "usr_xyz",
+  "sort_key": "vid_abc123",
   "position_seconds": 342,
   "updated_at": "2026-05-19T14:30:00Z"
 }
 ```
 
-**Por que NoSQL aqui?** Milhões de writes/segundo, access pattern simples (key→value), sem necessidade de joins, eventual consistency é aceitável (se perder 5 segundos de progresso, não é o fim do mundo).
+**Por que NoSQL aqui?** ~1 milhão de writes/s no pico, access pattern simples, sem joins, e perder alguns segundos de progresso é aceitável. Com `user_id` como partition key, a lista "continue assistindo" lê uma partição só. Se a chave fosse `user#video`, essa tela exigiria um índice extra ou um scan.
 
 ## Deep Dive 4: Handling failures
 
@@ -633,13 +674,15 @@ Chunk 47 ✅ uploaded
 Chunk 100 ✅ uploaded → upload completo
 ```
 
-O blob storage (S3/Azure Blob) suporta isso nativamente. O client precisa track de quais chunks já foram confirmados.
+O blob storage (S3/Azure Blob) suporta isso nativamente. O client guarda quais partes já foram confirmadas, ou pergunta ao storage com `ListParts` quando reabre o app.
 
 ### Transcoding worker morre no meio
 
 O job volta pra fila (message queue garante at-least-once delivery). Outro worker pega. Mas e os segmentos já processados?
 
 **Solução: idempotência por segmento.** Cada worker verifica se o segmento de output já existe no blob storage antes de processar. Se já existe, pula. Isso faz o retry ser barato.
+
+Duas condições pra isso funcionar. O nome do segmento precisa incluir a versão do encoder e dos parâmetros, senão um reprocessamento com configuração nova reaproveita segmento velho. E o manifest só é publicado quando todos os segmentos daquela resolução existem, porque um manifest que aponta pra segmento faltando trava o player no meio do vídeo.
 
 ### CDN edge fica indisponível
 
@@ -657,11 +700,11 @@ O job volta pra fila (message queue garante at-least-once delivery). Outro worke
 
 | Decisão | Alternativa | Por que essa escolha |
 |---------|-------------|---------------------|
-| Pre-signed URL (upload direto) | Upload via API server | API server não aguenta TB/s de bandwidth |
+| Pre-signed URL (upload direto) | Upload via API server | ~144 Gbps no pico só copiando bytes |
 | Transcoding async (queue) | Transcoding síncrono | Não dá pra bloquear upload por 30 min |
-| CDN pra streaming | Streaming do origin | 50 Tbps de bandwidth exige edge global |
+| CDN pra streaming | Streaming do origin | 25 Tbps de pico exige edge global |
 | SQL pra metadata | NoSQL pra tudo | Metadata é relacional e volume de write é baixo |
-| NoSQL pra progresso | SQL pra tudo | Milhões de writes/s em key-value simples |
+| NoSQL pra progresso | SQL pra tudo | ~1M writes/s no pico, key-value simples |
 | Cursor pagination | Offset pagination | Offset não escala com milhões de resultados |
 | HLS/DASH segmentado | Download completo | Adaptive bitrate + inicio instantâneo |
 | Eventual consistency | Strong consistency | Upload não precisa aparecer instantaneamente |
@@ -682,15 +725,13 @@ Se a entrevista permitir, mencione:
 |-----------|-----------|--------|
 | API Server | Load-balanced stateless servers | Escalabilidade horizontal |
 | Upload | Pre-signed URLs → Blob Storage | Elimina bottleneck |
-| Processamento | Kafka + Workers pool | Async, retry, paralelismo |
+| Processamento | Fila de jobs + workers pool | Async, retry, paralelismo |
 | Storage (vídeo) | S3/Azure Blob + CDN | Escala de PBs + baixa latência |
-| Storage (metadata) | PostgreSQL sharded | Queries relacionais |
+| Storage (metadata) | PostgreSQL sharded por video_id | Lookup por ID, transação com outbox |
 | Storage (progresso) | DynamoDB/Cassandra | Alta escrita, key-value |
 | Busca | Elasticsearch | Full-text, relevância |
 | Cache | Redis | Metadata hot, sessões |
 | Streaming | HLS/DASH via CDN | Adaptive bitrate |
-
-Se a pergunta da entrevista for "Design a video-sharing platform like YouTube.", a resposta precisa terminar nesse fio: upload direto no storage, processamento assíncrono, metadata separada e CDN segurando quase todo o read path.
 
 ## Leitura complementar
 
