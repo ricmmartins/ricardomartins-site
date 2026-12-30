@@ -28,9 +28,9 @@ O desafio do Uber é único porque combina:
 - **Cálculo de rota e ETA** (com condições de tráfego variando)
 - **Pricing dinâmico** (oferta e demanda flutuando por região e minuto)
 
-Tudo isso com latência perceptível pro usuário de **< 3 segundos** entre apertar "pedir corrida" e ver o motorista atribuído.
+Tudo isso com **menos de 3 segundos** entre o passageiro apertar "pedir corrida" e a oferta chegar no celular do melhor motorista. O aceite depende de uma pessoa e leva mais uns 10 a 15 segundos, então fica fora desse orçamento.
 
-Vamos aplicar o [framework](/posts/system-design-na-pratica-como-pensar-sistemas-em-escala/).
+Vamos aplicar o [framework](/system-design-na-pratica-como-pensar-sistemas-em-escala/).
 
 **tl;dr:** Uber é três sistemas juntos: ingestão massiva de localização, matching com consistência forte e tracking eventual por streaming. O desenho bom separa essas três pressões logo no começo.
 
@@ -53,7 +53,7 @@ Vamos aplicar o [framework](/posts/system-design-na-pratica-como-pensar-sistemas
 |-----------|--------|
 | Escala | 100M+ usuários, 5M motoristas ativos |
 | Corridas/dia | 20 milhões |
-| Latência de matching | < 3 segundos |
+| Latência de matching | < 3 segundos até a oferta chegar no motorista (sem contar o aceite) |
 | Location updates | A cada 3-4 segundos por motorista ativo |
 | Disponibilidade | 99.99% (downtime = motoristas sem renda) |
 | Consistência | Forte pra matching (1 corrida → 1 motorista), eventual pra tracking |
@@ -68,7 +68,7 @@ Vamos aplicar o [framework](/posts/system-design-na-pratica-como-pensar-sistemas
 
 ### A restrição que muda tudo
 
-Diferente de YouTube/WhatsApp onde dados são estáticos após serem criados (vídeo uploaded fica no mesmo lugar, mensagem enviada não muda), no Uber **os dados se movem**. A posição de cada motorista muda a cada 3-4 segundos. Isso invalida cache, torna indexes voláteis, e exige reprocessamento constante.
+Diferente de YouTube/WhatsApp onde dados são estáticos após serem criados (vídeo uploaded fica no mesmo lugar, mensagem enviada não muda), no Uber **os dados se movem**. A posição de cada motorista muda a cada 3-4 segundos. Um dado de 30 segundos atrás está errado: a 40 km/h, o carro já andou mais de 300 metros. Todo índice de posição precisa de prazo de validade.
 
 ## Fase 2: Estimativas
 
@@ -106,7 +106,8 @@ Cada matching precisa:
 Corridas/dia: 20M × ~2 KB metadata = 40 GB/dia
 Location history: 500K updates/s × 200 bytes × 86.400s = ~8.6 TB/dia (raw)
   → Geralmente só último ponto é guardado em real-time
-  → Histórico é amostrado (1 ponto/30s vs 1/4s) = ~1.4 TB/dia
+  → Essa conta usa o pico o dia todo, então é o teto
+  → Histórico é amostrado (1 ponto/30s vs 1/4s) = ~1.15 TB/dia
 ```
 
 ## Fase 3: High-level design
@@ -255,24 +256,26 @@ Em vez de calcular distância pra todos os motoristas, **pré-organize** os moto
 Geohash converte coordenadas (lat, lng) num string que representa uma célula retangular:
 
 ```
-(-23.5505, -46.6333) → "6gycfq" (célula de ~1.2km × 0.6km com 6 chars)
-(-23.5510, -46.6340) → "6gycfq" (mesma célula! estão próximos)
-(-23.5505, -46.5900) → "6gycg5" (célula diferente, mais longe)
+(-23.5505, -46.6333) → "6gyf4b" (célula de ~1.1km × 0.6km com 6 chars)
+(-23.5510, -46.6340) → "6gyf4b" (mesma célula, estão próximos)
+(-23.5505, -46.5900) → "6gyf5b" (~4.4 km a leste, só o prefixo "6gyf" em comum)
 ```
 
-**Propriedade chave:** pontos geograficamente próximos compartilham o mesmo prefixo de geohash. Isso transforma uma query geoespacial numa **query de string prefix**: algo que qualquer banco faz rápido com B-tree index.
+**Propriedade chave:** pontos com o mesmo prefixo estão próximos. Isso transforma uma query geoespacial numa **query de string prefix**, que qualquer banco faz rápido com B-tree.
+
+O contrário não vale: dois carros a 10 metros um do outro, em lados opostos da borda de uma célula, podem ter prefixos bem diferentes. Por isso a busca sempre inclui as células vizinhas.
 
 **Busca de motoristas próximos:**
 
 ```
-1. Calcular geohash do passageiro: "6gycfq"
-2. Identificar 8 células vizinhas: "6gycfr", "6gycfp", "6gycfn", ...
+1. Calcular geohash do passageiro com 5 chars: "6gyf4" (~4.5km × 4.9km em São Paulo)
+2. Identificar as 8 células vizinhas
 3. Buscar motoristas nessas 9 células
 4. Filtrar por distância real (distância euclidiana/haversine)
 5. Rankear
 ```
 
-De 2M de motoristas, reduz pra ~50-200 candidatos nas 9 células. Em vez de varrer tudo, você consulta poucas células e depois filtra um conjunto pequeno de candidatos.
+O tamanho da célula sai do raio da busca. Com 6 chars, as 9 células cobrem ~3.4 km × 1.8 km. Se o passageiro estiver perto da borda, a cobertura garantida pro norte e pro sul é de só ~600 metros, e a busca de 3 km perderia motoristas sem dar erro nenhum. Com 5 chars, qualquer ponto a até ~4.5 km está coberto, e o filtro por distância descarta o excesso.
 
 ### Opção 2: Quadtree
 
@@ -310,16 +313,19 @@ O Uber desenvolveu internamente o [H3](https://h3geo.org/), um sistema de indexa
 
 ```
 Resoluções H3 (área média por célula):
-  Res 7: ~2.4 km² (bom pra oferta/demanda por zona)
-  Res 9: ~0.035 km² (bom pra matching fino)
-  Res 12: ~0.00048 km², ou ~478 m² (tracking bem preciso)
+  Res 7: ~5.16 km² (bom pra oferta/demanda por zona)
+  Res 8: ~0.74 km² (bom pra buscar candidatos)
+  Res 9: ~0.105 km² (bom pra agrupar pontos de embarque)
+  Res 12: ~307 m² (tracking bem preciso)
 ```
+
+Os valores são as [médias da documentação do H3](https://h3geo.org/docs/core-library/restable/).
 
 **O fluxo com H3:**
 
 ```
 1. Driver reporta (lat, lng)
-2. Sistema calcula H3 index na resolução 9: "892a1008003ffff"
+2. Sistema calcula H3 index na resolução 8: "88a8100c03fffff"
 3. Armazena: driver_id → h3_cell mapping
 4. Rider pede corrida em (lat, lng)
 5. Sistema calcula H3 cell do rider + k-ring (vizinhos num raio k)
@@ -327,29 +333,40 @@ Resoluções H3 (área média por célula):
 7. Ranking por distância real + ETA
 ```
 
+**Qual resolução e qual k?** Calculando com a biblioteca do H3 no centro de São Paulo, pra cobrir um raio de 3 km inteiro:
+
+| Resolução | k necessário | Células consultadas |
+|---|---|---|
+| 8 | 5 | 91 |
+| 9 | 11 | 397 |
+
+Um `k=2` na resolução 9 cobre só ~2 km², um raio de uns 800 metros. É um erro silencioso: o sistema responde "nenhum motorista disponível" com um carro livre a 1 km. Na prática, comece com k pequeno e aumente até juntar candidatos suficientes. No centro, para no k=1. No subúrbio, vai até o limite.
+
 ### Implementação do index em memória
 
 Com 2M de motoristas atualizando a cada 4 segundos, o geospatial index precisa ser **in-memory**. Disco é lento demais pra 500K updates/s.
 
 ```
-Estrutura: HashMap<H3Cell, Set<DriverID>>
+Estrutura: HashMap<H3Cell, Map<DriverID, last_update>>
 
 Update (driver moveu):
-  1. Remove driver do cell antigo: cells["892a1008003"].remove("drv_123")
-  2. Adiciona no cell novo: cells["892a1008007"].add("drv_123")
+  1. Adiciona no cell novo, com o horário do update
+  2. Remove do cell antigo
   
 Query (rider quer corrida):
-  1. Calcula k-ring de cells: h3.kRing("892a100800f", k=2)
-  2. Pra cada cell no ring: retorna drivers disponíveis
-  3. Merge + sort por distância
+  1. Calcula as células do anel: h3.grid_disk("88a8100c03fffff", k)
+  2. Pra cada célula: drivers com update nos últimos 15 segundos
+  3. Junta, remove repetidos e ordena por distância
 ```
 
 **Sharding do index:**
 
 O mundo é grande demais pra um server. Shard por região geográfica:
-- Shard "São Paulo": cobre cells H3 da região metropolitana
+- Shard "São Paulo": cobre as células H3 da região metropolitana
 - Shard "Rio de Janeiro": cobre cells do Rio
 - Cada shard é um cluster Redis ou serviço in-memory dedicado
+
+Dividir por região tem um custo: os shards não recebem carga igual. São Paulo às 18h de sexta trabalha muito mais que uma região inteira de madrugada, então as metrópoles precisam ser subdivididas. E um passageiro perto da divisa precisa consultar os dois shards.
 
 ## Deep Dive 2: Matching Algorithm
 
@@ -446,7 +463,18 @@ Otimização: minimizar ETA total de pickup do batch
   → R1↔D3, R2↔D1, R3↔D7, R4↔D5, R5↔D2
 ```
 
-Isso evita conflitos (dois riders querendo o mesmo driver) e encontra o **ótimo global** em vez de ótimos locais. Na prática, usa-se Hungarian Algorithm ou variantes de Linear Assignment Problem.
+Um exemplo com dois riders e dois drivers mostra o ganho:
+
+```
+            D1      D2
+R1        2 min   3 min
+R2        3 min   9 min
+
+Sequencial: R1 pega D1 (2), sobra D2 pro R2 (9) = 11 min
+Batch:      R1↔D2 (3), R2↔D1 (3)             =  6 min
+```
+
+O R1 espera 1 minuto a mais e o R2 espera 6 a menos. É um problema de atribuição linear, e o Hungarian Algorithm resolve em O(n³). Por isso o batch é por região: mil pares numa cidade cabem no orçamento, e o país inteiro não. O custo é esperar 1 ou 2 segundos pra juntar pedidos, o que só compensa onde há densidade.
 
 ### Supply positioning (driver heat maps)
 
@@ -523,7 +551,9 @@ Cada edge tem:
   - weight (tempo): distance / current_speed = 342/25 × 3.6 = ~49s
 ```
 
-São Paulo tem ~150.000 segmentos de rua. O grafo inteiro cabe em memória (~200 MB). Dijkstra com otimizações (A*, contraction hierarchies) resolve rotas em <50ms.
+O grafo de uma metrópole tem centenas de milhares de segmentos e cabe na memória de um server. Dijkstra puro explora o grafo em todas as direções. Contraction hierarchies pré-calcula atalhos entre os nós importantes e responde em milissegundos.
+
+O problema é que esse pré-cálculo assume pesos fixos, e o trânsito muda os pesos o tempo todo. A saída é separar as duas coisas: a topologia é pré-processada uma vez, e só os pesos são atualizados a cada poucos minutos. O OSRM faz isso com o algoritmo MLD.
 
 ### Real-time speed estimation
 
@@ -553,7 +583,7 @@ Cache value: {eta_seconds: 480, confidence: 0.85, route_polyline: "..."}
 TTL: 2-5 minutos (tráfego muda)
 ```
 
-Pro matching (que precisa de ETA pra 20-50 candidatos), o cache evita recalcular rotas do zero a cada request.
+No matching, a conta sem cache assusta: 2.300 pedidos/s × 50 candidatos = 115 mil ETAs por segundo no pico. Duas coisas reduzem isso. Calcule a rota só dos 10 melhores por distância, e use uma consulta de matriz (muitas origens pra um destino), que sai bem mais barata que 10 rotas separadas.
 
 ## Deep Dive 4: Location ingestion e tracking
 
@@ -642,11 +672,13 @@ Quando o rider está acompanhando a corrida, precisa ver a posição do motorist
 
 ```
 1. Rider abre tela de tracking → conecta WebSocket ao Tracking Service
-2. Tracking Service subscribe no Kafka topic filtrado por driver_id
-3. A cada location update do driver no Kafka:
-   → Tracking Service pusha pro rider via WebSocket
-4. Rider vê o ícone do carro se movendo no mapa
+2. A instância registra num pub/sub que quer updates do driver_id
+3. Consumers do Kafka leem driver-locations e publicam no canal do driver
+4. A instância que tem o WebSocket recebe e envia pro rider
+5. Rider vê o ícone do carro se movendo no mapa
 ```
+
+Por que não assinar o Kafka direto? Porque o consumer não filtra por chave. Cada instância de tracking teria que ler as partições inteiras e jogar fora quase tudo. O topic é particionado por `driver_id`, pra manter a ordem dos pontos, e o pub/sub entrega só o que interessa a cada instância. Se um update se perder no pub/sub, o próximo chega em 4 segundos, então ele não precisa ser durável.
 
 **Escala:** durante uma corrida, 1 rider observa 1 driver. Não é fan-out massivo (diferente de presença em WhatsApp). Mas, mesmo com algumas centenas de milhares de corridas ativas ao mesmo tempo em pico global, o Tracking Service ainda precisa segurar um volume grande de WebSockets.
 
@@ -753,8 +785,9 @@ CREATE TABLE drivers (
     user_id UUID REFERENCES users(id),
     vehicle_type TEXT,        -- 'economy', 'comfort', 'black'
     license_plate VARCHAR(20),
-    status TEXT,              -- 'available', 'busy', 'offline'
+    status TEXT,              -- 'available', 'offered', 'busy', 'offline'
     current_ride_id UUID,
+    offer_expires_at TIMESTAMPTZ,
     rating DECIMAL(2,1),
     acceptance_rate DECIMAL(3,2)
 );
@@ -787,19 +820,23 @@ SELECT set_chunk_time_interval('location_updates', INTERVAL '1 day');
 ### Geospatial Index (Redis + custom logic)
 
 ```
--- Redis: HashMap por H3 cell
-SADD "cell:892a1008003:available" "drv_123" "drv_456" "drv_789"
-SADD "cell:892a1008007:available" "drv_012" "drv_345"
+-- Sorted set por célula H3; o score é o horário do último update
+-- O trecho entre chaves é a hash tag: a célula-pai na resolução 6 (~36 km²)
+ZADD "cell:{86a8100c7ffffff}:88a8100c03fffff" 1716163200 "drv_123"
 
--- Quando driver move pra outro cell:
-SREM "cell:892a1008003:available" "drv_123"
-SADD "cell:892a100800f:available" "drv_123"
+-- Driver mudou de célula: entra na nova, depois sai da antiga
+ZADD "cell:{86a8100c7ffffff}:88a8100c07fffff" 1716163204 "drv_123"
+ZREM "cell:{86a8100c7ffffff}:88a8100c03fffff" "drv_123"
 
--- Query: drivers disponíveis num raio (k-ring):
-SUNION "cell:892a1008003:available" "cell:892a1008007:available" "cell:892a100800f:available" ...
+-- Query: só quem mandou posição nos últimos 15 segundos
+ZRANGEBYSCORE "cell:{86a8100c7ffffff}:88a8100c03fffff" 1716163189 +inf
 ```
 
-Atualizar a membership de um driver é O(1). A query depende do número de células consultadas e da quantidade de candidatos retornados. Redis Cluster continua sendo uma boa escolha pra shardear por região geográfica.
+Três detalhes que só aparecem em produção:
+
+- **Motorista fantasma.** Com um `SET` simples, o driver que perde o sinal ou fecha o app continua na célula pra sempre, e o matching oferece corrida pra quem não está lá. O horário no score resolve: quem não atualiza em 15 segundos some da busca, e um job apaga os restos.
+- **Ordem da troca.** Entrar na célula nova antes de sair da antiga faz o driver aparecer duas vezes por um instante, e a query remove o repetido. Na ordem inversa, ele some por um instante, e alguém fica sem carro.
+- **Redis Cluster não conhece geografia.** Ele distribui as chaves por hash, então células vizinhas caem em nós diferentes, e um `SUNION` entre elas falha com [`CROSSSLOT`](https://redis.io/docs/latest/operate/oss_and_stack/reference/cluster-spec/). A hash tag com a célula-pai junta as vizinhas no mesmo slot, e a query fala com poucos nós. O preço é a carga desigual: o centro de São Paulo inteiro num slot só. Se esquentar, use uma célula-pai menor.
 
 ## Handling de cenários edge
 
@@ -823,7 +860,20 @@ Detecção: compara posição atual com posição no momento do aceite. Se dist�
 4. Se affected_rows = 0 → outro matching pegou primeiro → próximo candidato
 ```
 
-Compare-and-swap atômico. Sem race condition.
+É um compare-and-swap: o banco garante que só um `UPDATE` encontra o driver disponível. O Redis pode estar atrasado e sugerir um driver ocupado, mas quem decide é essa linha.
+
+**E se o Matching Service cair logo depois do passo 2?** O driver fica `busy` sem corrida nenhuma, e ninguém mais oferece nada pra ele. A reserva precisa vencer sozinha:
+
+```sql
+UPDATE drivers
+SET status = 'offered', current_ride_id = 'ride_R1',
+    offer_expires_at = NOW() + INTERVAL '20 seconds'
+WHERE id = 'D1'
+  AND (status = 'available'
+       OR (status = 'offered' AND offer_expires_at < NOW()));
+```
+
+O status só vira `busy` quando o motorista aceita, com outra condição no `WHERE`: a oferta ainda ser dele e não ter vencido. Sem isso, um aceite atrasado por 4G ruim rouba a corrida que já foi pra outro.
 
 ### GPS impreciso (túnel, garagem, prédios altos)
 
@@ -884,8 +934,6 @@ Ratio: 25x → surge de 8x? Insustentável.
 | Tracking | WebSocket + dead reckoning | Streaming de posição, animação suave |
 | Pricing | Rule engine + ML demand forecast | Surge dinâmico por cell H3 |
 | Driver communication | WebSocket + Push (FCM/APNs) | Aceitar/recusar em tempo real |
-
-Se a pergunta da entrevista for "Design a ride-sharing platform like Uber.", o fio condutor da resposta é esse: índice geoespacial em memória, ETA rápido, lock atômico no matching e tracking eventual por streaming.
 
 ## Leitura complementar
 
