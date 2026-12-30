@@ -22,17 +22,17 @@ series:
   - "AI para Engenheiros de Infraestrutura"
 ---
 
-Quinto post da série. No [anterior](/posts/gpu-deep-dive-o-que-acontece-dentro-do-silicio/), entramos no detalhe da GPU. Agora é hora de automatizar o que fica ao redor dela. Entender GPU é metade do trabalho. Provisionar tudo isso de forma consistente, repetível e auditável é a outra metade.
+Quinto post da série. No [anterior](/gpu-deep-dive-o-que-acontece-dentro-do-silicio/), entramos no detalhe da GPU. Agora é hora de automatizar o que fica ao redor dela. Entender GPU é metade do trabalho. Provisionar tudo isso de forma consistente, repetível e auditável é a outra metade.
 
 **tl;dr:** IaC em IA evita SKU errado, drift, cluster caro esquecido e pipeline sem trilha de auditoria.
 
 ## O typo de $4.000
 
-Imagina o cenário: você provisiona um cluster GPU manualmente em East US 2 pra um experimento de ML. AKS com node pool `Standard_NC6s_v3`, accelerated networking, drivers NVIDIA, taints corretos. Leva quase um dia, mas funciona.
+Imagina o cenário: você provisiona um cluster GPU manualmente em East US 2 pra um experimento de ML. AKS com node pool `Standard_NC4as_T4_v3`, accelerated networking, drivers NVIDIA, taints corretos. Leva quase um dia, mas funciona.
 
 Três semanas depois, o mesmo time precisa do setup idêntico em West US 3. Você abre o portal, volta em thread de Slack, consulta uma wiki e tenta completar o resto de cabeça.
 
-Alguém digita o SKU errado. No lugar de `Standard_NC6s_v3`, o pool sobe com **18 nós `Standard_D64s_v5`**. O job tenta rodar, não acha CUDA e cai pra CPU. Como nada falha de forma óbvia, o time percebe tarde. Três dias depois, a conta passa de **$4.000** em compute CPU que nem servia pro workload.
+Alguém digita o SKU errado. No lugar de `Standard_NC4as_T4_v3`, o pool sobe com **18 nós `Standard_D64s_v5`**. O job tenta rodar, não acha CUDA e cai pra CPU. Como nada falha de forma óbvia, o time percebe tarde. Três dias depois, a conta passa de **$4.000** em compute CPU que nem servia pro workload.
 
 Esse tipo de cena é mais comum do que parece. E é exatamente o tipo de prejuízo que IaC evita.
 
@@ -70,12 +70,22 @@ Infra de aplicação web tradicional tolera erro barato. Infra de IA, não. Uma 
 variable "gpu_vm_size" {
   description = "VM SKU for GPU node pool"
   type        = string
-  default     = "Standard_NC6s_v3"
+  default     = "Standard_NC4as_T4_v3"
 
   validation {
-    condition     = can(regex("^Standard_N", var.gpu_vm_size))
-    error_message = "GPU VM size must be an N-series SKU (e.g., Standard_NC6s_v3, Standard_NC24ads_A100_v4)."
+    condition = contains([
+      "Standard_NC4as_T4_v3",
+      "Standard_NC24ads_A100_v4",
+      "Standard_NC40ads_H100_v5",
+    ], var.gpu_vm_size)
+    error_message = "GPU VM size is not on the approved list."
   }
+}
+
+variable "kubernetes_version" {
+  description = "AKS version. Check: az aks get-versions --location eastus2 -o table"
+  type        = string
+  default     = "1.36"
 }
 
 variable "gpu_max_nodes" {
@@ -85,9 +95,22 @@ variable "gpu_max_nodes" {
 }
 ```
 
-Essa `validation` não está ali de enfeite. Ela pega o erro no `terraform plan`, quando ainda é barato corrigir.
+Essa `validation` não está ali de enfeite. Ela pega o erro no `terraform plan`, quando ainda é barato corrigir. E é uma lista aprovada, não um regex como `^Standard_N`. O regex aceitaria um SKU aposentado, uma FPGA da série NP ou um nó de $98 por hora.
 
 ### AKS com GPU node pool
+
+O exemplo usa o provider `azurerm` 5.x, que passou a exigir o bloco `node_provisioning_profile`. Fixe a versão. Sem isso, um `terraform init` numa máquina nova pode trazer uma major diferente e quebrar o plan de quem não mudou nada:
+
+```hcl
+terraform {
+  required_providers {
+    azurerm = {
+      source  = "hashicorp/azurerm"
+      version = "~> 5.16"
+    }
+  }
+}
+```
 
 ```hcl
 resource "azurerm_kubernetes_cluster" "ai" {
@@ -95,7 +118,7 @@ resource "azurerm_kubernetes_cluster" "ai" {
   location            = azurerm_resource_group.ai.location
   resource_group_name = azurerm_resource_group.ai.name
   dns_prefix          = "aks-ai-${var.environment}"
-  kubernetes_version  = "1.30"
+  kubernetes_version  = var.kubernetes_version
 
   default_node_pool {
     name            = "system"
@@ -110,6 +133,10 @@ resource "azurerm_kubernetes_cluster" "ai" {
 
   identity {
     type = "SystemAssigned"
+  }
+
+  node_provisioning_profile {
+    mode = "Manual"
   }
 
   network_profile {
@@ -154,6 +181,7 @@ terraform {
     container_name       = "tfstate"
     key                  = "ai-platform.terraform.tfstate"
     use_oidc             = true
+    use_azuread_auth     = true
   }
 }
 ```
@@ -166,14 +194,24 @@ az group create --name rg-terraform-state --location eastus2
 az storage account create \
   --name stterraformstate \
   --resource-group rg-terraform-state \
-  --sku Standard_LRS \
-  --encryption-services blob
+  --sku Standard_ZRS \
+  --allow-blob-public-access false \
+  --allow-shared-key-access false
+
+az storage account blob-service-properties update \
+  --account-name stterraformstate \
+  --resource-group rg-terraform-state \
+  --enable-versioning true \
+  --enable-delete-retention true \
+  --delete-retention-days 30
 
 az storage container create \
   --name tfstate \
   --account-name stterraformstate \
   --auth-mode login
 ```
+
+O state guarda valores sensíveis em texto puro, inclusive senhas geradas pelo Terraform. Por isso o acesso é só por Entra ID (`use_azuread_auth`), sem chave da storage account. A identidade do pipeline precisa do papel **Storage Blob Data Contributor** no container. O versionamento é o que salva você quando o state corrompe. O nome da storage account é global, então troque pelo seu.
 
 ## Bicep pra infra de IA
 
@@ -185,14 +223,14 @@ No exemplo abaixo, eu assumo que VNet, subnet e NIC já vieram de um módulo de 
 
 ```bicep
 @allowed([
-  'Standard_NC6s_v3'
-  'Standard_NC12s_v3'
+  'Standard_NC4as_T4_v3'
+  'Standard_NC64as_T4_v3'
   'Standard_NC24ads_A100_v4'
   'Standard_NC48ads_A100_v4'
   'Standard_NC96ads_A100_v4'
 ])
 @description('GPU VM size: must be an N-series SKU')
-param vmSize string = 'Standard_NC6s_v3'
+param vmSize string = 'Standard_NC4as_T4_v3'
 
 param vmName string = 'vm-gpu-ai'
 param nicName string = 'nic-gpu-ai'
@@ -210,6 +248,13 @@ resource vm 'Microsoft.Compute/virtualMachines@2024-07-01' = {
   properties: {
     hardwareProfile: {
       vmSize: vmSize
+    }
+    securityProfile: {
+      securityType: 'TrustedLaunch'
+      uefiSettings: {
+        secureBootEnabled: false // a extensão da NVIDIA não suporta Secure Boot
+        vTpmEnabled: true
+      }
     }
     osProfile: {
       computerName: vmName
@@ -369,7 +414,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: hashicorp/setup-terraform@v3
         with:
-          terraform_version: "1.9.0"
+          terraform_version: "1.14.0"
       - uses: azure/login@v2
         with:
           client-id: ${{ secrets.AZURE_CLIENT_ID }}
@@ -383,6 +428,7 @@ jobs:
         with:
           name: tfplan
           path: infra/tfplan
+          retention-days: 1
 
   apply:
     name: "Terraform Apply"
@@ -395,7 +441,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: hashicorp/setup-terraform@v3
         with:
-          terraform_version: "1.9.0"
+          terraform_version: "1.14.0"
       - uses: azure/login@v2
         with:
           client-id: ${{ secrets.AZURE_CLIENT_ID }}
@@ -411,9 +457,11 @@ jobs:
         working-directory: infra
 ```
 
-O fluxo é simples: PR gera `plan`. Merge em `main` dispara `apply`, mas só depois da proteção de environment e do artifact do plan atravessarem o pipeline. Assim o que foi revisado é exatamente o que será aplicado.
+O fluxo é simples: PR gera um `plan` pra revisão. O merge em `main` gera **outro** `plan`, e é esse que o `apply` usa.
 
-**Sempre fixe versões de actions.** `@v4`, `@v3`, `@v2`. Usar `@latest` em pipeline de produção é pedir surpresa ruim no pior dia possível.
+Esse detalhe importa. Entre a aprovação do PR e o merge, outra pessoa pode ter mudado a infra. Configure revisores obrigatórios no environment `ai-infrastructure-prod` e leia o plan do `main` antes de aprovar. É ele que vai ser aplicado, byte por byte. E trate o arquivo `tfplan` como segredo, porque ele também pode conter valores sensíveis.
+
+**Sempre fixe versões de actions.** Tag como `@v4` evita mudança de major, mas é móvel: quem controla o repositório da action pode apontá-la para outro código. Num pipeline que tem permissão de criar e destruir infra, fixe pelo SHA do commit e deixe o Dependabot atualizar.
 
 ## Governance: guardrails pra GPU
 
@@ -430,12 +478,8 @@ Azure Policy pode enforçar regra no nível da subscription. Pra infra de IA, um
           "equals": "Microsoft.Compute/virtualMachines"
         },
         {
-          "field": "Microsoft.Compute/virtualMachines/hardwareProfile.vmSize",
-          "in": [
-            "Standard_NC24ads_A100_v4",
-            "Standard_NC48ads_A100_v4",
-            "Standard_ND96asr_v4"
-          ]
+          "field": "Microsoft.Compute/virtualMachines/sku.name",
+          "like": "Standard_N*"
         },
         {
           "field": "tags['cost-center']",
@@ -450,7 +494,17 @@ Azure Policy pode enforçar regra no nível da subscription. Pra infra de IA, um
 }
 ```
 
-Sem tag de cost center, sem GPU. Parece rígido. Na prática, é o tipo de rigidez que evita o cluster esquecido de sexta-feira.
+Sem tag de cost center, sem GPU. O `like` cobre a série N inteira, então SKU novo já nasce dentro da regra.
+
+Só que essa policy enxerga **VM avulsa**. Nó de AKS é instância de VM Scale Set e passa direto por ela. Pra cobrir node pool, escreva uma regra para o tipo `Microsoft.ContainerService/managedClusters/agentPools`, e outra para `Microsoft.Compute/virtualMachineScaleSets` se você usa scale set direto. Os campos disponíveis para cada tipo saem deste comando:
+
+```bash
+az provider show --namespace Microsoft.ContainerService \
+  --expand "resourceTypes/aliases" \
+  --query "resourceTypes[?resourceType=='managedClusters/agentPools'].aliases[].name"
+```
+
+Comece com efeito `audit`, veja o que apareceria bloqueado e só então mude para `deny`.
 
 ## Fechando o loop
 
