@@ -29,9 +29,7 @@ No papel parece simples: "me mostra os posts de quem eu sigo em ordem cronológi
 - Timeline refresh a cada poucos segundos
 - Trending topics detectados em tempo real
 
-Esse é o sistema onde **a decisão entre push e pull define toda a arquitetura**.
-
-Vamos aplicar o [framework](/posts/system-design-na-pratica-como-pensar-sistemas-em-escala/).
+Vamos aplicar o [framework](/system-design-na-pratica-como-pensar-sistemas-em-escala/).
 
 **tl;dr:** Twitter é o problema clássico de fan-out. O desenho que escala usa push para a maioria, pull para celebridades e cache pesado de timeline, tweet e social graph.
 
@@ -69,7 +67,7 @@ Vamos aplicar o [framework](/posts/system-design-na-pratica-como-pensar-sistemas
 
 ### O número que assusta
 
-Elon Musk tem ~190 milhões de followers. Quando ele posta, o sistema precisa fazer essa mensagem aparecer na timeline de 190 milhões de pessoas. Mesmo assumindo um custo absurdamente otimista de 1μs por timeline write, você ainda gastaria 190 segundos. Não dá.
+As maiores contas passam de 190 milhões de followers. Com push puro, cada post vira 190 milhões de escritas, e nosso target é aparecer em 5 segundos: 38 milhões de writes/s por causa de um único tweet, quando a média do sistema inteiro é de 2.9 milhões.
 
 ## Fase 2: Estimativas
 
@@ -81,8 +79,9 @@ Tweets/segundo: 500M / 86.400 ≈ 5.800/s (média)
 Pico: ~15.000 tweets/s
 
 Tamanho médio de tweet: ~1 KB (texto + metadata)
-Com mídia (20% dos tweets têm imagem): média geral ~5 KB
-Storage de tweets/dia: 500M × 5 KB = ~2.5 TB/dia
+Storage de tweets/dia: 500M × 1 KB = ~500 GB/dia
+
+Mídia: 20% com imagem de ~200 KB = 100M × 200 KB = ~20 TB/dia
 ```
 
 ### Timeline reads
@@ -95,7 +94,9 @@ Reads/segundo: 8B / 86.400 ≈ 92.500/s
 Pico: ~300.000 reads/s
 ```
 
-**Ratio read/write: 92.500 / 5.800 ≈ 16:1.** Sistema extremamente read-heavy.
+A mídia pesa 40 vezes mais que o texto, por isso vai pra blob storage + CDN e não encosta no banco.
+
+**Ratio read/write: 92.500 / 5.800 ≈ 16:1.** Só que cada tweet vira ~500 escritas de timeline, como mostra a próxima conta. Com push, o sistema que parecia read-heavy passa a escrever 30 vezes mais do que lê.
 
 ### Fan-out (o cálculo crítico)
 
@@ -114,11 +115,11 @@ Isso é insustentável com fan-out puro. É por isso que o Twitter usa approach 
 ### Timeline storage
 
 ```
-Cada timeline armazena últimos ~800 tweet IDs
+Primeira versão: cada timeline armazena os últimos ~800 tweet IDs
 400M users × 800 IDs × 8 bytes (int64) = ~2.5 TB
 ```
 
-2.5 TB cabe em memória distribuída (Redis cluster).
+2.5 TB de payload cabem em memória distribuída, mas o overhead do Redis multiplica esse número. A conta completa está na seção de Database Design.
 
 ## Fase 3: High-level design
 
@@ -179,12 +180,17 @@ Contras: leitura é cara (N queries por timeline load, onde N = following)
 </g>
 </svg>
 
-**Por que o threshold de ~500K?**
+**De onde sai o threshold de ~500K?** Do SLA, com uma conta simples:
 
-- Abaixo de 500K followers: fan-out on write é viável (500K writes é rápido)
-- Acima de 500K: fan-out on write pra 50M+ timelines é lento e desperdiça recurso (muitos desses followers estão inativos)
+```
+Target: tweet visível em 5 segundos
+Fatia que um tweet pode ocupar do fan-out: ~100.000 writes/s
+Limite: 100.000 × 5 = 500.000 followers
+```
 
-Na prática, ~0.1% dos usuários são "celebridades". Mas esses 0.1% são responsáveis por ~30% do volume de fan-out.
+Se o cluster crescer ou o target relaxar, o número muda. Por isso ele é configuração, e não constante no código.
+
+Mudar de lado também exige cuidado. Uma conta que cruza os 500K passa a não fazer push, e os tweets antigos dela continuam nas timelines enquanto os novos vêm pelo pull. O merge precisa remover IDs repetidos, e a conta só deve voltar pro push abaixo de um limite menor, tipo 400K, pra não ficar alternando.
 
 ### Arquitetura geral
 
@@ -359,15 +365,24 @@ O Fan-out Service é o componente mais crítico e mais caro do sistema. Ele deci
 
 6. Fan-out on write (usuário normal):
    Para cada follower_id:
-     LPUSH timeline:{follower_id} tweet_id
-     LTRIM timeline:{follower_id} 0 799  (manter só últimos 800)
+     ZREMRANGEBYRANK timeline:{follower_id} 0 -128  (deixa 127)
+     ZADD timeline:{follower_id} tweet_id tweet_id   (volta a 128)
+     O motivo do 128 e da ordem está na seção Database Design
 ```
+
+### Por que sorted set, e não lista
+
+A primeira ideia costuma ser `LPUSH`, que é mais barato. O problema é o retry. O Kafka entrega at-least-once: se o worker cai no meio de 50 mil followers, outro recomeça o lote, e quem já tinha recebido ganha o mesmo tweet duas vezes na timeline. O `ZADD` com o mesmo ID não faz nada na segunda vez.
+
+A lista também erra a ordem. Se um tweet das 10h00 é processado depois de um das 10h01, `LPUSH` o coloca no topo. No sorted set, a posição vem do Snowflake ID, que já carrega o horário.
+
+Dois cuidados. O score do Redis é um double, exato só até 2^53, e um Snowflake tem 63 bits: IDs muito próximos podem empatar no score. O desempate é pelo texto do membro, que tem o ID completo, então nada se perde. E o sorted set gasta bem mais memória que a lista: com 800 itens, mais de 11 vezes num teste com o Redis 7.0. Isso entra na conta do cluster logo adiante.
 
 ### Otimizações de performance
 
 **1. Batch processing:**
 
-Não faz LPUSH um por um. Agrupa em batches de 1000:
+Não escreve um por um. Agrupa em batches de 1000:
 
 ```
 followers = get_followers(author_id)  // ex: 50.000 followers
@@ -376,12 +391,12 @@ batches = chunk(followers, 1000)      // 50 batches de 1000
 for batch in batches:
   pipeline = redis.pipeline()
   for follower_id in batch:
-    pipeline.lpush(f"timeline:{follower_id}", tweet_id)
-    pipeline.ltrim(f"timeline:{follower_id}", 0, 799)
-  pipeline.execute()  // 1 round-trip pro Redis pra 1000 ops
+    pipeline.zremrangebyrank(f"timeline:{follower_id}", 0, -128)
+    pipeline.zadd(f"timeline:{follower_id}", {tweet_id: tweet_id})
+  pipeline.execute()
 ```
 
-Redis pipeline: 1000 operações no mesmo round-trip em vez de 1000 round-trips separados. Isso derruba bastante a latência do fan-out e reduz chatter de rede.
+O pipeline evita um round-trip por comando. Num Redis Cluster, porém, 1000 followers sorteados caem em quase todos os 128 shards, e o batch vira ~128 pacotes de 8 comandos. Agrupe os followers por shard antes de montar os batches, e cada pipeline volta a ser um round-trip só.
 
 **2. Filtrar followers inativos:**
 
@@ -414,19 +429,22 @@ Tweet do @ricardo (100K followers):
 
 ### O Celebrity Problem em detalhe
 
-Elon Musk tweeta. 190M followers. Fan-out on write:
+Uma conta com 190M de followers posta. Fan-out on write:
 
 ```
 190.000.000 Redis writes
-A 100.000 writes/s por Redis cluster = 1.900 segundos = 31 minutos
+
+Na fatia de 100.000 writes/s:            ~32 minutos
+Com os 128 shards dedicados só a isso
+  (~100.000 writes/s cada = 12.8M/s):    ~15 segundos
 ```
 
-31 minutos de delay é inaceitável. Além disso, 70% desses followers provavelmente não vai abrir o app hoje. Desperdício massivo de compute.
+Na fatia normal, o tweet chega meia hora atrasado, e as respostas de quem viu primeiro aparecem antes do original. Com o cluster inteiro dedicado, ainda são 15 segundos, e o fan-out de todo mundo para nesse tempo. E boa parte dessas escritas vai pra gente que não vai abrir o app hoje.
 
 **Solução: Celebrity Tweet Cache**
 
 ```
-1. Tweet do Elon é armazenado num cache separado: celebrity_tweets:{author_id}
+1. O tweet vai pra um cache separado: celebrity_tweets:{author_id}
 2. Não faz fan-out
 3. Quando user abre timeline:
    a. Busca timeline pré-computada do Redis (tweets de users normais)
@@ -436,7 +454,7 @@ A 100.000 writes/s por Redis cluster = 1.900 segundos = 31 minutos
    e. Retorna resultado final
 ```
 
-**Custo no read:** se user segue 5 celebridades, são 5 queries extras no celebrity cache. Com Redis, cada query leva <1ms. Overhead total: <5ms. Aceitável.
+**Custo no read:** se o user segue 5 celebridades, são 5 queries extras, feitas em paralelo. Quem segue 300 contas grandes é o caso ruim: a latência passa a ser a da mais lenta das 300. E essas chaves são as mais quentes do sistema, porque toda leitura de timeline passa por elas. Como são poucas, cabem num cache local de 1 ou 2 segundos em cada Timeline Service, e quase nenhuma dessas queries chega ao Redis.
 
 ## Deep Dive 2: Timeline Service e Caching
 
@@ -444,8 +462,8 @@ A 100.000 writes/s por Redis cluster = 1.900 segundos = 31 minutos
 
 ```
 Redis Key: timeline:{user_id}
-Redis Type: List (LPUSH/LRANGE)
-Content: últimos 800 tweet_ids (não o tweet completo)
+Redis Type: Sorted Set (ZADD/ZRANGE)
+Content: últimos 128 tweet_ids (não o tweet completo)
 
 Exemplo:
   timeline:usr_bob = [tweet_999, tweet_998, tweet_995, tweet_990, ...]
@@ -453,7 +471,7 @@ Exemplo:
 
 **Por que só IDs e não o tweet completo?**
 
-1. **Economia de memória:** ID = 8 bytes. Tweet completo = ~1 KB. Diferença de 125x.
+1. **Economia de memória:** ID = 8 bytes. Tweet completo = ~1 KB. Diferença de 125x no payload.
 2. **Consistência:** se tweet é editado ou deletado, só precisa atualizar um lugar (tweet storage), não 50M timelines.
 3. **Hydration:** na hora do read, buscar detalhes dos 20 tweets da página é rápido (multi-get no cache de tweets).
 
@@ -463,11 +481,11 @@ Exemplo:
 1. GET /v1/timeline/home?limit=20
 
 2. Timeline Service:
-   a. LRANGE timeline:{user_id} 0 19 → [tweet_ids]
+   a. ZRANGE timeline:{user_id} cursor -inf BYSCORE REV LIMIT 0 20 → [tweet_ids]
    b. Se user segue celebridades:
       celebrity_ids = get_celebrity_following(user_id)
       for celeb in celebrity_ids:
-        LRANGE celebrity_tweets:{celeb} 0 4 → [more_tweet_ids]
+        ZRANGE celebrity_tweets:{celeb} cursor -inf BYSCORE REV LIMIT 0 20 → [more_tweet_ids]
    c. Merge + sort por timestamp (ou ranking score)
    d. Top 20 tweet_ids
 
@@ -478,6 +496,8 @@ Exemplo:
 
 4. Response ao client
 ```
+
+**O cursor é o ID do último tweet exibido, e não uma posição.** Com `LIMIT 20 20` pra segunda página, se chegarem 5 tweets enquanto o usuário lê, tudo desce 5 posições e ele vê 5 repetidos. Com "a partir do ID X", descartando o próprio X, a página 2 é sempre a continuação da 1. O mesmo cursor vale pra timeline e pras celebridades, por isso cada fonte devolve 20 candidatos: numa hora movimentada, os 20 podem ser todos da mesma conta.
 
 **Latência de backend:** algo como 5-15ms quando os caches batem. Com rede, auth e serialização, ainda sobra folga pra ficar abaixo do orçamento de 200ms.
 
@@ -490,7 +510,7 @@ Quando alguém cria uma conta e segue 200 pessoas, a timeline está vazia. Não 
 ```
 User segue 200 contas
   → Trigger async job: "build initial timeline"
-  → Busca últimos 800 tweets de todas as 200 contas (fan-out on read, uma vez)
+  → Busca os 128 tweets mais recentes entre as 200 contas (fan-out on read, uma vez)
   → Merge + sort
   → Popula timeline:{user_id} no Redis
   → A partir de agora, fan-out on write mantém atualizado
@@ -514,12 +534,12 @@ Total de relações: 400M users × média 500 following = ~200 bilhões de edges
 
 | Opção | Prós | Contras |
 |-------|------|---------|
-| **Graph DB (Neo4j, TAO)** | Queries de grafo naturais | Escala limitada, operacional complexo |
+| **Graph DB (Neo4j)** | Queries de grafo naturais | Escala limitada, operacional complexo |
 | **Adjacency list em SQL sharded** | Simples, SQL familiar | Queries multi-hop são caras |
 | **Redis (sets)** | Ultra-rápido, set operations nativas | Custo de memória alto |
 | **Custom in-house (TAO do Facebook)** | Otimizado pro use case | Caro de construir |
 
-**Twitter's approach: adjacency list sharded + Redis cache.**
+**O que eu usaria aqui: adjacency list sharded + Redis cache.** Todas as queries são de um salto só, então um graph DB não compra nada.
 
 ```sql
 -- Sharded por follower_id
@@ -539,7 +559,9 @@ CREATE TABLE followers (
 );
 ```
 
-Duas tabelas: uma pra "quem eu sigo" (follows), outra pra "quem me segue" (followers). Operação de follow escreve em ambas (eventual consistency entre shards é ok).
+Duas tabelas: uma pra "quem eu sigo" (follows), outra pra "quem me segue" (followers). O follow escreve nas duas, que ficam em shards diferentes, e a segunda escrita pode falhar.
+
+Se `follows` gravou e `followers` não, Bob vê o botão "Seguindo" e nunca recebe os tweets. Ele não vai abrir chamado, vai achar que a Alice parou de postar. Então `follows` é a fonte da verdade, `followers` é derivada dela por evento com retry, e um job compara as duas de tempos em tempos.
 
 ### Queries críticas
 
@@ -547,8 +569,8 @@ Duas tabelas: uma pra "quem eu sigo" (follows), outra pra "quem me segue" (follo
 "Quem @alice segue?" (pra montar timeline)
 → SELECT followee_id FROM follows WHERE follower_id = 'alice'
 
-"Quem segue @elon?" (pra fan-out)
-→ SELECT follower_id FROM followers WHERE followee_id = 'elon'
+"Quem segue @famoso?" (pra fan-out)
+→ SELECT follower_id FROM followers WHERE followee_id = 'famoso'
   → 190M rows. Não dá pra buscar tudo de uma vez.
   → Paginação: cursor-based, processado em batches pelo fan-out service
 
@@ -580,6 +602,8 @@ Não é simplesmente "o assunto mais mencionado". É a **taxa de crescimento**. 
 ```
 Trending score = (volume_atual - volume_baseline) / tempo
 ```
+
+A fórmula crua tem um defeito: um termo que foi de 0 pra 50 menções cresceu infinitamente. Exija um volume mínimo e compare com a variação normal do termo (z-score), em vez da diferença simples.
 
 "Flamengo" sempre tem alto volume. Não é trending normalmente.
 "Flamengo" com 10x o volume normal em 30 minutos = algum jogo ou notícia. É trending.
@@ -649,7 +673,17 @@ Contagem dos últimos 15 min de "#SystemDesign":
   sum(bucket[14:30..14:44].count("#SystemDesign"))
 ```
 
-Cada CountMinSketch usa ~1 MB pra tracking de milhões de hashtags com <1% erro. 15 buckets = 15 MB. Escala pra qualquer volume de tweets.
+O erro do Count-Min Sketch é proporcional ao total de eventos, e não à contagem de cada termo. Vale fazer a conta:
+
+```
+1 MB, 5 linhas, contadores de 4 bytes = ~52.000 colunas
+Eventos por minuto: 5.800 tweets/s × 60 × 2 entidades = ~700.000
+Erro máximo por contagem: e/52.000 × 700.000 = ~36 a mais (com 99% de confiança)
+```
+
+Pra uma hashtag com 10 mil menções no minuto, 36 é ruído. Pra uma com 20, a contagem não quer dizer nada. Como trending só olha pro topo, serve. E o erro cresce com o tráfego, então 1 MB não vale pra qualquer volume. Ele só erra pra cima, nunca pra baixo.
+
+Falta uma peça: o sketch responde "quantas vezes X apareceu?", mas não sabe listar os X. Guarde junto um heap com os maiores: a cada evento, consulte a contagem estimada e atualize o heap se ela entrar no top N.
 
 ### Regionalização
 
@@ -668,7 +702,7 @@ User pede trends:
 
 ### Requisitos de search
 
-- Full-text search em 500M+ tweets/dia (corpus cresce ~2.5 TB/dia)
+- Full-text search em 500M+ tweets/dia (corpus cresce ~500 GB/dia de texto)
 - Resultados em < 100ms
 - Recency bias (tweets recentes são mais relevantes)
 - Support pra filtros: from:user, since:date, has:media
@@ -769,7 +803,11 @@ Tweet viral: 1 milhão de likes em 1 hora = ~280 likes/segundo **pra um único t
 </g>
 </svg>
 
-O counter "real" vive no Redis. O banco é atualizado periodicamente em batch. Se Redis crashar, perde no máximo 5-10 segundos de likes (aceitável; counter não precisa ser exato em tempo real).
+O número exibido vem do Redis, e o banco é atualizado em batch.
+
+Só que um like é mais do que um contador. O app precisa saber se **você** já curtiu, e um toque duplo ou um retry não pode contar duas vezes. A fonte da verdade é uma tabela `likes (tweet_id, user_id)`, com essa dupla como chave primária, e o `INCR` só acontece se o `INSERT` criou uma linha nova. Como cada like é uma linha diferente, não há disputa pela linha do tweet.
+
+Isso também resolve a queda do Redis: o contador perdido é recalculado contando as linhas, em vez de sumir com alguns segundos de likes.
 
 ### Exibição ao usuário
 
@@ -828,10 +866,11 @@ Estrutura do Snowflake ID (64 bits):
 ```
 Redis Cluster (128+ shards):
   Key: timeline:{user_id}
-  Type: List
-  Content: últimos 800 tweet_ids
-  Memory per user: 800 × 8 bytes = 6.4 KB
-  Total: 400M × 6.4 KB = ~2.5 TB
+  Type: Sorted Set
+  Content: últimos 800 tweet_ids (primeira versão)
+  Payload por user: 800 × 8 bytes = 6.4 KB
+  Total de payload: 400M × 6.4 KB = ~2.5 TB
+  Com o overhead real do sorted set (96 KB por user): ~38 TB
 
 Tweet Cache:
   Key: tweet:{tweet_id}
@@ -840,7 +879,19 @@ Tweet Cache:
   Hot tweets (últimas 24h): ~500M × 1 KB = 500 GB
 ```
 
-Total Redis footprint: algo na casa de 3 TB. Na prática isso vira um cluster com mais de 100 nodes quando você coloca réplica, overhead e folga operacional na conta.
+O overhead é 15 vezes o dado, e é ele que define a conta. Os números abaixo são de um teste com `MEMORY USAGE` no Redis 7.0, com IDs de 19 dígitos:
+
+| Itens por timeline | Sorted set | Lista | Sorted set × 400M users |
+|---|---|---|---|
+| 800 | 96 KB | 8.3 KB | ~38 TB |
+| 200 | 24.5 KB | 2.2 KB | ~9.8 TB |
+| 128 | 3.1 KB | 1.7 KB | ~1.25 TB |
+
+A queda entre 200 e 128 não é proporcional porque o Redis troca de estrutura. Até 128 itens (`zset-max-listpack-entries`), ele guarda tudo num bloco compacto. Acima disso, usa skiplist mais hash table, com vários ponteiros por item.
+
+Então eu guardaria **128 IDs por usuário**. São seis páginas de 20, e quem rola além disso cai no pull. Com réplica, dá ~2.5 TB, menos de um décimo do desenho original, e o fan-out continua idempotente.
+
+A ordem dos comandos importa: corte antes de inserir (`ZREMRANGEBYRANK timeline:{id} 0 -128`, depois `ZADD`). Se inserir primeiro, a timeline passa por 129 itens por um instante, o Redis converte pra skiplist e não volta mais. No mesmo teste, a timeline de 128 itens ficou com 16.8 KB em vez de 3.1 KB.
 
 ## Handling de cenários edge
 
@@ -884,17 +935,17 @@ Tweet é retweetado por uma celebridade. Milhões de pessoas abrem ao mesmo temp
 **Soluções:**
 1. **Local cache:** cada API server cacheia tweets hot por 1-5 segundos. 1M requests → 100 servers × 10K/s local cache hit.
 2. **Key replication:** replicar hot keys em múltiplos Redis slots: `tweet:{id}:replica_0`, `tweet:{id}:replica_1`, etc.
-3. **Read-through com jitter:** se cache miss, adiciona random delay (0-100ms) antes de ir no backend pra evitar stampede simultâneo.
+3. **Uma busca por chave:** no miss, só um request vai ao banco e os outros esperam o resultado. Um delay aleatório só espalha os mesmos mil requests em 100 ms, e todos ainda chegam ao banco.
 
 ### Novo follower de celebridade
 
-Alice (1M followers) começa a seguir Elon (190M followers). A timeline dela precisa incluir tweets do Elon.
+Alice começa a seguir @famoso (190M followers). A timeline dela precisa incluir os tweets dele.
 
 ```
-1. Alice segue Elon
-2. Elon é celebrity → sem fan-out on write
-3. Timeline service sabe que Alice segue celebrity "elon"
-4. No próximo read, inclui tweets recentes do celebrity_tweets:elon no merge
+1. Alice segue @famoso
+2. @famoso é celebrity → sem fan-out on write
+3. Timeline service sabe que Alice segue celebrity "famoso"
+4. No próximo read, inclui tweets recentes do celebrity_tweets:famoso no merge
 5. Sem necessidade de reprocessar timeline inteira
 ```
 
@@ -903,11 +954,12 @@ Alice (1M followers) começa a seguir Elon (190M followers). A timeline dela pre
 | Decisão | Alternativa | Por que essa escolha |
 |---------|-------------|---------------------|
 | Híbrido (push normal + pull celebrity) | Push pra todos | Fan-out de 190M é impossível em real-time |
-| Timeline como lista de IDs | Timeline com tweets completos | 125x menos memória, consistência de updates |
+| Timeline só com IDs | Timeline com tweets completos | Muito menos memória, edição e delete num lugar só |
+| Sorted set (timeline) | Lista | Retry não duplica e a ordem vem do ID; custa mais memória |
 | Redis Cluster (timeline) | Cassandra/DynamoDB | Latência <1ms pra 300K reads/s |
 | Snowflake IDs | UUID/auto-increment | Temporal ordering + distributed generation |
-| Count-Min Sketch (trending) | Exact counting | Memória O(1) vs O(N), ~99% accuracy |
-| Write-behind counters (likes) | Direct DB update | Evita row locking em tweet viral |
+| Count-Min Sketch + heap (trending) | Exact counting | Memória fixa; o erro só atrapalha termos raros |
+| Tabela de likes + contador no Redis | UPDATE na linha do tweet | Sem disputa pela linha, e o contador pode ser recalculado |
 | Lazy deletion | Immediate fan-out delete | Delete é tão caro quanto post (N writes) |
 | Elasticsearch (search) | Full-text in SQL | Real-time indexing, BM25 ranking, escala |
 | Shard por tweet_id | Shard por author_id | Distribuição uniforme, evita hot shards |
@@ -925,16 +977,14 @@ Alice (1M followers) começa a seguir Elon (190M followers). A timeline dela pre
 | Componente | Tecnologia | Motivo |
 |-----------|-----------|--------|
 | Tweet storage | PostgreSQL/MySQL sharded | Relacional, Snowflake ID ordering |
-| Timeline cache | Redis Cluster (~3 TB) | <1ms reads, 300K req/s |
+| Timeline cache | Redis Cluster (~2.5 TB com réplica, 128 IDs por user) | <1ms reads, 300K req/s |
 | Fan-out | Kafka + Worker pools | Async, paralelo, batch processing |
 | Social graph | Sharded SQL + Redis Sets | Adjacency list + fast lookups |
 | Search | Elasticsearch (real-time) | Full-text, 1s indexing, BM25 |
 | Trending | Kafka Streams + Count-Min Sketch | Stream processing, memória O(1) |
-| Counters (likes) | Redis INCR + async persistence | Handles viral spikes |
+| Likes | Tabela por (tweet, user) + Redis INCR | Sem like duplicado, contador recuperável |
 | Media | Blob Storage + CDN | Imagens/vídeos pesados offloaded |
 | ID generation | Snowflake | Distributed, time-ordered, unique |
-
-Se a pergunta vier como "Design a social media feed like Twitter.", o fechamento precisa voltar ao fan-out: push para usuários normais, pull para celebridades e timeline hidratada via cache.
 
 ## Leitura complementar
 
