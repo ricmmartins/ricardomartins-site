@@ -3,7 +3,6 @@ slug: "incidente-01-pod-gpu-pending"
 title: "Laboratório: o treino está em Pending e a GPU parece livre"
 description: "Laboratório gratuito de infraestrutura de IA: diagnostique um pod com GPU preso em Pending no Kubernetes, no seu computador e sem precisar de GPU."
 date: 2027-01-06T08:00:00-05:00
-lastmod: 2026-12-30T17:00:00-05:00
 categories:
   - AI
 tags:

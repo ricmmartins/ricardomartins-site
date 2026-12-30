@@ -3,7 +3,6 @@ slug: "pod-gpu-pending-kubernetes-como-resolver"
 title: "Pod com GPU em Pending no Kubernetes: como resolver"
 description: "Pod com GPU preso em Pending no Kubernetes ou AKS? Veja o que significam untolerated taint e Insufficient nvidia.com/gpu e como corrigir cada caso."
 date: 2026-12-31T08:00:00-05:00
-lastmod: 2026-12-30T17:00:00-05:00
 categories:
   - AI
 tags:
