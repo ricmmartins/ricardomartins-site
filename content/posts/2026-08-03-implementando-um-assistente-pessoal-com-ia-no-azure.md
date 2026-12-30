@@ -6,6 +6,7 @@ aliases:
 title: "Implementando um assistente pessoal com IA no Azure, passo a passo"
 description: "Da arquitetura ao código: FastAPI, Azure OpenAI, Azure AI Search, Managed Identity, ferramentas com confirmação, Container Apps e observabilidade."
 date: 2026-08-03T10:00:00-04:00
+lastmod: 2026-12-30T17:00:00-05:00
 categories:
   - AI
   - Azure
@@ -290,7 +291,7 @@ response = client.embeddings.create(
 )
 ```
 
-O modelo permite usar menos dimensões, mas o índice e as consultas precisam concordar. Trocar esse valor em um lugar e esquecer o outro produz erro ou, pior, uma migração de índice no meio do projeto.
+O modelo permite usar menos dimensões, mas o índice e as consultas precisam concordar. Trocar esse valor só em um lugar faz o Search rejeitar o documento ou a consulta. O caso mais difícil de perceber é trocar o modelo e manter a dimensão: `text-embedding-ada-002` também gera 1536 valores, então nada falha, mas a consulta passa a comparar vetores de espaços diferentes e a ordem dos resultados perde o sentido. Nos dois casos, trate a mudança como migração: crie outro índice, reprocesse os documentos e só então aponte a API para ele.
 
 ## 4. Como funciona o índice vetorial do Azure AI Search
 
@@ -393,7 +394,7 @@ for _ in range(3):
     )
 ```
 
-O limite evita um modelo preso em chamadas de ferramenta. Em produção, eu também registraria o motivo do término: resposta final, limite de iterações, timeout ou erro de ferramenta.
+O limite evita um modelo preso em chamadas de ferramenta. Se as três rodadas acabam sem resposta final, o código lança um erro. Em produção, eu também registraria o motivo do término: resposta final, limite de iterações, timeout ou erro de ferramenta.
 
 ## 6. Como leitura e escrita seguem caminhos diferentes
 
@@ -474,25 +475,34 @@ Só depois o adapter de incidente é executado. No lab, ele cria `INC-0001` em m
 - idempotency key;
 - timeout e retry limitados;
 - validação de severidade e time responsável;
+- recuperação de ações presas em `executing`;
 - armazenamento durável do estado;
 - trilha de auditoria fora do processo.
+
+O item sobre `executing` vem de um limite do lab. O store muda a ação de `pending` para `executing` sob lock, o que impede duas confirmações simultâneas de criar dois incidentes. Se o adapter lançar uma exceção depois disso, o registro fica nesse estado e novas tentativas são recusadas. Com o adapter simulado isso não aparece. Com um ITSM real, um timeout não diz se o chamado foi criado, então a recuperação precisa consultar o sistema pela idempotency key antes de liberar outra tentativa.
 
 ## 7. Como a identidade validada pelo Container Apps chega à API
 
 Azure Container Apps tem autenticação integrada. Quando o Microsoft Entra ID está configurado, o middleware da plataforma valida o usuário antes de entregar a requisição e injeta cabeçalhos como:
 
 - `X-MS-CLIENT-PRINCIPAL-ID`;
-- `X-MS-CLIENT-PRINCIPAL-NAME`.
+- `X-MS-CLIENT-PRINCIPAL-NAME`;
+- `X-MS-CLIENT-PRINCIPAL`, um envelope em base64 com as claims.
 
-A API lê os dois:
+A API só aceita o usuário quando o envelope indica o provedor `aad` e traz o mesmo object ID do cabeçalho:
 
 *Trecho do código existente, mostrado apenas para referência:*
 
 ```python
 actor_id = request.headers.get("X-MS-CLIENT-PRINCIPAL-ID")
 actor_name = request.headers.get("X-MS-CLIENT-PRINCIPAL-NAME")
+encoded_principal = request.headers.get("X-MS-CLIENT-PRINCIPAL")
 
-if actor_id:
+if (
+    actor_id
+    and encoded_principal
+    and _is_valid_easy_auth_principal(encoded_principal, actor_id)
+):
     return ActorContext(
         actor_id=actor_id,
         actor_name=actor_name or actor_id,
@@ -500,7 +510,7 @@ if actor_id:
     )
 ```
 
-Tokens app-only podem não ter um nome de usuário. Nesse caso, o ID do principal continua sendo o identificador estável para autorização. O fallback local só existe quando `APP_ENV=development`. Em Azure, a aplicação exige o ID e o envelope canônico `X-MS-CLIENT-PRINCIPAL`, verifica o provedor `aad` e rejeita claims inconsistentes com `401`.
+Tokens app-only podem não ter um nome de usuário. Nesse caso, o ID do principal continua sendo o identificador estável para autorização. O fallback local só existe quando `APP_ENV=development`. Em Azure, cabeçalhos ausentes ou inconsistentes resultam em `401`.
 
 Isso depende de manter a porta da aplicação acessível somente pelo ingress gerenciado com Easy Auth. Esses headers não têm uma assinatura verificável pela aplicação. Se você introduzir qualquer caminho alternativo até a porta 8000, valide o bearer token dentro da aplicação em vez de confiar nos headers.
 
@@ -530,7 +540,7 @@ Os deployments usados no teste foram:
 | Chat e ferramentas | `assistant-chat` | `gpt-5-mini`, versão `2025-08-07` |
 | Embeddings | `assistant-embedding` | `text-embedding-3-small`, versão `1`, 1536 dimensões |
 
-Modelos e versões mudam. Confirme disponibilidade e quota na sua assinatura antes de executar o Bicep. O lab recebe modelo, versão, SKU, capacidade e dimensão por parâmetros do ambiente AZD; não é necessário editar o Bicep para adaptar esses valores.
+Modelos e versões mudam. Em dezembro de 2026, o [calendário de retirada](https://learn.microsoft.com/azure/foundry/openai/concepts/model-retirement-schedule) lista `gpt-5-mini` `2025-08-07` até 13 de julho de 2027. Para um ambiente que vá passar dessa data, escolha um modelo mais novo e repita os testes de ferramentas e de citações. Confirme disponibilidade e quota na sua assinatura antes de executar o Bicep. O lab recebe modelo, versão, SKU, capacidade e dimensão por parâmetros do ambiente AZD; não é necessário editar o Bicep para adaptar esses valores.
 
 O template mantém uma réplica. Como sessão e ações pendentes ainda vivem em memória, duas réplicas poderiam separar a criação da confirmação. Resolva o armazenamento compartilhado antes de aumentar `maxReplicas`.
 
@@ -577,7 +587,7 @@ O comando `azd env set` também grava o valor no arquivo local `.azure/<ambiente
 azd env set AUTH_CLIENT_SECRET ''
 ```
 
-O AZD 1.24.1 não oferece `env unset`; definir uma string vazia remove o valor sensível, embora preserve a chave. Para uma atualização futura do Easy Auth, gere um novo secret, execute `azd env set`, rode `azd provision` e limpe novamente o valor local.
+O AZD 1.24.1, versão mínima testada no lab, não tem `env unset`; definir uma string vazia remove o valor sensível, embora preserve a chave. Versões mais novas trazem [`azd env unset`](https://learn.microsoft.com/azure/developer/azure-developer-cli/reference#azd-env-unset), ainda em beta, que remove a chave também. Para uma atualização futura do Easy Auth, gere um novo secret, execute `azd env set`, rode `azd provision` e limpe novamente o valor local.
 
 ## 11. Valide antes de provisionar
 
@@ -678,7 +688,7 @@ A configuração de Easy Auth redireciona navegadores anônimos para o Microsoft
 api://<client-id>
 ```
 
-Ela também restringe tokens app-only ao client ID autorizado. Isso não limita usuários interativos. O template usa `allowedPrincipals` com `AUTH_ALLOWED_PRINCIPAL_IDS` e `AUTH_ALLOWED_GROUP_IDS` para permitir somente object IDs aprovados. O secret do provedor fica no secret store do Container App e precisa ser rotacionado.
+Ela também usa [`allowedApplications`](https://learn.microsoft.com/azure/app-service/configure-authentication-provider-aad#authorize-requests), que olha a claim `appid` ou `azp` e aceita apenas access tokens obtidos pelo client ID autorizado. Isso controla qual aplicação chama, e não qual pessoa. Para as pessoas, o template usa `allowedPrincipals` com `AUTH_ALLOWED_PRINCIPAL_IDS` e `AUTH_ALLOWED_GROUP_IDS` para permitir somente object IDs aprovados. A lista de identidades aceita no máximo 500 caracteres no total, algo em torno de 13 GUIDs. Acima disso, libere acesso por grupo. O secret do provedor fica no secret store do Container App e precisa ser rotacionado.
 
 ## 14. Observe o fluxo no Application Insights
 
@@ -775,7 +785,7 @@ O serviço usa Microsoft Entra ID por padrão e aceita tokens no escopo:
 https://redis.azure.com/.default
 ```
 
-O client usa o object ID da identidade como usuário e o token como senha. O token precisa ser renovado antes de expirar. Não basta obter um token no startup e manter a conexão por dias.
+O client usa o object ID da identidade como usuário e o token como senha. O token precisa ser renovado antes de expirar. Não basta obter um token no startup e manter a conexão por dias. Em Python, o pacote [`redis-entraid`](https://github.com/redis/redis-py-entraid) renova o token e reautentica as conexões abertas.
 
 No código, a memória já depende de um protocolo:
 
@@ -799,7 +809,7 @@ Para memória longa, Cosmos DB vector search continua fazendo sentido, mas exige
 - consentimento para gravar preferências;
 - separação por usuário ou tenant.
 
-Políticas e índices vetoriais do container são imutáveis depois da criação. Escolha isso antes de carregar dados. Eu colocaria a memória longa em uma terceira etapa, depois de medir quais fatos realmente voltam a ser úteis.
+Não dá para editar uma política ou um índice vetorial existente. O [Cosmos DB permite](https://learn.microsoft.com/azure/cosmos-db/vector-search#vector-indexing-policies) remover a configuração de um path e adicioná-la de novo com outros valores, mas dimensão ou modelo diferente ainda obriga a gerar todos os embeddings outra vez. Escolha isso antes de carregar dados. Eu colocaria a memória longa em uma terceira etapa, depois de medir quais fatos realmente voltam a ser úteis.
 
 ## O que eu mudaria antes de produção
 
