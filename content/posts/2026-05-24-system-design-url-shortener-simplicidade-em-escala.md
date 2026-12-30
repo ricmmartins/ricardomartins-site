@@ -23,7 +23,7 @@ series:
 
 Essa é geralmente a primeira pergunta de system design que candidatos encontram. Parece simples: recebe URL longa, retorna URL curta, redireciona quando acessam. Dá pra fazer em 50 linhas de código, certo?
 
-Certo. Pra 100 usuários. Agora faz isso pra **100 bilhões de URLs** com **100.000 redirects por segundo** e vamos ver o quão "simples" é.
+Certo, pra 100 usuários. Agora faz isso com **6 bilhões de URLs** em 5 anos e **100.000 redirects por segundo** no pico.
 
 O URL Shortener é o exercício perfeito pra fechar a série porque combina decisões aparentemente simples que revelam profundidade quando você puxa o fio:
 - Como gerar IDs curtos únicos sem colisão? (hashing vs counter)
@@ -31,9 +31,7 @@ O URL Shortener é o exercício perfeito pra fechar a série porque combina deci
 - Como contar cliques sem afetar latência? (analytics async)
 - Como expirar URLs sem scan do banco inteiro? (TTL design)
 
-São decisões que aparecem em **qualquer** sistema. Dominar esse design te dá ferramentas pra todos os outros.
-
-Vamos aplicar o [framework](/posts/system-design-na-pratica-como-pensar-sistemas-em-escala/) pela última vez.
+Vamos aplicar o [framework](/system-design-na-pratica-como-pensar-sistemas-em-escala/) pela última vez.
 
 **tl;dr:** o encurtador parece simples, mas em produção o jogo é outro: geração de IDs sem colisão, redirect com cache agressivo, analytics assíncrono e expiração sem varrer o banco inteiro.
 
@@ -53,7 +51,7 @@ Vamos aplicar o [framework](/posts/system-design-na-pratica-como-pensar-sistemas
 
 | Requisito | Target |
 |-----------|--------|
-| Escala | 1 bilhão de URLs criadas, 100B redirects/mês |
+| Escala | 100M de URLs criadas/mês (6 bilhões em 5 anos), 100B redirects/mês |
 | Ratio read/write | ~1000:1 (pra cada URL criada, ~1000 redirects) |
 | Latência de redirect | < 10ms (p99) |
 | Latência de criação | < 100ms |
@@ -77,7 +75,7 @@ O short code precisa ser **curto** (é literalmente o propósito do serviço). S
 7 caracteres: 62^7 = ~3.5 trilhões de combinações
 ```
 
-Com 1 bilhão de URLs, 6 caracteres é suficiente (usa ~1.8% do espaço). 7 caracteres dá margem confortável pra décadas.
+Com 6 bilhões de URLs em 5 anos, 6 caracteres resolvem e usam ~11% do espaço. Essa ocupação importa mais do que parece: se o espaço está 11% cheio, 1 em cada 9 códigos chutados ao acaso existe. Com 7 caracteres, cai pra 1 em cada ~590.
 
 ## Fase 2: Estimativas
 
@@ -105,7 +103,7 @@ Pico: ~100.000/s
 Bandwidth: 100K req/s × ~500 bytes (request + headers) = ~50 MB/s
 ```
 
-100.000 reads/segundo no pico. Aqui está o desafio. O banco não aguenta 100K queries/segundo por row lookup. Precisa de **cache na frente**.
+100.000 reads/segundo no pico. Lookup por chave única é barato, e dá pra chegar nesse número com várias réplicas do PostgreSQL. Só que você estaria pagando por réplicas pra ler sempre as mesmas URLs, e um p99 de 10 ms fica apertado quando a leitura vai a disco. **Cache na frente** resolve os dois.
 
 ### Cache sizing
 
@@ -199,23 +197,26 @@ Parece bobo, mas a escolha aqui impacta unicidade, performance, e distribuição
 
 ```
 input:  "https://www.example.com/long/path"
-md5:    "e4d909c290d0fb1ca068ffaddf22cbd0"
-base62: "e4d909c290" → truncar pra 7 chars → "e4d909c"
+md5:    "c59870c7462e19a1ecc82bc967a57e42"
+errado: primeiros 7 chars do hex → "c59870c"
+certo:  int(md5) mod 62^7 → base62 → "7ljRrWy"
 ```
+
+Cuidado com o atalho de cortar o hexadecimal. Cada caractere hex só tem 16 valores, então 7 deles dão 16^7 = 268 milhões de códigos, e não 3.5 trilhões. Com 100M de URLs por mês, o espaço inteiro acaba em menos de 3 meses.
 
 **Problemas:**
 
-1. **Colisão:** truncar hash aumenta probabilidade de colisão. Com 7 chars base62 e 1B URLs, a probabilidade não é negligível (birthday paradox).
+1. **Colisão:** ela vai acontecer, então o código precisa tratar. Mesmo com 7 chars base62 de verdade, em 1 bilhão de URLs você espera ~140 mil colisões (n²/2N, o birthday paradox).
 
-2. **Resolver colisão:** se `e4d909c` já existe no DB:
+2. **Resolver colisão:** se o código já existe no DB:
    ```
    Retry: hash(original_url + "1") → novo hash → truncar → checar colisão → retry...
    ```
-   Loop até encontrar slot livre. Funciona mas adiciona latência imprevisível.
+   Isso custa uma checagem no banco a cada criação, e a checagem só é segura se for o próprio `INSERT` com unique constraint. Um `SELECT` antes do `INSERT` deixa uma janela pra dois servers gravarem o mesmo código.
 
 3. **Mesma URL = mesmo hash:** se dois usuários encurtam a mesma URL, recebem o mesmo short code. Pode ser feature (deduplicação) ou bug (cada um deveria ter analytics separado).
 
-**Veredito:** funciona pra MVP. Não escala bem com bilhões de URLs (colisões frequentes degradam performance).
+**Veredito:** funciona. As colisões são raras nesse volume (~1 em cada 7 mil criações), mas você carrega o tratamento delas pra sempre, e o counter não precisa disso.
 
 ### Approach 2: Counter + Base62 encoding
 
@@ -225,7 +226,7 @@ Base62 encode:
   1 → "1"
   62 → "10"  
   1000000 → "4c92"
-  56800235583 → "zzzzzzz" (máximo com 7 chars)
+  56800235583 → "ZZZZZZ" (máximo com 6 chars)
 ```
 
 **Como funciona:**
@@ -261,12 +262,15 @@ def decode_base62(s):
 **Opção A: Auto-increment no DB**
 
 ```sql
-INSERT INTO urls (long_url) VALUES ('https://...') RETURNING id;
+SELECT nextval(pg_get_serial_sequence('urls', 'id'));
 -- id = 7483921
--- short_code = base62(7483921) = "1Ri7B"
+-- short_code = base62(7483921) = "voUp"
+
+INSERT INTO urls (id, short_code, long_url)
+VALUES (7483921, 'voUp', 'https://...');
 ```
 
-Simples. E, pra ~40 writes/s com pico de 200/s, funciona muito bem. Sequence do PostgreSQL aguenta isso dormindo. O gargalo só começa a aparecer se o serviço crescer várias ordens de grandeza ou se você precisar gerar IDs longe do banco.
+Buscar o número antes evita gravar a linha sem `short_code` e atualizar depois. Pra ~40 writes/s com pico de 200/s, funciona muito bem. Sequence do PostgreSQL aguenta isso dormindo. O gargalo só começa a aparecer se o serviço crescer várias ordens de grandeza ou se você precisar gerar IDs longe do banco.
 
 **Opção B: Pre-allocated ranges**
 
@@ -287,7 +291,7 @@ Cada server consome seu range localmente (in-memory counter):
 - Sem coordenação por-request (counter local é O(1))
 - Coordinator só é chamado a cada ~1M URLs (raro)
 
-**Desvantagem:** IDs não são sequenciais globalmente (Server A pode estar no 500K enquanto Server B está no 1.2M). Não é problema. Ninguém precisa de ordem global.
+**Desvantagem:** os IDs deixam de ser sequenciais globalmente, o que aqui não atrapalha nada. E quando um server morre, o resto do range dele se perde. Com ranges de 1M e 3.5 trilhões de códigos, dá pra perder ranges à vontade.
 
 **Opção C: Snowflake-style ID (timestamp + machine + sequence)**
 
@@ -324,7 +328,9 @@ RETURNING id;
 -- Se nada retornado: slug já existe → erro 409 Conflict
 ```
 
-Unique constraint no DB garante atomicidade. Sem race condition.
+A unique constraint garante a atomicidade.
+
+**O alias também pode colidir com o futuro.** Se alguém reserva `voUp` como alias hoje, daqui a alguns meses o counter chega em 7483921 e a criação normal falha com erro de chave duplicada. Separe os dois espaços: códigos gerados têm até 7 caracteres alfanuméricos, e alias personalizado precisa ter pelo menos 8 ou conter hífen.
 
 ## Deep Dive 2: Storage e Caching
 
@@ -333,7 +339,7 @@ Unique constraint no DB garante atomicidade. Sem race condition.
 ```sql
 CREATE TABLE urls (
     id BIGINT GENERATED BY DEFAULT AS IDENTITY PRIMARY KEY,  -- counter-based
-    short_code VARCHAR(10) UNIQUE NOT NULL,
+    short_code VARCHAR(64) UNIQUE NOT NULL,  -- cabe o alias personalizado
     long_url TEXT NOT NULL,
     user_id BIGINT,                  -- quem criou (nullable pra anônimos)
     created_at TIMESTAMP DEFAULT NOW(),
@@ -341,9 +347,10 @@ CREATE TABLE urls (
     click_count BIGINT DEFAULT 0     -- counter denormalizado
 );
 
-CREATE UNIQUE INDEX idx_urls_short_code ON urls(short_code);
 CREATE INDEX idx_urls_expires ON urls(expires_at) WHERE expires_at IS NOT NULL;
 ```
+
+O `UNIQUE` já cria o índice de `short_code`. Declarar outro igual só dobra o custo de escrita e o espaço.
 
 **Por que PostgreSQL (e não NoSQL)?**
 
@@ -356,7 +363,7 @@ Com 1.5 TB em 5 anos, um PostgreSQL com bom hardware (NVMe SSD) serve sem proble
 
 ### Caching strategy
 
-O sistema é **extremamente read-heavy** (1000:1). Cache hit rate esperado: >99%.
+O sistema é **extremamente read-heavy** (1000:1), e a meta de cache hit rate é >99%.
 
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 430" width="100%" style="max-width: 860px; height: auto;" role="img" aria-labelledby="url-cache-title">
 <title id="url-cache-title">Diagrama do fluxo cache-aside do redirecionamento</title>
@@ -398,20 +405,28 @@ O sistema é **extremamente read-heavy** (1000:1). Cache hit rate esperado: >99%
 | Aspecto | Decisão | Motivo |
 |---------|---------|--------|
 | Eviction | LRU (Least Recently Used) | URLs não acessadas há tempo são cold |
-| TTL | 24 horas (renovado a cada hit) | Balance entre memória e hit rate |
+| TTL | O menor entre 24 horas e o tempo até `expires_at` | Uma URL expirada não pode continuar viva no cache |
+| 404 | Cacheado por ~60 segundos | Bot chutando códigos não chega no banco |
 | Warm-up | Ao criar URL, já escreve no cache | Primeira visita não sofre cold start |
 | Invalidação | Ao deletar/expirar URL | Remove do cache imediatamente |
 
 **Cache hit rate com ~10-14 GB úteis:**
 
 ```
-Total URLs: 1 bilhão
-URLs acessadas nas últimas 24h: ~20 milhões (2%)
+URLs acessadas nas últimas 24h: ~20 milhões (hipótese)
 Cache cabe: ~20M entries × 500-700 bytes = ~10-14 GB
 Hit rate: ~99.5% (quase todo acesso é pra URLs recentes/populares)
 ```
 
-Com 99.5% de cache hit, o DB recebe apenas ~500 queries/segundo (0.5% de 100K/s). Confortável.
+Com 99.5% de hit, o DB recebe ~500 queries/segundo. Os 99.5% são uma estimativa, e a carga do banco é muito sensível a ela: com 98%, são 2.000 queries/s, 4 vezes mais. Acompanhe o miss rate, porque ir de 99.5% pra 98% de hit parece pouco no gráfico e quadruplica a carga.
+
+### E se o Redis cair?
+
+É a falha que derruba esse sistema. O banco, dimensionado pra 500 queries/s, recebe 100 mil de uma vez, esgota as conexões e cai junto. Quando o Redis volta, está vazio, e a avalanche se repete.
+
+- **Cache local em cada pod:** as 100 mil URLs mais quentes ocupam ~60 MB de memória e absorvem boa parte do tráfego sem o Redis.
+- **Limite de concorrência no banco:** cada pod abre poucas conexões. O excesso recebe 503 com `Retry-After`, e o banco continua de pé pra reconstruir o cache.
+- **Uma query por chave:** se mil requests pedem a mesma URL durante o miss, um busca e os outros esperam o resultado.
 
 ### CDN como primeira camada
 
@@ -421,7 +436,7 @@ URLs extremamente populares (viral no Twitter, email marketing pra milhões) pod
 Client → CDN Edge (cache hit?) → Origin (Redirect Service + Redis)
 ```
 
-CDN retorna HTTP 301 cacheado. O redirect nem chega no nosso server. Reduz load drasticamente pra links virais.
+O CDN responde o redirect do edge e o request nem chega no nosso server. Pra um link viral, isso tira quase toda a carga.
 
 **Cuidado:** se usar 301 (permanent redirect), browsers cacheiam e não passam mais pelo seu server (perde analytics). Se usar 302 (temporary redirect), browser volta sempre ao server (mantém analytics mas não ganha cache de browser).
 
@@ -429,11 +444,13 @@ CDN retorna HTTP 301 cacheado. O redirect nem chega no nosso server. Reduz load 
 - 301: melhor performance, perde controle (não pode mudar destino, perde tracking)
 - 302: mantém controle total, mais load no server
 
-**Escolha comum:** 302 por padrão (analytics importa), 301 opcional pra URLs que nunca mudam.
+**Escolha comum:** 302 por padrão, 301 opcional pra URLs que nunca mudam.
+
+Dá pra ter CDN e analytics ao mesmo tempo. Responda 302 com `Cache-Control: private, max-age=0` pro browser e instrua o CDN a guardar por 60 segundos (com `CDN-Cache-Control` ou regra no próprio CDN). O browser volta sempre, o edge responde, e os cliques saem dos logs do CDN em vez do seu server. O custo: uma mudança de destino leva até 60 segundos pra valer, e os logs chegam com atraso.
 
 ## Deep Dive 3: Redirect - os 10ms mais importantes
 
-O redirect precisa ser **rápido**. Cada milissegundo de latência aqui é sentido por todo mundo que clica num link encurtado.
+O redirect precisa ser **rápido**. Ele se soma ao carregamento da página de destino em todo clique.
 
 ### Fluxo otimizado
 
@@ -496,7 +513,11 @@ E o redirect ficaria mais lento (esperando write de analytics)
 
 **Solução: fire-and-forget + async pipeline.**
 
-O redirect NÃO espera analytics ser processado. Registro é assíncrono.
+O redirect não espera o analytics. Ele coloca o evento num buffer em memória e responde, e o producer envia em lote pro Kafka.
+
+O preço é perder os eventos do buffer se o pod morrer, algo como o último segundo de cliques. Pra dashboard, tudo bem. Se você cobra por clique, não: aí o evento precisa ir pra disco local ou pro Kafka com confirmação antes da resposta, e o redirect fica mais lento.
+
+E se o Kafka ficar fora? O buffer precisa ter limite e descartar quando encher. Um buffer sem limite consome a memória do pod, e o analytics derruba o redirect.
 
 ### Arquitetura de analytics
 
@@ -558,7 +579,7 @@ IP → país/cidade. Não dá pra fazer request externo a cada click (latência)
 
 ```sql
 CREATE TABLE click_stats_hourly (
-    short_code VARCHAR(10),
+    short_code VARCHAR(64),
     hour TIMESTAMP,         -- truncado pra hora
     click_count INT,
     unique_visitors INT,    -- HyperLogLog approximation
@@ -572,8 +593,10 @@ CREATE TABLE click_stats_hourly (
 
 **Por que agregar por hora (e não raw)?**
 
-Raw events: 100K/s × 200 bytes = 20 MB/s = ~52 TB/mês. Caro pra queries.
-Agregado por hora: 1 row por URL por hora. Queries são rápidas, storage é mínimo.
+Raw events: 38.500/s em média × 200 bytes = ~20 TB/mês. Caro pra queries.
+Agregado por hora: 1 row por URL por hora com clique. Queries são rápidas, storage é mínimo.
+
+Cuidado com `unique_visitors`: somar os únicos de 24 horas não dá os únicos do dia, porque a mesma pessoa conta uma vez em cada hora. Guarde o HyperLogLog de cada hora e faça o merge (`PFMERGE`), em vez de guardar só o número.
 
 Raw fica no S3 pra deep analytics; aggregated fica no PostgreSQL pra dashboard em real-time.
 
@@ -581,13 +604,13 @@ Raw fica no S3 pra deep analytics; aggregated fica no PostgreSQL pra dashboard e
 
 "Quantos visitantes únicos?" parece exigir armazenar cada visitor ID. Com 1M clicks, seria 1M entries só pra uniqueness.
 
-**HyperLogLog:** conta elementos únicos usando ~12 KB de memória, independente do número de elementos. Erro: <2%.
+**HyperLogLog:** conta elementos únicos usando ~12 KB de memória, independente do número de elementos. No Redis, o [erro padrão é de 0.81%](https://redis.io/docs/latest/develop/data-types/probabilistic/hyperloglogs/).
 
 ```
 Redis: PFADD unique_visitors:abc123:2026-05-24 "visitor_hash_1"
 Redis: PFADD unique_visitors:abc123:2026-05-24 "visitor_hash_2"
 Redis: PFCOUNT unique_visitors:abc123:2026-05-24
-→ 847293 (±2%)
+→ 847293 (erro padrão ~0.81%)
 ```
 
 847.293 visitors únicos rastreados com 12 KB de memória em vez de ~6 MB (se armazenasse todos os hashes).
@@ -685,18 +708,26 @@ Antes de aceitar URL longa:
 Short codes previsíveis (counter sequencial: 1, 2, 3...) são enumeráveis. Solução: embaralhar o counter antes de encodar:
 
 ```python
+M = 62 ** 6                    # espaço de 6 caracteres
+MUL = 36_969_420_017           # primo entre si com M
+INV = pow(MUL, -1, M)          # inverso modular
+
 def generate_short_code(counter):
-    # Scramble com bitwise operations (reversível)
-    scrambled = scramble(counter)  # 7483921 → 39284756
-    return encode_base62(scrambled)  # "mK4Rp"
+    return encode_base62(counter * MUL % M).rjust(6, "0")
 
 def resolve_short_code(code):
-    scrambled = decode_base62(code)  # "mK4Rp" → 39284756
-    counter = unscramble(scrambled)  # 39284756 → 7483921
-    return lookup_by_id(counter)
+    return decode_base62(code) * INV % M
 ```
 
-Códigos parecem aleatórios mas são determinísticos. Não é criptografia (não precisa ser seguro contra atacante motivado), só evita crawling trivial.
+```
+7483921 → "Zdxz6p"
+7483922 → "Dztu4q"
+7483923 → "hVpp2r"
+```
+
+Multiplicar por um número primo entre si com `M` é uma permutação: dois counters nunca caem no mesmo código, então continua sem colisão, e o caminho de volta é outra multiplicação. O counter precisa ficar abaixo de `M` (56 bilhões). Quando chegar perto, passe pra 7 caracteres.
+
+Isso evita que alguém some 1 e ache a próxima URL. Não protege contra quem coleta alguns códigos seguidos e deduz o multiplicador. Se a URL leva a algo privado, a proteção tem que estar no destino, com login, e não no código curto.
 
 ## Deep Dive 7: Alta disponibilidade
 
@@ -744,7 +775,11 @@ URL shortener **não pode cair**. Links estão em emails, tweets, cartões de vi
 
 **DNS GeoDNS:** roteia o usuário pro datacenter mais próximo. Brasileiro idealmente vai pra SA-East; se não existir presença local, cai no US-East. Europeu vai pra EU-West.
 
-**Read replica:** redirect é read-only. Replica é suficiente. Se primary cai, promote replica. Writes (criar URL) são raros e podem ter latência ligeiramente maior.
+**Read replica:** o redirect só lê, então a réplica basta. Writes vão pro primary e podem ter latência um pouco maior.
+
+**O atraso de replicação aparece pro usuário.** Alguém cria um link nos EUA e manda pra um colega na Europa, que clica um segundo depois. Se a réplica ainda não recebeu a linha, ele vê 404, e o cache de 404 mantém o erro por mais um minuto. Por isso, um miss na réplica consulta o primary antes de responder 404, e só o "não existe" do primary vai pro cache.
+
+**Failover também pode perder dado.** A replicação é assíncrona: se o primary cai, as URLs criadas no último instante podem não ter chegado na réplica promovida. A sequence também volta um pouco, e o próximo código pode repetir um que já foi entregue a alguém. Ao promover, avance a sequence com folga, por exemplo 1 milhão. Se nem essa janela é aceitável, use replicação síncrona pra uma réplica na mesma região.
 
 **Redis per-region:** cada região tem seu próprio Redis. Writes no Redis são feitos localmente após DB write. Se região cai, outra região assume.
 
@@ -759,7 +794,7 @@ Cenário: região US-East fica offline
 4. EU-West tem read replica → serve redirects normalmente
 5. Creates são redirecionados pra nova primary (failover de DB)
 
-Impacto total: ~30-120 segundos de degradação enquanto caches e DNS convergem, mas sem transformar todo link em erro hard
+Impacto total: ~30-120 segundos de degradação enquanto caches e DNS convergem, com o banco protegido pelo limite de concorrência enquanto o Redis da região aquece
 ```
 
 ## Comparação: URL Shortener vs sistemas anteriores
@@ -769,7 +804,7 @@ Impacto total: ~30-120 segundos de degradação enquanto caches e DNS convergem,
 | Complexidade de write | Trivial (40/s) | Alta (transcoding) | Alta (delivery guarantee) | Alta (matching) | Alta (fan-out) |
 | Complexidade de read | Média (cache-heavy) | Alta (CDN/streaming) | Baixa (1:1) | Média (tracking) | Alta (timeline merge) |
 | Data model | Simples (key→value) | Complexo (multi-format) | Complexo (E2E, ordering) | Complexo (geospatial) | Complexo (graph + cache) |
-| Principal desafio | Read latency + analytics | Storage + bandwidth | Delivery + connections | Geolocation + real-time | Fan-out + scale |
+| Principal desafio | Cache e o que acontece quando ele falha | Storage + bandwidth | Delivery + connections | Geolocation + real-time | Fan-out + scale |
 | Cache hit rate | >99% | >95% (CDN) | N/A | Low (data moves) | >95% (timeline) |
 
 O URL Shortener é o "hello world" do system design, mas um hello world que toca em caching, hashing, analytics pipelines, rate limiting, e HA multi-region.
@@ -784,7 +819,7 @@ O URL Shortener é o "hello world" do system design, mas um hello world que toca
 | Redis com réplica | Multi-tier cache | Cache pequeno, operação simples, latência baixa |
 | 302 Redirect (padrão) | 301 Redirect | Mantém controle: analytics, pode mudar destino |
 | Kafka (analytics) | Sync write | Redirect não pode esperar analytics |
-| HyperLogLog (uniques) | Exact count | 12 KB vs 6 MB, <2% erro |
+| HyperLogLog (uniques) | Exact count | 12 KB vs ~6 MB, erro padrão de 0.81% |
 | Lazy + batch expiration | Só lazy OU só batch | Best of both: UX imediato + storage cleanup |
 | Scrambled counter | Pure sequential | Anti-enumeration sem custo de colisão |
 | Never reuse codes | Reuse após expiry | Evita cache confusion, espaço é abundante |
@@ -804,7 +839,7 @@ Com esse artigo, concluímos os 6 sistemas da série. Aqui está o mapa mental d
 | Conceito | Onde apareceu |
 |----------|--------------|
 | **CDN** | YouTube (streaming), URL Shortener (redirect cache) |
-| **Message Queue (Kafka)** | YouTube (transcoding), WhatsApp (delivery), Twitter (fan-out), URL Shortener (analytics) |
+| **Filas e streaming** | YouTube (transcoding), WhatsApp (delivery), Twitter (fan-out), URL Shortener (analytics) |
 | **WebSocket** | WhatsApp (messaging), Uber (tracking), Twitter (real-time) |
 | **Caching (Redis)** | Todos (é universal) |
 | **Geospatial** | Uber (H3, matching) |
@@ -819,9 +854,7 @@ Com esse artigo, concluímos os 6 sistemas da série. Aqui está o mapa mental d
 | **Count-Min Sketch** | Twitter (trending topics) |
 | **E2E Encryption** | WhatsApp (Signal Protocol) |
 
-Se você dominar esses conceitos e souber **quando e por que** usar cada um, está preparado pra qualquer entrevista de system design.
-
-Se alguém te desafiar com "Design a URL shortening service like Bitly or TinyURL.", a resposta final é essa: o sistema parece pequeno, mas vira um problema sério de cache, geração de IDs e analytics assíncrono.
+Pra praticar, pegue um conceito dessa tabela e explique como ele falha. É a pergunta que costuma vir depois do diagrama.
 
 ## Leitura complementar
 
