@@ -22,7 +22,7 @@ series:
   - "AI para Engenheiros de Infraestrutura"
 ---
 
-Terceiro post da série onde traduzo IA pra linguagem de quem vive infraestrutura. No [post anterior](/posts/dados-e-storage-para-workloads-de-ai/), falamos do gargalo escondido de storage. Hoje a conversa é sobre **compute**.
+Terceiro post da série onde traduzo IA pra linguagem de quem vive infraestrutura. No [post anterior](/dados-e-storage-para-workloads-de-ai/), falamos do gargalo escondido de storage. Hoje a conversa é sobre **compute**.
 
 A diferença não está em comprar a GPU mais cara da prateleira. Está em escolher a GPU certa e ligar tudo do jeito certo.
 
@@ -60,6 +60,22 @@ Nem todo workload de IA precisa de GPU. Cenários leves de inference, como model
 
 **Dica prática:** antes de provisionar qualquer coisa, pergunte ao time de ML duas coisas: (1) "estamos treinando ou servindo?" e (2) "qual o tamanho do modelo em parâmetros?" Um modelo de 350 milhões de parâmetros muitas vezes roda inference em CPU se a latência permitir. Um de 70 bilhões não.
 
+### A conta de memória que decide o SKU
+
+Com o número de parâmetros na mão, dá pra estimar a memória antes de abrir a tabela de preços:
+
+| Cenário | Bytes por parâmetro | 7B | 70B |
+|---------|---------------------|----|-----|
+| Inference em FP16/BF16, só os pesos | 2 | 14 GB | 140 GB |
+| Inference em INT4, só os pesos | 0,5 | 3,5 GB | 35 GB |
+| Training completo com Adam em precisão mista | ~16 | ~112 GB | ~1.120 GB |
+
+Os 16 bytes do training são 2 dos pesos em FP16, 2 dos gradientes, 4 da cópia dos pesos em FP32 e 8 dos dois estados do Adam. Ativações entram por cima.
+
+Em inference, some o KV cache, que cresce com o tamanho do contexto e com o número de usuários simultâneos. É por isso que um 7B em FP16 "cabe" numa T4 de 16 GB e mesmo assim estoura a memória no primeiro teste com carga: sobram menos de 2 GB pra todo o resto.
+
+A mesma conta explica por que treinar 70B do zero pede vários nós. Um nó com oito H100 tem 640 GB. O modelo precisa de mais de 1 TB antes das ativações.
+
 ## Por que GPUs dominam IA
 
 Uma CPU moderna de servidor tem algumas dezenas de cores otimizados pra lógica complexa e branching. Uma GPU como a NVIDIA H100 tem **16.896 CUDA cores** e **528 Tensor Cores**, todos desenhados pra uma tarefa muito específica: multiplicar matrizes em paralelo.
@@ -83,23 +99,25 @@ Escolher a família certa de VM GPU é a decisão com mais impacto no resultado 
 
 | Família | SKU Exemplo | GPUs | GPU Mem | Interconexão | Melhor Para | ~Custo/hr |
 |---------|-------------|------|---------|--------------|-------------|-----------|
-| **NC T4 v3** | `Standard_NC4as_T4_v3` | 1× T4 | 16 GiB | Ethernet | Inference custo-eficiente, light training, dev/test | $0.53 |
-| **NC T4 v3** | `Standard_NC64as_T4_v3` | 4× T4 | 64 GiB | Ethernet | Multi-model inference, batch scoring | $4.35 |
-| **ND A100 v4** | `Standard_ND96asr_v4` | 8× A100 40GB | 320 GiB | 8× 200 Gb/s InfiniBand | Training distribuído, fine-tuning de modelos grandes | $27.20 |
-| **ND H100 v5** | `Standard_ND96isr_H100_v5` | 8× H100 80GB | 640 GiB | 8× 400 Gb/s InfiniBand | Training de ponta, LLMs, NCCL-optimized | $98.32 |
-| **NV A10 v5** | `Standard_NV36ads_A10_v5` | 1× A10 (full) | 24 GiB | Ethernet | Visualização, IA leve, dev/test | $3.20 |
-| **NV A10 v5** | `Standard_NV6ads_A10_v5` | ⅙× A10 | 4 GiB | Ethernet | GPU fracionada pra workloads pequenos | $0.45 |
+| **NC T4 v3** | `Standard_NC4as_T4_v3` | 1× T4 | 16 GB | Ethernet | Inference custo-eficiente, light training, dev/test | $0.53 |
+| **NC T4 v3** | `Standard_NC64as_T4_v3` | 4× T4 | 64 GB | Ethernet | Multi-model inference, batch scoring | $4.35 |
+| **ND A100 v4** | `Standard_ND96asr_v4` | 8× A100 40GB | 320 GB | 8× 200 Gb/s InfiniBand | Training distribuído, fine-tuning de modelos grandes | $27.20 |
+| **ND H100 v5** | `Standard_ND96isr_H100_v5` | 8× H100 80GB | 640 GB | 8× 400 Gb/s InfiniBand | Training de ponta, LLMs, NCCL-optimized | $98.32 |
+| **NC A100 v4** | `Standard_NC24ads_A100_v4` | 1× A100 80GB | 80 GB | Ethernet | Inference de modelos médios, fine-tuning em uma GPU | $3.67 |
+| **NC H100 v5** | `Standard_NC40ads_H100_v5` | 1× H100 NVL 94GB | 94 GB | Ethernet | Inference de LLM, fine-tuning em uma ou duas GPUs | $6.98 |
+| **NV A10 v5** | `Standard_NV36ads_A10_v5` | 1× A10 (full) | 24 GB | Ethernet | Visualização, IA leve, dev/test | $3.20 |
+| **NV A10 v5** | `Standard_NV6ads_A10_v5` | ⅙× A10 | 4 GB | Ethernet | GPU fracionada pra workloads pequenos | $0.45 |
 | **D/E/F series** | `Standard_D16s_v5` | Nenhuma | - | Accelerated Networking | Pré-processamento, data pipelines, CPU inference | $0.77 |
 
-*Preços aproximados pay-as-you-go em East US para Linux. Sempre confira no [Azure Pricing Calculator](https://azure.microsoft.com/pricing/calculator/).*
+*Preços pay-as-you-go em East US, Linux, consultados em dezembro de 2026. A lista não é completa: acima da H100 existem `ND H200 v5`, `ND GB200 v6` e `ND GB300 v6`, e do lado da AMD a `ND MI300X v5`. Sempre confira no [Azure Pricing Calculator](https://azure.microsoft.com/pricing/calculator/).*
 
-> **Cuidado:** a **ND-series original** (`ND6s`, `ND12s`, `ND24s`, `ND24rs`) foi aposentada em setembro de 2023. Se você achar template Terraform antigo ou blog post com esses SKUs, o deploy vai falhar. Pra training distribuído no Azure atual, os nomes que aparecem com mais frequência são `Standard_ND96asr_v4` e `Standard_ND96isr_H100_v5`.
+> **Cuidado:** a **ND-series original** (`ND6s`, `ND12s`, `ND24s`, `ND24rs`) foi aposentada em setembro de 2023. Se você achar template Terraform antigo ou blog post com esses SKUs, o deploy vai falhar. A **NCv3** (`Standard_NC6s_v3` e família, com V100) foi pelo mesmo caminho em setembro de 2025.
 
 ### Como escolher
 
-**Pra inference:** comece com `Standard_NC4as_T4_v3`. A T4 continua sendo um ótimo ponto de entrada: suporta INT8 e FP16, tem Tensor Cores e custa uma fração da A100. Se o modelo cabe em 16 GiB de GPU memory, eu começaria aqui.
+**Pra inference:** comece com `Standard_NC4as_T4_v3`. A T4 continua sendo um ótimo ponto de entrada: suporta INT8 e FP16, tem Tensor Cores e custa uma fração da A100. Se o modelo cabe em 16 GB com folga pro KV cache, eu começaria aqui. Se não cabe, o próximo degrau é uma NC A100 v4 ou NC H100 v5, e não um nó ND com oito GPUs.
 
-**Pra training:** o tamanho do modelo manda na decisão. Fine-tuning de um modelo com menos de 10B parâmetros? Um nó `Standard_ND96asr_v4` com oito A100s pode bastar. Training de modelo 70B+ do zero? A conversa já vira múltiplos nós `Standard_ND96isr_H100_v5` ligados por InfiniBand, normalmente com DeepSpeed ou PyTorch FSDP.
+**Pra training:** o tamanho do modelo manda na decisão. Fine-tuning de um modelo com menos de 10B parâmetros? Com LoRA, uma `NC24ads_A100_v4` costuma dar conta. Fine-tuning completo já pede um nó `Standard_ND96asr_v4` com oito A100s. Training de modelo 70B+ do zero? A conversa já vira múltiplos nós `Standard_ND96isr_H100_v5` ligados por InfiniBand, normalmente com DeepSpeed ou PyTorch FSDP.
 
 **Pra dev/test:** use `Standard_NV6ads_A10_v5` ou CPU pura. Não queime quota de ND-series em notebook esquecendo aba aberta.
 
@@ -113,7 +131,18 @@ az vm list-skus \
   -o table
 ```
 
-Se a coluna `Restrictions` mostrar `NotAvailableForSubscription`, você provavelmente precisa pedir aumento de quota em **Subscriptions → Usage + quotas**.
+Se a coluna `Restrictions` mostrar `NotAvailableForSubscription`, o SKU está bloqueado para a sua subscription naquela região. **Isso não é quota**, e pedir aumento de quota não resolve. Você troca de região ou zona, ou abre um pedido de acesso ao SKU no suporte.
+
+Quota é outra consulta, contada em vCPUs por família:
+
+```bash
+az vm list-usage \
+  --location eastus2 \
+  --query "[?contains(name.localizedValue, 'NC')].{Familia:name.localizedValue, Usado:currentValue, Limite:limit}" \
+  -o table
+```
+
+Existe ainda um terceiro filtro: capacidade. Com SKU liberado e quota aprovada, o deploy pode falhar com `AllocationFailed` porque não há máquina livre. Pra GPU de produção com data marcada, avalie [On-demand Capacity Reservation](https://learn.microsoft.com/azure/virtual-machines/capacity-reservation-overview).
 
 ## Clustering: quando uma VM não basta
 
@@ -128,12 +157,21 @@ Existem três motivos clássicos pra distribuir um workload de IA: o modelo não
 
 ### AKS pra workloads GPU
 
-AKS é a plataforma mais comum pra servir modelos de IA em escala. Se você estiver usando **GPU node pools self-managed**, precisa acertar três peças: o **taint no node pool**, o **NVIDIA device plugin** e as **tolerations nos pods**. Se estiver usando **AKS-managed GPU node pools**, o AKS já instala e mantém driver, device plugin e exporter de métricas pra você.
+AKS é a plataforma mais comum pra servir modelos de IA em escala. São três peças pra acertar: o **taint no node pool**, o **NVIDIA device plugin** e as **tolerations nos pods**.
 
-AKS aplica um taint em pools GPU pra workloads comuns não caírem em nós caros:
+Com `--enable-managed-gpu=true`, o AKS instala e mantém driver, device plugin e exporter de métricas pra você. Sem essa flag, ele instala só o driver, e o resto é por sua conta.
 
-```
-sku=gpu:NoSchedule
+O taint é sempre por sua conta. **O AKS não aplica taint de GPU sozinho.** Se você não passar `--node-taints`, qualquer pod do cluster pode cair no nó mais caro:
+
+```bash
+az aks nodepool add \
+  --resource-group rg-ai-prod \
+  --cluster-name aks-ai \
+  --name gpunp \
+  --node-count 1 \
+  --node-vm-size Standard_NC4as_T4_v3 \
+  --node-taints sku=gpu:NoSchedule \
+  --enable-managed-gpu=true
 ```
 
 Seus pods GPU precisam de um toleration correspondente e devem pedir GPU explicitamente:
@@ -159,7 +197,7 @@ spec:
 
 No modelo self-managed, o NVIDIA device plugin roda como DaemonSet nos nós GPU e expõe `nvidia.com/gpu` como recurso schedulável pro Kubernetes. Sem ele, o scheduler nem enxerga que existe GPU no nó.
 
-> **Cuidado:** o taint de GPU no AKS é `sku=gpu:NoSchedule`, **não** `nvidia.com/gpu`. Muita documentação antiga usa a key errada. O resultado é pod em `Pending` e perda de tempo na troubleshooting call.
+> **Cuidado:** `sku=gpu` é a convenção dos exemplos da documentação do AKS, não um padrão do serviço. Quem criou o cluster pode ter usado `nvidia.com/gpu` ou outra key. Antes de copiar a toleration, confira o taint real com `kubectl describe node <no> | grep Taints`. Key errada dá pod em `Pending`.
 
 ## Rede: o multiplicador escondido
 
@@ -170,48 +208,47 @@ Tem uma coisa que costuma surpreender quem chega em IA vindo de infra tradiciona
 **InfiniBand** habilita **RDMA (Remote Direct Memory Access)**. Na prática, isso permite que os dados trafeguem sem passar pelo caminho clássico de CPU + kernel, o que derruba latência e libera host pra fazer o que importa.
 
 No Azure, InfiniBand aparece em:
-- `Standard_ND96asr_v4`: 8 links HDR de 200 Gb/s
-- `Standard_ND96isr_H100_v5`: 8 links NDR de 400 Gb/s
+- `Standard_ND96asr_v4`: 8 links HDR de 200 Gb/s, 1,6 Tb/s por VM
+- `Standard_ND96isr_H100_v5`: 8 links NDR de 400 Gb/s, 3,2 Tb/s por VM
 
-Pra training distribuído com NCCL, isso pode render múltiplos de throughput quando comparado com TCP/IP sobre Ethernet. Quando o ambiente está bem configurado, o NCCL usa InfiniBand automaticamente.
+Pra ter noção da distância: a rede Ethernet da mesma `ND96asr_v4` vai até 24 Gb/s. São 66 vezes menos que o InfiniBand. Se o NCCL não encontrar o InfiniBand, ele cai pra TCP **sem dar erro**. O job roda, só que muito mais devagar. Suba o treino com `NCCL_DEBUG=INFO` e procure `NET/IB` no log. Se aparecer `NET/Socket`, você está pagando pelo InfiniBand e usando Ethernet.
 
 ### Accelerated Networking
 
-Pra VMs que não têm InfiniBand, como NC-series, NV-series e boa parte das D/E/F-series, **Accelerated Networking** usa SR-IOV pra pular o virtual switch do host. A latência cai bastante e o throughput chega perto do limite da VM. Não custa extra. Só confira se está habilitado.
+Pra VMs que não têm InfiniBand, como NC-series, NV-series e boa parte das D/E/F-series, **Accelerated Networking** usa SR-IOV pra pular o virtual switch do host. A latência cai e o throughput chega perto do limite da VM. Não custa extra. Só confira se está habilitado.
 
 ### Tabela comparativa de rede
 
-| Feature | Throughput | Latência | Disponível Em | Use Case |
-|---------|-----------|----------|---------------|----------|
-| InfiniBand NDR | 400 Gb/s por GPU | < 2 μs | ND H100 v5 | Multi-node LLM training |
-| InfiniBand HDR | 200 Gb/s por GPU | < 2 μs | ND A100 v4 | Training distribuído |
-| Accelerated Networking | Até 100 Gbps | ~25 μs | Maioria das séries D/E/F/N | Inference, data pipelines |
-| Ethernet padrão | Até 100 Gbps | ~500 μs | Todas as VMs | Workloads gerais |
+| Feature | Throughput | Disponível em | Use case |
+|---------|-----------|---------------|----------|
+| InfiniBand NDR | 400 Gb/s por GPU | ND H100 v5, ND H200 v5 | Multi-node LLM training |
+| InfiniBand HDR | 200 Gb/s por GPU | ND A100 v4 | Training distribuído |
+| Accelerated Networking | Depende do tamanho da VM | Maioria das séries D/E/F/N | Inference, data pipelines |
 
-### Proximity placement groups
+### Como colocar os nós na mesma malha InfiniBand
 
-Espalhar nós de training distribuído em availability zones diferentes adiciona latência cross-zone e pode derrubar o throughput de treino. Pra jobs multi-nó, use **proximity placement group** sempre que a arquitetura permitir:
+Aqui tem um engano comum: **proximity placement group não liga InfiniBand**. Ele só aproxima as VMs fisicamente. Pra dois nós conversarem por RDMA, eles precisam estar no **mesmo VM Scale Set** (ou availability set), com single placement group:
 
 ```bash
-# Criar proximity placement group
-az ppg create \
-  --resource-group rg-ai-training \
-  --name ppg-training-cluster \
-  --location eastus2 \
-  --intent-vm-sizes Standard_ND96asr_v4
-
-# Criar VMSS dentro do proximity placement group
 az vmss create \
   --resource-group rg-ai-training \
   --name vmss-training \
-  --image Ubuntu2204 \
+  --image microsoft-dsvm:ubuntu-hpc:2204:latest \
   --vm-sku Standard_ND96asr_v4 \
   --instance-count 4 \
+  --orchestration-mode Uniform \
+  --single-placement-group true \
   --admin-username azureuser \
-  --generate-ssh-keys \
-  --ppg ppg-training-cluster \
-  --accelerated-networking true
+  --generate-ssh-keys
 ```
+
+Três detalhes desse comando fazem diferença:
+
+- `--orchestration-mode Uniform`: o modo Flexible, que é o recomendado pra quase todo o resto, não suporta InfiniBand.
+- `--single-placement-group true`: limita o scale set a 100 VMs por padrão. Dá pra subir até 300 com um pedido ao suporte.
+- A imagem `ubuntu-hpc` já vem com driver NVIDIA, driver Mellanox OFED e bibliotecas de MPI. Com a `Ubuntu2204` comum, a placa InfiniBand está lá, mas sem driver.
+
+No AKS a lógica é a mesma: os nós do treino ficam no mesmo node pool, e node pool do tipo Virtual Machines não oferece InfiniBand.
 
 **Dica de troubleshooting:** quando investigar training distribuído lento, meça a rede antes de culpar a GPU. Rode `ib_write_bw` entre nós. Se estiver muito abaixo do esperado, o problema costuma estar na configuração da malha, não no código do modelo.
 
@@ -229,7 +266,7 @@ VM_SIZE="Standard_NC4as_T4_v3"
 ADMIN_USER="azureuser"
 ```
 
-### Passo 1: verifique quota
+### Passo 1: verifique o SKU e a quota
 
 ```bash
 az vm list-skus \
@@ -240,7 +277,14 @@ az vm list-skus \
   -o table
 ```
 
-Se mostrar `NotAvailableForSubscription`, peça aumento de quota no portal.
+Se mostrar `NotAvailableForSubscription`, troque a região. Se a coluna vier vazia, confira a quota. A `NC4as_T4_v3` consome 4 vCPUs da família:
+
+```bash
+az vm list-usage \
+  --location $LOCATION \
+  --query "[?contains(name.localizedValue, 'T4')].{Familia:name.localizedValue, Usado:currentValue, Limite:limit}" \
+  -o table
+```
 
 ### Passo 2: crie o resource group
 
@@ -261,10 +305,15 @@ az vm create \
   --admin-username $ADMIN_USER \
   --generate-ssh-keys \
   --accelerated-networking true \
-  --public-ip-sku Standard
+  --public-ip-sku Standard \
+  --security-type TrustedLaunch \
+  --enable-secure-boot false \
+  --enable-vtpm true
 ```
 
 Isso provisiona uma VM Ubuntu 22.04 com uma NVIDIA T4, 4 vCPUs e 28 GiB de RAM.
+
+O `--enable-secure-boot false` não é enfeite. A CLI cria VM Gen2 com Trusted Launch e Secure Boot ligados por padrão, e a extensão de driver da NVIDIA **não suporta Secure Boot**. Com ele ligado, o kernel recusa o módulo sem assinatura e o `nvidia-smi` não acha a GPU. Em produção, se o Secure Boot for obrigatório, instale o driver manualmente com módulo assinado.
 
 ### Passo 4: instale drivers NVIDIA (via VM Extension)
 
@@ -275,9 +324,10 @@ az vm extension set \
   --resource-group $RESOURCE_GROUP \
   --vm-name $VM_NAME \
   --name NvidiaGpuDriverLinux \
-  --publisher Microsoft.HpcCompute \
-  --enable-auto-upgrade true
+  --publisher Microsoft.HpcCompute
 ```
+
+A extensão não atualiza o driver depois de instalada. Pra trocar de versão, remova e adicione a extensão de novo, ou instale na mão.
 
 Monitore o progresso, porque isso leva alguns minutos:
 
@@ -309,11 +359,11 @@ Uma vez conectado:
 nvidia-smi
 ```
 
-Você deve ver uma Tesla T4, versão do driver e memória total próxima de 16 GiB. Se `nvidia-smi` retornar algo como driver ausente ou comando não encontrado, a extensão ainda não terminou de instalar.
+Você deve ver uma Tesla T4, versão do driver e memória total próxima de 16 GiB. Se o comando não existir, a extensão ainda não terminou. Se ele existir e disser que não consegue falar com o driver, confira o Secure Boot com `mokutil --sb-state`.
 
 ### Passo 6: limpeza
 
-GPU VM parada custa dinheiro do mesmo jeito. Delete o resource group quando terminar:
+VM desligada por dentro do sistema operacional continua cobrando. Só `az vm deallocate` para a cobrança de compute, e o disco segue na conta. Delete o resource group quando terminar:
 
 ```bash
 az group delete --name $RESOURCE_GROUP --yes --no-wait
@@ -341,8 +391,9 @@ Se o time pedir "um cluster GPU" amanhã cedo, você já sabe a primeira respost
 
 ## Leitura complementar
 
-- [Use GPUs on Azure Kubernetes Service (AKS)](https://learn.microsoft.com/azure/aks/gpu-cluster)
-- [Create a proximity placement group using the Azure CLI](https://learn.microsoft.com/azure/virtual-machines/linux/proximity-placement-groups)
+- [Use GPUs on Azure Kubernetes Service (AKS)](https://learn.microsoft.com/azure/aks/use-nvidia-gpu)
+- [Create a fully managed GPU node pool on AKS](https://learn.microsoft.com/azure/aks/aks-managed-gpu-nodes)
+- [Set up InfiniBand](https://learn.microsoft.com/azure/virtual-machines/sizes/high-performance-compute/setup-infiniband)
 - [NVIDIA GPU Driver Extension para Linux](https://learn.microsoft.com/azure/virtual-machines/extensions/hpccompute-gpu-linux)
 
 ## No próximo post
