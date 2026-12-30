@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""API falsa que limita requisições como um deployment do Azure OpenAI.
+"""API simulada que limita requisições como um deployment do Azure OpenAI.
 
 Não edite este arquivo: o limite faz parte do problema.
 Simplificação: 300 RPM avaliados em janelas de 1 segundo, ou seja, 5 por segundo.

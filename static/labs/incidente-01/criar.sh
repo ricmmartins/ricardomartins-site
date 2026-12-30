@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Incidente 1: pod com GPU preso em Pending.
-# Cria um cluster kind descartável e finge que um dos nós tem uma GPU.
+# Cria um cluster kind descartável e simula uma GPU em um dos nós.
 set -euo pipefail
 
 CLUSTER=incidente-01
