@@ -1,62 +1,132 @@
 ---
 slug: "desvendando-azure-reservations-e-savings-plans"
+translationKey: "maximizing-cost-efficiency-in-azure-navigating-azure-reservations-and-savings-plans"
 aliases:
   - "/2024/05/15/desvendando-azure-reservations-e-savings-plans/"
   - "/posts/desvendando-azure-reservations-e-savings-plans/"
-title: "Desvendando Azure Reservations e o Azure Savings Plans"
-description: "Compare Azure Reservations vs Savings Plans: vantagens, penalidades e quando usar cada um. Guia completo para otimizar custos no Azure."
+title: "Azure Reservations ou Savings Plans: a conta que decide"
+description: "Quando a reserva ganha do savings plan no Azure, em que mês ela se paga, o que acontece com a hora não usada e o que muda nas trocas em fevereiro de 2027."
 date: 2024-05-15T10:00:00-00:00
+lastmod: 2026-12-30T11:00:00-05:00
 categories:
   - Azure
 tags:
   - azure
   - economia
   - custos
+  - finops
 ---
 
-## Introdução:
-No âmbito da computação em nuvem, otimizar os custos é fundamental para empresas que utilizam o Microsoft Azure. O Azure oferece dois mecanismos principais de economia de custos: [Azure Reservations](https://learn.microsoft.com/pt-br/azure/cost-management-billing/reservations/save-compute-costs-reservations) e [Savings Plans](https://learn.microsoft.com/pt-br/azure/cost-management-billing/savings-plan/savings-plan-compute-overview). Ambas as opções possuem vantagens, desvantagens e cenários de uso distintos. Neste guia abrangente, exploraremos esses recursos, penalidades e casos de uso ideais para capacitar você a tomar decisões informadas adaptadas às necessidades do seu negócio.
+Os dois mecanismos dão desconto em troca de compromisso de um ou três anos. A diferença está no que você promete:
 
-<img src="/assets/images/cloud-costs.jpeg" alt="nuvem custos" style="width: 50%; height: 50%; margin-left: auto; margin-right: auto;">
+- Na **reserva**, você promete usar um recurso: tal família de VM, em tal região, tantas unidades.
+- No **savings plan**, você promete gastar um valor por hora em compute, em qualquer família e região.
 
-## Compreendendo as Reservas do Azure (Azure Reservations):
+Quem promete mais ganha mais desconto. Este post mostra quanto, em que ponto o compromisso se paga e como sair dele se der errado.
 
-As Reservas do Azure oferecem às empresas a oportunidade de se comprometerem com planos de um ou três anos para diversos produtos dentro do ecossistema do Azure. O compromisso envolve uma promessa de uso, permitindo descontos significativos de até 72% nos preços de pagamento conforme o uso.
+*Reescrito em dezembro de 2026, com preços e regras atuais.*
 
-### Vantagens:
-- **Economia de Custos**: Com as Reservas do Azure, as empresas podem obter reduções substanciais nos custos de recursos, proporcionando um modelo de despesas previsível.
-- **Desconto na Fatura**: O desconto na fatura é aplicado automaticamente aos recursos correspondentes após a compra, garantindo benefícios imediatos de custo.
-- **Aplicação Automática**: Uma vez adquirido, o desconto se integra automaticamente aos recursos correspondentes, simplificando o gerenciamento.
+> **Prazo próximo:** a partir de **1º de fevereiro de 2027**, reserva nova de serviço coberto por savings plan (VM, App Service, SQL Database e outros) não pode mais ser trocada. As compradas antes dessa data mantêm direito a uma última troca. Se o seu plano era "compro agora e troco de família depois", leia a seção sobre saída antes de comprar.
 
-### Desvantagens:
-- **Flexibilidade Limitada**: As Reservas do Azure são otimizadas para cargas de trabalho estáveis e previsíveis. Padrões de uso dinâmicos ou em evolução podem não aproveitar totalmente os benefícios.
-- **Especificidade de Recursos**: As reservas estão vinculadas a famílias específicas de instâncias de computação e regiões, limitando a adaptabilidade.
+## Os números de uma VM de verdade
 
-### Penalidades:
-- **Use-it-or-Lose-it**: A não utilização dos recursos reservados resulta em perda, podendo levar a ineficiências.
-- **Limitações de Cancelamento**: O Azure impõe restrições a cancelamentos e trocas, exigindo planejamento cuidadoso. ([Política de Troca de Reservas do Azure](https://learn.microsoft.com/pt-br/azure/cost-management-billing/reservations/exchange-and-refund-azure-reservations))
+Uma `Standard_D4s_v5` Linux em East US, com preços públicos de dezembro de 2026:
 
-### Casos de Uso Ideais:
-As Reservas do Azure destacam-se em cenários caracterizados por cargas de trabalho consistentes e ininterruptas, com variação mínima nos requisitos de recursos ou distribuição geográfica.
+| Modalidade | Custo efetivo por hora | Desconto | Compromisso total |
+|------------|------------------------|----------|-------------------|
+| Pay-as-you-go | $0,1920 | - | nenhum |
+| Savings plan 1 ano | $0,1317 | 31% | $1.153 |
+| Reserva 1 ano | $0,1185 | 38% | $1.038 |
+| Savings plan 3 anos | $0,0884 | 54% | $2.322 |
+| Reserva 3 anos | $0,0758 | 61% | $1.993 |
 
-## Desvendando os Planos de Economia do Azure (Savings Plans):
+Os "até 72%" da reserva e "até 65%" do savings plan que aparecem na página da Microsoft são o teto. O desconto muda por SKU, região e prazo. Consulte o seu caso na [API de preços do Azure](https://learn.microsoft.com/rest/api/cost-management/retail-prices/azure-retail-prices), que é pública e não pede login.
 
-Os Planos de Economia do Azure oferecem uma abordagem mais flexível para economia de custos, atendendo a cargas de trabalho dinâmicas e em evolução. As empresas se comprometem com um gasto fixo por hora por um ou três anos, desbloqueando economias de até 65% nos custos de uso de computação elegíveis.
+## Em que ponto a reserva se paga
 
-### Vantagens:
-- **Economia Flexível**: Os Planos de Economia estendem benefícios a uma ampla gama de recursos de computação, proporcionando versatilidade na otimização de custos.
-- **Aplicação Global**: Os Planos de Economia se aplicam globalmente, acomodando cargas de trabalho diversas em diferentes regiões e famílias de instâncias.
+A VM do exemplo custa cerca de $140 por mês em pay-as-you-go. A reserva de um ano custa $1.038, e a de três anos, $1.993. Dividindo:
 
-### Desvantagens:
-- **Escopo Limitado**: Os Planos de Economia estão restritos aos custos de computação, excluindo outras despesas como armazenamento, rede e licenciamento.
-- **Compromisso Não Cancelável**: Ao contrário das reservas, as compras de Planos de Economia são finais, sem flexibilidade para cancelamento ou troca. ([Cancelamento de Planos de Economia do Azure](https://learn.microsoft.com/pt-br/azure/cost-management-billing/savings-plan/cancel-savings-plan))
+```
+Reserva de 1 ano:  1.038 / 140 =  7,4 meses
+Reserva de 3 anos: 1.993 / 140 = 14,2 meses
+```
 
-### Penalidades:
-- **Compromisso Irrevogável**: Uma vez adquiridos, os Planos de Economia não podem ser cancelados, exigindo uma avaliação cuidadosa antes da aquisição.
+Se a VM for desligada antes do sétimo mês, o pay-as-you-go teria saído mais barato que a reserva de um ano. A de três anos precisa de pouco mais de 14 meses de uso. Tudo que vier depois é economia.
 
-### Casos de Uso Ideais:
-Os Planos de Economia do Azure são feitos sob medida para organizações com cargas de trabalho dinâmicas, aproveitando famílias de instâncias variadas, serviços de computação ou abrangendo várias regiões de datacenter.
+A mesma conta em horas por dia: a reserva de um ano só compensa se a VM ficar ligada mais de **62% do tempo**. Um ambiente de dev que roda 10 horas por dia, em dias úteis, fica ligado 30% do tempo. Pra ele, desligar fora do horário economiza mais que qualquer reserva.
 
-## Conclusão:
+## Quando o savings plan ganha
 
-A escolha entre Reservas do Azure e Planos de Economia do Azure depende de uma compreensão detalhada das características da sua carga de trabalho e padrões de uso antecipados. As Reservas do Azure são adequadas para cenários de cargas de trabalho estáveis e previsíveis, enquanto os Planos de Economia do Azure oferecem flexibilidade para ambientes dinâmicos. Ao avaliar cuidadosamente as vantagens, desvantagens e penalidades associadas a cada opção, as empresas podem maximizar a eficiência de custos e otimizar seus gastos no Azure de forma eficaz.
+Olhando só a tabela, a reserva é sempre melhor. Só que ela depende de você continuar usando exatamente o que reservou.
+
+Na de três anos, o custo da reserva é 86% do custo do savings plan. Se a reserva ficar sem VM compatível em mais de **14% das horas**, o savings plan com uso cheio sai mais barato. Na de um ano, essa margem é de 10%.
+
+Então a pergunta é: nos próximos três anos, qual a chance de esse time migrar de Dsv5 para outra família, mudar de região ou passar para containers? Se a resposta for "alta", 14% de folga é pouco.
+
+A reserva tem uma folga embutida, a **flexibilidade de tamanho**. Uma reserva de `D4s_v5` cobre duas `D2s_v5` ou metade de uma `D8s_v5`, porque estão no mesmo grupo. Ela não cobre uma `D4s_v6` nem uma `E4s_v5`.
+
+## O que acontece com a hora que você não usa
+
+Nos dois casos, ela some. O benefício é calculado hora a hora e não acumula.
+
+Um exemplo com savings plan. Você roda dez `D4s_v5` e compra um compromisso de três anos de $0,884 por hora, que é o valor exato das dez:
+
+| Hora | VMs ligadas | Coberto pelo plano | Resultado |
+|------|-------------|--------------------|-----------|
+| 14h | 10 | $0,884 | Uso cheio |
+| 20h | 12 | $0,884 | As duas extras vão a pay-as-you-go: $0,384 |
+| 3h | 4 | $0,353 | $0,530 perdidos |
+
+As duas VMs extras das 20h não aproveitam a sobra das 3h. Por isso o compromisso deve ser dimensionado pelo **piso** de uso, e não pela média. Pela média, você perde à noite e paga preço cheio de dia.
+
+## Em que ordem o Azure aplica os descontos
+
+1. Primeiro a reserva, porque é mais restrita.
+2. Depois o savings plan, começando pelo uso que tem o maior percentual de desconto.
+3. O que sobrar vai a pay-as-you-go.
+
+Isso permite combinar os dois sem desperdício: reserva para a base que não muda, savings plan para a camada que muda de família ou de região, pay-as-you-go para o pico.
+
+## O que nenhum dos dois faz
+
+- **Não garante capacidade.** São descontos na fatura. Pra garantir que a VM vai subir, existe [On-demand Capacity Reservation](https://learn.microsoft.com/azure/virtual-machines/capacity-reservation-overview), que é outro produto e pode ser combinado com a reserva.
+- **A reserva de VM não cobre licença Windows, disco nem rede.** Licença se resolve com Azure Hybrid Benefit.
+- **Nem todo SKU tem savings plan.** Na API de preços, a `ND96isr_H100_v5` em East US tem reserva, mas não tem preço de savings plan. Confira antes de contar com ele pra GPU.
+- **Nem toda assinatura tem savings plan.** Ele vale para Enterprise Agreement, Microsoft Customer Agreement e Microsoft Partner Agreement.
+
+Os savings plans também deixaram de ser só de compute. Existe um para bancos de dados, com desconto de até 35%, comprado separadamente.
+
+## Como sair
+
+| | Reserva | Savings plan |
+|---|---------|--------------|
+| Cancelar | Sim, com reembolso proporcional, até US$ 50 mil de compromisso cancelado em 12 meses | Não |
+| Trocar por outra | Sim para as compradas até 31/01/2027, uma última vez. Depois disso, não, se o serviço tiver savings plan | Não |
+| Converter | Pode virar savings plan (*trade-in*) | Não vira reserva |
+
+Três detalhes:
+
+- Os US$ 50 mil contam o compromisso **que falta**, não o que você já pagou. Uma reserva de $3.000 por mês por três anos só pode ser cancelada depois de $58 mil gastos.
+- A Microsoft hoje não cobra multa por cancelamento, mas a documentação avisa que pode passar a cobrar 12%.
+- No trade-in, o compromisso do savings plan novo tem que ser igual ou maior que o que restava na reserva.
+
+A regra de 2027 muda a escolha do prazo. Com a troca garantida, uma reserva de três anos era pouco arriscada. Sem ela, sobram o cancelamento, com teto, e o trade-in para savings plan, que é um caminho sem volta.
+
+## Uma ordem que funciona
+
+1. **Dimensione antes de comprar.** Reservar VM superdimensionada é travar o desperdício por três anos.
+2. **Desligue o que não precisa rodar 24 horas.** Isso tira do cálculo o uso que nunca chegaria aos 62%.
+3. **Olhe 30 a 60 dias de uso por hora e ache o piso.** O Azure Advisor faz a simulação: `az advisor recommendation list --category Cost`.
+4. **Reserve o que não vai mudar.** Banco de dados, controladores de domínio, nós de sistema do AKS.
+5. **Cubra parte do resto com savings plan.** Comece abaixo da recomendação e complete depois. Dá pra comprar outro plano, mas não dá pra reduzir o primeiro.
+6. **Espere sete dias entre uma compra e outra**, pra que as recomendações já considerem a anterior.
+7. **Crie um alerta de utilização.** Reserva abaixo de 100% por semanas é dinheiro perdido que ninguém vê na fatura.
+
+Se for GPU, a conta muda bastante, porque a hora ociosa custa muito mais. Fiz essa análise em [Cost engineering para IA](/cost-engineering-para-ai-quando-gpu-idle-custa-mais-que-seu-carro/).
+
+## Leitura complementar
+
+- [Trocas e reembolsos de reservas](https://learn.microsoft.com/azure/cost-management-billing/reservations/exchange-and-refund-azure-reservations)
+- [Como o desconto do savings plan é aplicado](https://learn.microsoft.com/azure/cost-management-billing/savings-plan/discount-application)
+- [Escolher entre savings plan e reserva](https://learn.microsoft.com/azure/cost-management-billing/savings-plan/decide-between-savings-plan-reservation)
+- [Flexibilidade de tamanho de instância](https://learn.microsoft.com/azure/cost-management-billing/reservations/instance-size-flexibility)
