@@ -3,6 +3,7 @@ slug: "pod-gpu-pending-kubernetes-como-resolver"
 title: "Pod com GPU em Pending no Kubernetes: como resolver"
 description: "Pod com GPU preso em Pending no Kubernetes ou AKS? Veja o que significam untolerated taint e Insufficient nvidia.com/gpu e como corrigir cada caso."
 date: 2026-12-31T08:00:00-05:00
+lastmod: 2026-12-30T17:00:00-05:00
 categories:
   - AI
 tags:
@@ -29,12 +30,14 @@ kubectl describe pod NOME_DO_POD -n SEU_NAMESPACE
 
 | Mensagem no evento | Causa | O que fazer |
 |---|---|---|
-| `had untolerated taint {sku: gpu}` | O nó está reservado e o pod não tem a toleration | Adicionar a toleration |
+| `had untolerated taint {sku: gpu}`, ou `had untolerated taint(s)` no Kubernetes 1.35 | O nó está reservado e o pod não tem a toleration | Adicionar a toleration |
 | `Insufficient nvidia.com/gpu` | Todas as GPUs ocupadas, ou nenhuma anunciada | Ver a seção abaixo |
 | `didn't match Pod's node affinity/selector` | O `nodeSelector` pede um label que o nó não tem | Conferir os labels do nó |
 | `pod didn't trigger scale-up` | O autoscaler avaliou e não criou nó | Conferir `maxCount`, quota e tamanho da VM |
 
-As duas primeiras mensagens foram reproduzidas em um Kubernetes 1.34. Versões mais antigas escrevem o taint de outro jeito, mas a leitura é a mesma.
+As duas primeiras mensagens foram reproduzidas em um Kubernetes 1.34. No 1.35 o scheduler parou de dizer qual taint barrou o pod, e o evento traz só `untolerated taint(s)`. Para saber qual é, olhe o nó com o `kubectl describe node` da próxima seção.
+
+A mensagem soma todos os nós do cluster, então ela pode trazer mais de um motivo. Se o pod não tem `nodeSelector`, um nó de CPU sem taint entra como `Insufficient nvidia.com/gpu`, porque de fato não tem GPU. Antes de procurar GPU livre, confirme se o pod aceita o taint do nó de GPU.
 
 ## Falta a toleration
 
