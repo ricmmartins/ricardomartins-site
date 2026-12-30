@@ -3,58 +3,106 @@ slug: "instalando-o-oh-my-zsh-no-bash-do-windows"
 aliases:
   - "/2017/09/15/instalando-o-oh-my-zsh-no-bash-do-windows/"
   - "/posts/instalando-o-oh-my-zsh-no-bash-do-windows/"
-title: 'Instalando o Oh My Zsh no Bash do Windows'
+title: "Oh My Zsh no Windows com WSL: instalação passo a passo"
 date: '2017-09-15T14:51:54-04:00'
-tags:
-    - windows
+lastmod: 2026-12-30T16:00:00-05:00
+description: "Como instalar o Zsh e o Oh My Zsh no Windows com WSL, com o tema agnoster, a fonte certa no Windows Terminal e os plugins de sugestão e cores."
 categories:
-    - Windows
-description: "Há algum tempo atrás eu descobri o Oh My Zsh e desde então me tornei usuário. Porém há aproximadamente um ano e meio mudei de emprego e passei a utilizar"
+  - Windows
+tags:
+  - windows
+  - wsl
+  - linux
+  - zsh
 ---
 
-Há algum tempo atrás eu descobri o [Oh My Zsh ](http://ohmyz.sh)e desde então me tornei usuário. Porém há aproximadamente um ano e meio mudei de emprego e passei a utilizar WIndows no desktop.
+O Oh My Zsh roda no Windows dentro do WSL, que é um Linux de verdade ao lado do Windows. São quatro passos: WSL, Zsh, Oh My Zsh e a fonte. Leva uns 15 minutos.
 
-Felizmente existe o [Bash for Windows](https://msdn.microsoft.com/en-us/commandline/wsl/install_guide) onde cheguei a instalar porém o meu tema preferido (agnoster) não funcionava corretamente pois eu não havia encontrado a fonte correta para ser utilizada.
+Este post é de 2017, quando o WSL ainda se chamava Bash no Windows. Foi reescrito em dezembro de 2026, e os comandos do Linux foram testados no Ubuntu 24.04.
 
-Como há alguns tive um problema de hardware no meu note e precisei reinstalar tudo, aproveitei para descobrir exatamente qual fonte usar e escrever este post para mostrar como instalar o Oh My Zsh no Windows.
+## 1. Instale o WSL
 
-Supondo que você já tenha o Bash no Windows instalado, vamos lá:
+Abra o PowerShell como administrador:
 
-## Instalando o Zsh
-
-```bash
-sudo apt-get install zsh
+```powershell
+wsl --install
 ```
 
-## Tornando o Zsh o shell default
+O comando [ativa o WSL e instala o Ubuntu](https://learn.microsoft.com/windows/wsl/install). Reinicie o computador, abra o **Ubuntu** no menu Iniciar e crie o usuário e a senha. Funciona no Windows 11 e no Windows 10 a partir da versão 2004.
+
+O bash já vem pronto. Se era só isso que você procurava, pode parar aqui.
+
+## 2. Instale o Zsh
+
+Daqui em diante, os comandos rodam no Ubuntu:
 
 ```bash
-vim ~/.bashrc
-
-#Add these lines at the end of the file
-
-# Launch Zsh
-if [ -t 1 ]; then
-exec zsh
-fi
+sudo apt update
+sudo apt install zsh git curl
 ```
 
-## Instalando o Oh My Zsh
+## 3. Instale o Oh My Zsh
+
+Baixe o instalador, dê uma olhada e execute:
 
 ```bash
-# sh -c "$(curl -fsSL https://raw.githubusercontent.com/robbyrussell/oh-my-zsh/master/tools/install.sh)"
+curl -fsSL https://raw.githubusercontent.com/ohmyzsh/ohmyzsh/master/tools/install.sh -o install.sh
+less install.sh
+sh install.sh
 ```
 
-## Configurando o tema
+Ele pergunta se você quer trocar o shell padrão para o Zsh. Responda `Y`. O tutorial antigo colocava um `exec zsh` no `.bashrc`, e isso não é mais necessário.
 
-Tomando como o exemplo o tema agnoster, basta editar o arquivo .zshrc e deixar a linha onde consta a variável ZSH\_THEME desta forma:
+## 4. Escolha o tema
+
+Abra o `~/.zshrc` e troque a linha do tema:
 
 ```bash
 ZSH_THEME="agnoster"
 ```
 
-## Instalando a fonte correta
+Recarregue:
 
-Faça o download da fonte [Menlo for Powerline](https://github.com/abertsch/Menlo-for-Powerline/raw/master/Menlo%20for%20Powerline.ttf)
+```bash
+exec zsh
+```
 
-Abra o Bash for Windows, em cima da barra superior clique com o botão direito, em seguida vá em propriedades, escolha a aba Font e depois defina a Menlo for Powerline.
+Se aparecerem quadrados no lugar das setas, falta a fonte. É o próximo passo.
+
+## 5. Instale a fonte certa
+
+A fonte é do Windows, e não do Linux. Instalar dentro do Ubuntu não muda nada.
+
+1. Baixe a **Cascadia Code** na [página de versões da Microsoft](https://github.com/microsoft/cascadia-code/releases). O arquivo zip traz a variante **Cascadia Code NF**, que tem os símbolos.
+2. Abra o arquivo da fonte e clique em **Instalar**.
+3. No Windows Terminal, vá em **Configurações**, escolha o perfil do **Ubuntu** e abra **Aparência**.
+4. Em **Tipo de fonte**, escolha **Cascadia Code NF** e salve.
+
+## 6. Adicione os dois plugins que mais ajudam
+
+Um sugere comandos do seu histórico enquanto você digita. O outro pinta de vermelho o comando que não existe.
+
+```bash
+git clone https://github.com/zsh-users/zsh-autosuggestions \
+  ~/.oh-my-zsh/custom/plugins/zsh-autosuggestions
+git clone https://github.com/zsh-users/zsh-syntax-highlighting \
+  ~/.oh-my-zsh/custom/plugins/zsh-syntax-highlighting
+```
+
+No `~/.zshrc`, troque a linha dos plugins:
+
+```bash
+plugins=(git zsh-autosuggestions zsh-syntax-highlighting)
+```
+
+Rode `exec zsh` de novo. Para aceitar uma sugestão, use a seta para a direita.
+
+## Problemas comuns
+
+**O terminal continua abrindo no bash.** Rode `chsh -s $(which zsh)`, feche todas as janelas do Ubuntu e abra de novo.
+
+**O Zsh ficou lento.** Costuma ser projeto guardado em `/mnt/c`. O tema consulta o Git a cada comando, e o acesso aos arquivos do Windows é mais lento. Deixe os projetos em `~`, dentro do Linux.
+
+**Quero desfazer.** Rode `uninstall_oh_my_zsh`.
+
+Com o WSL pronto, você também consegue rodar Docker e Kubernetes no computador. Um uso prático é o [laboratório de pod com GPU em Pending](/incidente-01-pod-gpu-pending/).

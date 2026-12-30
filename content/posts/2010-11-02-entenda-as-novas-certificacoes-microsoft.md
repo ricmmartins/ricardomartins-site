@@ -3,93 +3,87 @@ slug: "entenda-as-novas-certificacoes-microsoft"
 aliases:
   - "/2010/11/02/entenda-as-novas-certificacoes-microsoft/"
   - "/posts/entenda-as-novas-certificacoes-microsoft/"
-title: 'Entenda as novas certificações Microsoft'
+title: "Certificações Microsoft: quais existem hoje e por onde começar"
 date: '2010-11-02T04:22:52-04:00'
-tags:
-    - carreira
-    - certificação
-    - microsoft
+lastmod: 2026-12-30T16:00:00-05:00
+description: "Guia das certificações Microsoft de Azure e infraestrutura: níveis, validade, renovação gratuita, o que saiu em 2026 e a ordem que faz sentido."
 categories:
-    - Carreira
-description: "Muita gente ainda se confunde quando o assunto é as novas certificações da Microsoft. Fiz um resumo abaixo de como elas funcionam e espero que seja útil."
+  - Carreira
+tags:
+  - carreira
+  - certificação
+  - microsoft
+  - azure
 ---
 
-Muita gente ainda se confunde quando o assunto é as novas <span class="bbli">certificações</span> da <span class="bbli">Microsoft</span>. Fiz um resumo abaixo de como elas funcionam e espero que seja útil.
+Para quem trabalha com infraestrutura, o caminho mais comum é **AZ-900** se você está começando na nuvem, **AZ-104** se já administra servidores e **AZ-305** quando passar a desenhar soluções.
 
-Em suma, hoje existe o **Microsoft Certified Tecnology Specialist** – que é certificado em produtos Microsoft, o **Microsoft Certified IT Professional** – que é possui uma série de certificados em produtos e então adquire uma certificação mais avançada denominada de IT Professional, o **Microsoft Certified Professional Developer** – que são certificações voltadas para desenvolvimento em ambientes Microsoft, e o **Microsoft Certified Architect** que é “o cara” que vai ser o arquiteto de tecnologia de uma empresa e irá designar os produtos, tecnologias e sistemas utilizados em uma estrutura empresarial.
+Este post é de 2010 e explicava MCTS e MCITP, que não existem mais. Foi reescrito em dezembro de 2026. As provas mudam bastante, então confirme na página oficial antes de pagar.
 
-Você pode ler mais à respeito em <http://www.microsoft.com/learning/pt/br/certification/view-by-name.aspx>
+## Como funcionam os níveis
 
-Observe a figura abaixo, e você irá compreender melhor o que já foi explicado.
+| Nível | Para quem | Validade |
+|---|---|---|
+| Fundamentals | Quem está começando | Não expira |
+| Associate | Quem já faz o trabalho no dia a dia | 1 ano |
+| Expert | Quem desenha e lidera | 1 ano |
+| Specialty | Quem trabalha com um tema específico | 1 ano |
 
-[![Microsoft-Certification-Training-Classes-vertical](/wp-content/uploads/2010/11/Microsoft-Certification-Training-Classes-vertical.png "Microsoft-Certification-Training-Classes-vertical")](/wp-content/uploads/2010/11/Microsoft-Certification-Training-Classes-vertical.png)
+A [renovação é gratuita](https://learn.microsoft.com/credentials/certifications/renew-your-microsoft-certification-faq). É uma avaliação online, sem fiscal, liberada seis meses antes do vencimento. Se você perder o prazo, precisa fazer a prova paga de novo.
 
-O foco aqui será detalhar as certificações Microsoft voltadas para a área de infraestrutura, e não comentarei sobre as certificações votladas para desenvolvedores. Então vamos lá…
+Existe também o [Applied Skills](https://learn.microsoft.com/credentials/support/applied-skills-faq), que é outra coisa. Você resolve um laboratório sobre um cenário específico, em vez de responder a uma prova sobre um cargo inteiro. Não expira.
 
-**MCTS**: Microsoft Certified Technology Specialist
+## As provas para quem é de infraestrutura
 
-A nova estrutura de certificações da Microsoft, visa fornecer certificações específicas para produtos , moldadas de acordo com as necessidades das empresas. O MCTS É o passo inicial para sua carreira de TI focada em produtos Microsoft. Seu principal objetivo é comprovar suas habilidades, como suportar, implementar e diagnosticar problemas em um determinado produto.
+| Prova | Certificação | Nível |
+|---|---|---|
+| AZ-900 | Azure Fundamentals | Fundamentals |
+| AI-901 | Azure AI Fundamentals | Fundamentals |
+| AZ-104 | Azure Administrator | Associate |
+| AZ-700 | Azure Network Engineer | Associate |
+| SC-500 | Cloud and AI Security Engineer | Associate |
+| AI-103 | Azure AI Apps and Agents Developer | Associate |
+| AZ-305 | Azure Solutions Architect | Expert |
+| AZ-401 | Agentic DevOps Engineer | Expert |
 
-Você pode se tornar um MCTS em uma série de produtos. Como são certificações em produtos e não são uma “formação” eu não vou entrar em detalhes sobre elas. Não tem mistério, você pode conferir todas neste link: <http://www.microsoft.com/learning/pt/br/certification/mcts.aspx#tab2>
+O AZ-305 sozinho não dá o título de arquiteto. Você também precisa do AZ-104 ativo. Dá para fazer as provas em qualquer ordem, mas a certificação só sai com as duas.
 
-**MCITP:** Microsoft Certified IT Professional
+## O que saiu, para você não estudar a prova errada
 
-A credencial Microsoft Certified IT Professional (MCITP) comprova que um indivíduo tem o conjunto de habilidades necessárias para realizar determinada função, como a de administrador de banco de dados ou a de administrador de sistemas corporativos de mensagem.
+Muito material antigo ainda aparece na busca. Estas provas foram trocadas:
 
-As certificações MCITP partem da proficiência técnica avaliada pelas certificações Microsoft Certified Technology Specialist (MCTS). Portanto, você ganhará uma ou mais certificações MCTS ao longo do caminho para a credencial MCITP.
+| Saiu | Quando | No lugar |
+|---|---|---|
+| AI-900 | 30/06/2026 | AI-901 |
+| AI-102 | 30/06/2026 | AI-103 |
+| AZ-500 | 31/08/2026 | SC-500 |
+| **AZ-400** | **01/02/2027** | **AZ-401** |
 
-Como esta formação é baseada no estilo “formação”, pois se faz necessária a realização de uma série de provas para obtê-las, vou detalhar um pouco mais. De qualquer forma, você pode obter mais detalhes em <http://www.microsoft.com/learning/pt/br/certification/mcitp.aspx#tab2>
+**Se você está estudando para o AZ-400**, a [última data é 1º de fevereiro de 2027](https://learn.microsoft.com/credentials/support/retired-certification-exams). Depois dela não dá para tirar nem renovar. Se a prova já está marcada para janeiro, vá em frente. Se você ainda vai começar, estude para o [AZ-401](https://learn.microsoft.com/credentials/certifications/agentic-devops-engineer-expert/) e veja na página se ele ainda está em beta.
 
-Abaixo vou comentar sobre as opções para Windows Client e Windows Server.
+A Microsoft publica a [lista de provas com data para sair](https://learn.microsoft.com/credentials/support/retired-certification-exams). Vale olhar antes de comprar curso ou agendar.
 
-> No último link citado acima, você verá ainda outras duas certificações voltadas para Windows Client, como MCITP Consumer Support Technician e MCITP Enterprise Support Technician, porém como elas são relacionadas ao Windows Vista, não irei citá-las abaixo, e estarão comentadas apenas as relacionadas ao Windows 7.
+## Por onde começar
 
-**<span style="text-decoration: underline;">Windows Client:</span>**
+**Nunca usei nuvem.** Faça o AZ-900. É uma prova de conceitos, boa para aprender o vocabulário. Sozinha, ela não prova que você sabe operar.
 
-**<span style="text-decoration: underline;">  
-</span>**
+**Já administro Linux ou Windows.** Pode ir direto ao AZ-104. O AZ-900 não é pré-requisito. É a prova que mais se parece com o trabalho de sysadmin: rede, identidade, máquina virtual, armazenamento e monitoramento.
 
-- **MCITP: Enterprise Desktop Support Technician 7**
+**Sou de redes.** AZ-104 e depois AZ-700.
 
-– 70-680: Windows 7, Configuring
+**Sou de segurança.** AZ-104 e depois SC-500.
 
-– 70-685: Windows 7, Enterprise Desktop Support Technician
+**Quero trabalhar com IA.** AI-901 dá a base. O AI-103 pede Python e é voltado para quem constrói aplicações. Para operar a infraestrutura de IA, o AZ-104 ajuda mais, junto com Kubernetes e GPU. O que muda nesse trabalho está no guia de [infraestrutura de IA](/infraestrutura-de-ia/).
 
-- **MCITP: Enterprise Desktop Administrator 7**
+## Como estudar
 
-– 70-680: Windows 7, Configuring
+1. Leia o guia oficial da prova. Ele lista cada assunto cobrado e o peso de cada parte.
+2. Pratique em uma assinatura de verdade. Ler sobre rede virtual não ensina a achar a regra que bloqueou o tráfego.
+3. Faça o simulado gratuito da Microsoft e volte aos assuntos em que errou.
+4. Só então marque a data. A nota mínima é 700.
 
-– 70-686: Windows 7, Enterprise Desktop Administrator
+Para a parte prática, mantenho o [Azure Cert Prep](https://azurecertprep.github.io/), gratuito e em inglês, com desafios para as provas de Azure desta página. Ele ainda cobre o AZ-400, e não o AZ-401.
 
- **<span style="text-decoration: underline;">Windows Server:</span>**
+## Tenho MCSA, MCSE ou MCITP. Ainda vale?
 
-**<span style="text-decoration: underline;">  
-</span>**
-
-- **MCITP: Server Administrator**
-
-– 70-640 (Windows Server 2008 Active Directory, Configuring);
-
-– 70-642 (Windows Server 2008 Network Infrastructure, Configuring);
-
-– 70-646 (Windows Server 2008, Server Administrator).
-
-- **MCITP: Enterprise Administrator:**
-
-– 70-640 (Windows Server 2008 Active Directory, Configuring);
-
-– 70-642 (Windows Server 2008 Network Infrastructure, Configuring);
-
-– 70-643 (Windows Server 2008 Applications Infrastructure, Configuring);
-
-– 70-647 (Windows Server 2008, Enterprise Administrator);
-
-– 70-680 (Windows 7, Configuring)
-
-> Conforme você podera ver no link <http://www.microsoft.com/learning/pt/br/certification/mcitp.aspx#tab2>, existem ainda certificações MCITP em Microsoft SQL Server, Microsoft Office Project Server e Microsoft Exchange Server, porém não irei comentar sobre elas, visto que o foco aqui será sobre as certificações de sistemas operacionais e infraestrutura de redes, e não de produtos.
-
-**E as provas de upgrade?**
-
-As provas de Upgrade são para o caso de você ser um MCSA ou MCSE em Windows 2003 e deseja fazer provas de atualização para a carreira baseada no Windows Server 2008. Você pode conferir sobre as provas de upgrade em: <http://www.microsoft.com/learning/en/us/certification/cert-windowsserver.aspx>
-
-Até a próxima!
+Continua no seu histórico, mas mostra conhecimento de produtos antigos. Coloque no currículo como parte da trajetória. Para uma vaga atual, o recrutador vai procurar as provas novas.
