@@ -157,3 +157,5 @@ Para apagar tudo, remova a pasta `incidente-04`.
 Se o erro acontece no treino, veja [CUDA out of memory: como resolver](/cuda-out-of-memory-como-resolver/). O laboratório anterior é o [driver de GPU quebrado](/incidente-03-driver-gpu-quebrado/).
 
 *Este laboratório faz parte do guia de [infraestrutura de IA](/infraestrutura-de-ia/).*
+
+*O cenário é fictício, mas o tipo de problema é real.*

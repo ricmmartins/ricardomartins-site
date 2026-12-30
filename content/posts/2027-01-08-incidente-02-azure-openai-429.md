@@ -171,3 +171,5 @@ Para apagar tudo, remova a pasta `incidente-02`.
 O diagnóstico em um deployment de verdade está no [playbook de troubleshooting](/troubleshooting-playbook-os-incidentes-que-vao-te-acordar-as-2am/). Para limites, regiões e PTU, veja [Azure OpenAI em produção](/azure-openai-em-producao-tokens-throughput-e-alta-disponibilidade/). O laboratório anterior é o [pod com GPU em Pending](/incidente-01-pod-gpu-pending/).
 
 *Este laboratório faz parte do guia de [infraestrutura de IA](/infraestrutura-de-ia/).*
+
+*O cenário é fictício, mas o tipo de problema é real.*

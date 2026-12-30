@@ -166,3 +166,5 @@ Para apagar tudo, remova a pasta `incidente-05`.
 5. Latência P99, este aqui
 
 *Este laboratório faz parte do guia de [infraestrutura de IA](/infraestrutura-de-ia/).*
+
+*O cenário é fictício, mas o tipo de problema é real.*

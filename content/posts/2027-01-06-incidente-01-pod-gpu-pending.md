@@ -170,3 +170,5 @@ Para apagar o ambiente:
 As outras causas de `Pending`, incluindo quota e autoscaler no AKS, estão em [pod com GPU em Pending no Kubernetes](/pod-gpu-pending-kubernetes-como-resolver/).
 
 *Este laboratório faz parte do guia de [infraestrutura de IA](/infraestrutura-de-ia/).*
+
+*O cenário é fictício, mas o tipo de problema é real.*

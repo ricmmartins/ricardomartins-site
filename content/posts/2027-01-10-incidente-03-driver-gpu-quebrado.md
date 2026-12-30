@@ -159,3 +159,5 @@ Os nomes dos pacotes e a forma de instalar o driver variam. Este nó usa Ubuntu 
 O caso parecido, em que o kernel novo já subiu sem driver, está no [playbook de troubleshooting](/troubleshooting-playbook-os-incidentes-que-vao-te-acordar-as-2am/). O laboratório anterior é o [429 do Azure OpenAI](/incidente-02-azure-openai-429/).
 
 *Este laboratório faz parte do guia de [infraestrutura de IA](/infraestrutura-de-ia/).*
+
+*O cenário é fictício, mas o tipo de problema é real.*
