@@ -22,9 +22,9 @@ series:
 
 Se o YouTube é o exercício clássico de **throughput e storage**, WhatsApp é o exercício clássico de **latência e conexões persistentes**. O desafio muda completamente: em vez de entregar arquivos grandes pra milhões de viewers passivos, precisamos entregar mensagens pequenas pra bilhões de usuários em tempo real e garantir que nenhuma se perca.
 
-WhatsApp processa mais de 100 bilhões de mensagens por dia. O que impressiona aqui não é só a escala, mas a pressão simultânea por latência baixa, conexões persistentes e durabilidade.
+Vamos dimensionar pra 100 bilhões de mensagens por dia. O difícil é juntar latência baixa, conexões persistentes e durabilidade no mesmo caminho.
 
-Vamos aplicar o [framework da série](/posts/system-design-na-pratica-como-pensar-sistemas-em-escala/).
+Vamos aplicar o [framework da série](/system-design-na-pratica-como-pensar-sistemas-em-escala/).
 
 **tl;dr:** o núcleo aqui é manter conexão persistente, gravar antes do ACK, rotear por sessão/device e tratar entrega como at-least-once com deduplicação no cliente.
 
@@ -61,7 +61,7 @@ Vamos aplicar o [framework da série](/posts/system-design-na-pratica-como-pensa
 
 ### Uma observação importante sobre a escala
 
-100 bilhões de mensagens/dia com 500M de usuários ativos = **200 mensagens por usuário por dia** em média. Parece pouco, mas o pico é brutal: horário comercial, eventos ao vivo, Ano Novo (WhatsApp processa ~75 bilhões de mensagens só em 31/dez).
+100 bilhões de mensagens/dia com 500M de usuários ativos = **200 mensagens por usuário por dia** em média. A média engana, porque o tráfego se concentra: horário comercial, eventos ao vivo e a virada do Ano Novo, quando cada fuso manda tudo no mesmo minuto.
 
 ## Fase 2: Estimativas
 
@@ -74,7 +74,12 @@ Pico: 1.15M × 5 = ~5.000.000 mensagens/segundo
 
 Tamanho médio de mensagem (texto): ~100 bytes
 Tamanho médio com metadata (timestamps, IDs, status): ~500 bytes
+
+Operações no backend por mensagem: 1 gravação + "entregue" + "lido" = 3
+Total: ~3.5M operações/s em média, ~15M/s no pico
 ```
+
+As confirmações dobram e triplicam a carga, e é fácil esquecer delas na conta. Em grupo é pior: uma mensagem pra 1.024 pessoas pode gerar 1.023 "entregue" e 1.023 "lido". Por isso os recibos vão em lote ("li até a mensagem 50") em vez de um por mensagem.
 
 ### Conexões
 
@@ -87,7 +92,9 @@ Se cada server aguenta ~200K conexões WebSocket estáveis:
   Servers necessários: 200M / 200K = ~1000 servers (só pra conexões)
 ```
 
-Mil servidores só pra manter conexão não é absurdo nesse cenário. Com redundância, drenagem de conexão e folga operacional, essa conta sobe fácil pra 1500-2000+ instâncias.
+Com redundância e folga pra deploy, essa conta sobe pra 1500-2000 instâncias.
+
+O número de conexões por server também define o tamanho do estrago. Quando um server com 200 mil conexões cai, 200 mil celulares tentam reconectar ao mesmo tempo, cada um com handshake TLS, autenticação e sincronização de pendências. Se todos tentarem no mesmo segundo, derrubam o próximo server, e assim por diante. O client espera um tempo aleatório antes de reconectar e aumenta a espera a cada falha (backoff exponencial com jitter).
 
 ### Storage
 
@@ -107,7 +114,7 @@ Mídia: 30 dias de retenção = ~30 PB ativo
 
 Diferente do YouTube (pull-based: usuário pede o vídeo), messaging é **push-based**: a mensagem precisa **chegar** no recipient sem ele pedir.
 
-Isso exige **conexão persistente** entre client e server. HTTP request-response não funciona aqui: a latência de abrir/fechar conexão a cada mensagem seria inaceitável.
+Isso exige **conexão persistente** entre client e server. HTTP request-response não resolve, porque o server não tem como iniciar o envio.
 
 ### WebSockets: a espinha dorsal
 
@@ -236,10 +243,8 @@ Diferente dos artigos anteriores, aqui o protocolo principal é **WebSocket com 
   "id": "msg_uuid_123",
   "conversation_id": "conv_abc",
   "recipient_id": "usr_bob",
-  "content": {
-    "type": "text",
-    "body": "E aí, beleza?"
-  },
+  "recipient_device_id": "dev_bob_phone",
+  "ciphertext": "base64(...)",
   "timestamp": 1716163200000
 }
 
@@ -257,10 +262,7 @@ Diferente dos artigos anteriores, aqui o protocolo principal é **WebSocket com 
   "id": "msg_uuid_123",
   "conversation_id": "conv_abc",
   "sender_id": "usr_alice",
-  "content": {
-    "type": "text",
-    "body": "E aí, beleza?"
-  },
+  "ciphertext": "base64(...)",
   "timestamp": 1716163200042
 }
 
@@ -276,6 +278,8 @@ Diferente dos artigos anteriores, aqui o protocolo principal é **WebSocket com 
   "message_id": "msg_uuid_123"
 }
 ```
+
+O campo é `ciphertext` de propósito. Com criptografia end-to-end, o server roteia bytes que ele não consegue ler, então nada no protocolo pode depender do conteúdo.
 
 ### REST endpoints (operações auxiliares)
 
@@ -303,7 +307,7 @@ O problema central: Alice está conectada no Chat Server A. Bob está no Chat Se
 Precisa de um mapeamento em tempo real:
 
 ```
-user_id → { chat_server_id, connection_id, last_heartbeat }
+user_id → { device_id → { chat_server_id, connection_id, last_heartbeat } }
 ```
 
 **Opções de storage:**
@@ -314,7 +318,9 @@ user_id → { chat_server_id, connection_id, last_heartbeat }
 | Consistent Hash Ring | Cada server sabe seus users | Complexo, rebalanceamento |
 | Redis Cluster (sharded) | Rápido + distribuído | Precisa gerenciar slots |
 
-**Redis Cluster** é a escolha mais comum. Chave: `session:{user_id}`, valor: `{server_id, connected_at}`. TTL de 5 minutos com heartbeat renovando.
+**Redis Cluster** é a escolha mais comum. Chave: `session:{user_id}`, com um campo por device, porque Bob pode estar no celular e no desktop, em servers diferentes. TTL de 90 segundos, com heartbeat a cada 30 renovando.
+
+**Esse mapa vai mentir às vezes.** Se o Chat Server B cai, o Redis continua dizendo que Bob está nele até o TTL vencer. A mensagem está salva, mas ninguém avisa o Bob. Por isso, o Chat Server A espera o "delivered" por alguns segundos. Se não chegar, trata Bob como offline e manda push. O registro da sessão serve pra acelerar a entrega, e a garantia vem do banco.
 
 ### Fluxo completo de uma mensagem
 
@@ -380,6 +386,8 @@ Se server crash entre 4 e 6:
   → Mensagem está no DB → quando recipient reconecta, recebe
 ```
 
+"Persiste no DB" quer dizer gravado em mais de um nó. Com ACK depois de uma réplica só, a perda desse disco apaga uma mensagem que Alice já viu com ✓. Em Cassandra com 3 réplicas, grave e leia com `QUORUM` (2 de 3).
+
 ### Ordenação de mensagens
 
 Mensagens numa conversa devem chegar na ordem. Mas com múltiplos servers e rede assíncrona, como garantir?
@@ -399,7 +407,13 @@ Cada conversa tem um counter atômico. Toda mensagem recebe um `sequence_number`
 
 O client reordena baseado no sequence number. Se recebe msg 49 antes da 48, segura até 48 chegar (ou pede retry após timeout).
 
-**Onde armazenar o counter?** Redis com INCR atômico: `INCR conv:{conv_id}:seq`. Operação O(1) e thread-safe.
+**Onde armazenar o counter?** Redis com `INCR conv:{conv_id}:seq` é atômico e rápido, mas sozinho tem três falhas:
+
+1. **Retry ganha número novo.** Alice não recebeu o ACK e reenviou. Se o server fizer `INCR` de novo, a mesma mensagem entra como 47 e 48. Antes de incrementar, consulte se aquele `message_id` já tem número. As duas operações vão num script Lua, pra ninguém entrar no meio.
+
+2. **Failover volta o counter.** A replicação do Redis é assíncrona, e a [documentação avisa que escritas confirmadas podem se perder](https://redis.io/docs/latest/operate/oss_and_stack/reference/cluster-spec/). Se a réplica assume com o counter em 45, os números 46 e 47 saem de novo, pra outras mensagens. Depois de um failover, recomece do maior número gravado no banco, com folga. E a tabela precisa aguentar número repetido, o que muda a chave primária (veja o Deep Dive 5).
+
+3. **Buraco na sequência.** O server pega o 48 e cai antes de gravar. O client recebe o 49 e ficaria esperando o 48 pra sempre. Depois de 1 ou 2 segundos, ele pergunta ao server, que responde "48 não existe", e a conversa segue.
 
 ### Message queue como buffer
 
@@ -409,7 +423,7 @@ Pra picos extremos (Ano Novo, eventos), mensagens entram mais rápido do que pod
 Sender → Chat Server → Kafka (topic: messages) → Consumer → Recipient
 ```
 
-Kafka absorve o pico. Se consumers ficam pra trás, mensagens acumulam no topic e são processadas quando o sistema recupera. Com replicação e ACKs configurados direito, você ganha durabilidade suficiente pra atravessar o pico sem derrubar a entrega.
+Kafka absorve o pico: se os consumers ficam pra trás, as mensagens acumulam no topic e são processadas quando o sistema recupera. Use `acks=all` com `min.insync.replicas=2` pra não perder o que já foi confirmado, e particione por `conversation_id`, senão a ordem da conversa se perde entre partições.
 
 ## Deep Dive 3: Presença online
 
@@ -484,7 +498,9 @@ Se 10M de usuários mudam status/minuto × 100 contatos = 1 bilhão de updates/m
 <text x="355" y="68" text-anchor="middle" font-size="10" fill="#555">heartbeat (cada 30s)</text>
 </svg>
 
-Redis com TTL funciona muito bem aqui: se o client cair sem mandar "going offline", a key expira sozinha e o status vira offline sem job de cleanup.
+Se o client cair sem mandar "going offline", a key expira sozinha e o status vira offline sem job de cleanup.
+
+O TTL de 60s com heartbeat de 30s tolera um heartbeat perdido. Com TTL de 35s, qualquer oscilação do 4G faria o contato piscar entre online e offline.
 
 ## Deep Dive 4: Criptografia end-to-end (E2E)
 
@@ -493,10 +509,10 @@ Redis com TTL funciona muito bem aqui: se o client cair sem mandar "going offlin
 O server **nunca** tem acesso ao conteúdo da mensagem. Só o sender e o recipient conseguem ler.
 
 ```
-Alice (plain) → encrypt com chave de Bob → [ciphertext] → Server → [ciphertext] → decrypt com chave de Bob → Bob (plain)
+Alice (plain) → cifra com a chave da sessão Alice↔Bob → [ciphertext] → Server → [ciphertext] → decifra com a mesma chave → Bob (plain)
 ```
 
-O server só vê ciphertext. Mesmo se alguém invadir o server, as mensagens são ilegíveis.
+O server só vê ciphertext. Quem invadir o server não lê as mensagens, mas ainda vê os metadados: quem falou com quem, quando e quanto. O roteamento depende deles, então a E2E não esconde essa parte.
 
 ### Signal Protocol (usado pelo WhatsApp)
 
@@ -515,7 +531,8 @@ O WhatsApp usa o **Signal Protocol** (Double Ratchet Algorithm):
 | Storage | Server armazena ciphertext (mesmo tamanho + overhead de ~40 bytes) |
 | Busca | **Impossível** buscar conteúdo de mensagens no server-side |
 | Backup | Backup de mensagens precisa ser encrypt/decrypt no client |
-| Grupos | Cada mensagem é encrypted N vezes (uma pra cada membro) |
+| 1:1 com vários devices | A mensagem é cifrada uma vez pra cada device do destinatário e do remetente |
+| Grupos | A mensagem é cifrada uma vez; a chave do sender é que vai pra cada membro |
 | Mídia | Mídia é encrypted com chave simétrica; chave é enviada via mensagem E2E |
 
 ### E2E em grupos
@@ -529,7 +546,7 @@ Mensagem pro grupo de 100 pessoas: o sender **não** encrypta 100 vezes individu
 3. Todos os membros têm a sender key do sender e podem decriptar
 4. Se alguém sai do grupo → nova sender key é gerada e redistribuída
 
-Uma encrypt por mensagem (independente do tamanho do grupo). Eficiente.
+É uma cifragem por mensagem, qualquer que seja o tamanho do grupo. O custo aparece na saída de alguém: em um grupo de 1.024, cada membro gera uma chave nova e distribui pros outros. São até ~1 milhão de mensagens de chave se todos trocarem de uma vez, e por isso cada um troca só quando for falar de novo.
 
 ## Deep Dive 5: Database design
 
@@ -540,31 +557,45 @@ Uma encrypt por mensagem (independente do tamanho do grupo). Eficiente.
 ```
 CREATE TABLE messages (
     conversation_id UUID,
+    bucket DATE,              -- dia da mensagem
     sequence_number BIGINT,
     message_id UUID,
     sender_id UUID,
-    content_encrypted BLOB,
-    content_type TEXT,        -- 'text', 'image', 'video'
-    media_url TEXT,
-    status TEXT,              -- 'sent', 'delivered', 'read'
+    ciphertext BLOB,
     created_at TIMESTAMP,
-    PRIMARY KEY (conversation_id, sequence_number)
-) WITH CLUSTERING ORDER BY (sequence_number ASC);
+    PRIMARY KEY ((conversation_id, bucket), sequence_number, message_id)
+) WITH CLUSTERING ORDER BY (sequence_number ASC)
+  AND default_time_to_live = 2592000   -- 30 dias
+  AND compaction = {'class': 'TimeWindowCompactionStrategy',
+                    'compaction_window_unit': 'DAYS',
+                    'compaction_window_size': 1};
+
+CREATE TABLE receipts (
+    conversation_id UUID,
+    device_id UUID,
+    delivered_up_to BIGINT,   -- "entregue até a mensagem N"
+    read_up_to BIGINT,        -- "lido até a mensagem N"
+    PRIMARY KEY (conversation_id, device_id)
+);
 ```
 
 **Por que esse modelo funciona:**
 
-- **Partition key: conversation_id**: todas as mensagens de uma conversa ficam no mesmo nó. Query "últimas 50 mensagens da conversa X" é uma leitura sequencial em disco (extremamente rápida).
-- **Clustering key: sequence_number**: mensagens são armazenadas ordenadas fisicamente. Range scan por order é O(N).
-- **Write-optimized:** Cassandra é append-only (LSM tree). Escrita é absurdamente rápida (~1ms).
+- **Partition key `(conversation_id, bucket)`**: as mensagens de um dia da conversa ficam juntas, e a leitura é sequencial. Sem o bucket, um grupo movimentado vira uma partição que só cresce e pesa em toda leitura e compactação.
+- **`message_id` na clustering key**: em Cassandra, `INSERT` com chave repetida sobrescreve sem avisar. Se a chave fosse só `sequence_number` e o counter voltasse depois de um failover, a mensagem nova apagaria a antiga, em silêncio. Com o `message_id` junto, as duas sobrevivem, e um retry grava por cima de si mesmo.
+- **Recibo em tabela separada**: num grupo, "entregue" é diferente pra cada device, então um campo `status` na mensagem não representa a realidade. Guardar "até a mensagem N" faz 500 confirmações virarem uma escrita.
+- **Append-only (LSM tree)**: a escrita não precisa ler antes.
+
+**A armadilha: usar Cassandra como fila.** O instinto é apagar a mensagem assim que ela é entregue. Só que cada `DELETE` grava um marcador (tombstone), e a leitura seguinte precisa passar por todos eles até achar o que está vivo. É um [antipattern conhecido](https://datastax.com/blog/cassandra-anti-patterns-queues-and-queue-datasets): a reconexão fica mais lenta justamente nas conversas mais ativas. Duas coisas evitam isso. A leitura começa em `delivered_up_to`, pulando o que já foi, e a remoção fica por conta do TTL com compactação por janela, que descarta arquivos inteiros quando o dia vence.
 
 ### Sizing
 
 ```
 100B mensagens/dia × 500 bytes = 50 TB/dia
 Se o produto retiver mensagens não entregues por até 30 dias = ~1.5 PB
-Mensagens já entregues podem ser apagadas do server ou migradas
-  (com E2E, o conteúdo não precisa ficar disponível indefinidamente no backend)
+Com replicação 3x: ~4.5 PB
+  O TTL apaga tudo em 30 dias, entregue ou não. Se a política for apagar
+  logo após a entrega, o caminho é encurtar o TTL, sem DELETE por mensagem
 ```
 
 ### Conversa metadata (separado)
@@ -591,8 +622,15 @@ CREATE TABLE users (
     phone_number VARCHAR(20) UNIQUE,
     display_name VARCHAR(100),
     avatar_url TEXT,
-    public_key BYTEA,          -- pra E2E key exchange
     created_at TIMESTAMP
+);
+
+CREATE TABLE devices (
+    id UUID PRIMARY KEY,
+    user_id UUID REFERENCES users(id),
+    identity_key BYTEA,        -- chave pública, uma por device
+    signed_prekey BYTEA,
+    linked_at TIMESTAMP
 );
 ```
 
@@ -616,10 +654,10 @@ Fan-out de grupo grande:
 
 ```
 Sender envia 1 mensagem → Server precisa entregar pra 1023 recipients
-Se cada entrega leva 5ms → 5 segundos pra todos receberem?
+Se cada entrega leva 5ms, em sequência → 5 segundos pra todos receberem
 ```
 
-**Solução: paralelismo.** Não entrega sequencialmente. O message service publica um evento no broker, múltiplos Chat Servers processam em paralelo. Entrega pra todos em <100ms.
+**Solução: agrupar por server.** O message service consulta as sessões dos 1.023 membros de uma vez e agrupa por Chat Server. Em vez de 1.023 envios, faz um por server envolvido, com a lista de destinatários, e cada server entrega localmente em paralelo. A mensagem é gravada uma vez só, na partição da conversa.
 
 ### Client está offline há 3 dias: 500 mensagens acumuladas
 
@@ -662,9 +700,9 @@ Quando reconecta:
 
 1. **Geo-routing:** conectar usuário ao Chat Server mais próximo geograficamente (DNS anycast ou geo load balancer)
 2. **Connection draining:** antes de desligar um server pra manutenção, migrar conexões gracefully pro outro
-3. **Message compaction:** após entrega confirmada + E2E, deletar conteúdo do server (só manter tombstone pro audit)
+3. **Retenção curta:** baixar o TTL das mensagens entregues, já que o histórico vive no client
 4. **Rate limiting inteligente:** detectar spam patterns (1000 msgs/minuto) sem bloquear usuários legítimos
-5. **Multi-device:** sincronizar estado entre phone + desktop + web (WhatsApp Web model via QR code e relay)
+5. **Multi-device:** no WhatsApp, [cada device tem sua própria chave de identidade](https://engineering.fb.com/2021/07/14/security/whatsapp-multi-device/), e quem envia cifra a mensagem uma vez pra cada device das duas pontas. O celular não precisa estar ligado pro desktop receber. Pra arquitetura, muda a unidade de tudo: sessão, recibo e pendência são por device, e o tráfego 1:1 multiplica pelo número de devices
 
 ## Resumo
 
@@ -679,9 +717,7 @@ Quando reconecta:
 | Push notifications | APNs + FCM | Alcançar users offline |
 | Criptografia | Signal Protocol (E2E) | Privacidade real, forward secrecy |
 | Media | Blob Storage + CDN | Arquivos grandes, entrega global |
-| Deduplicação | Client-generated UUID | Idempotência sem server-side tracking |
-
-Se a pergunta vier como "Design a messaging system like WhatsApp.", o fechamento certo é esse: WebSocket para conexão persistente, persistência antes do ACK e roteamento por sessão/device para não perder mensagem nem quebrar multi-device.
+| Deduplicação | Client-generated UUID + consulta antes do INCR | Retry não vira mensagem nova |
 
 ## Leitura complementar
 
