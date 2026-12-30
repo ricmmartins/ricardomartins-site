@@ -1,4 +1,4 @@
-"""Uma GPU de 24 GiB de mentira, com um modelo de 8B carregado. Não edite este arquivo.
+"""Uma GPU simulada de 24 GiB, com um modelo de 8B carregado. Não edite este arquivo.
 
 Conta memória de verdade, mas não calcula nada.
   Pesos: 8,03 bilhões de parâmetros em FP16 (2 bytes cada)

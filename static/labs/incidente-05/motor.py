@@ -1,4 +1,4 @@
-"""Um motor de inferência de mentira. Não edite este arquivo.
+"""Um motor de inferência simulado. Não edite este arquivo.
 
 O motor trabalha em passos. Em cada passo ele:
   1. processa os tokens de prompt que o escalonador mandou (prefill);

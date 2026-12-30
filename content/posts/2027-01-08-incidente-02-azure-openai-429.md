@@ -16,7 +16,7 @@ tags:
 
 Este é o incidente 2 de uma série de cinco. Você recebe uma aplicação quebrada, investiga e corrige. Um script confere o resultado.
 
-Só precisa de Python 3. Não usa GPU, Docker nem conta em nuvem. Uma API falsa roda no seu computador e recusa requisições de um jeito parecido com o de um deployment do Azure OpenAI.
+Só precisa de Python 3. Não usa GPU, Docker nem conta em nuvem. Uma API simulada roda no seu computador e recusa requisições de um jeito parecido com o de um deployment do Azure OpenAI.
 
 **Tempo:** 20 a 30 minutos. **Nível:** você lê e altera um script Python curto.
 
@@ -43,7 +43,7 @@ Leia os scripts antes de rodar. O servidor só escuta em `127.0.0.1` e termina j
 |---|---|
 | `app.py` | A aplicação com problema. É o único que você altera |
 | `cliente.py` | Imita as repetições automáticas do SDK da OpenAI |
-| `servidor.py` | A API falsa, com limite de 300 requisições por minuto (RPM) |
+| `servidor.py` | A API simulada, com limite de 300 requisições por minuto (RPM) |
 | `verificar.py` | Confere a sua correção |
 
 Depois de uns 30 segundos aparece um resumo. O começo dele é parecido com este:
@@ -150,7 +150,7 @@ def rodar_lote(cliente, resultados):
 python3 verificar.py
 ```
 
-O total fica perto de 112. Ainda aparecem alguns 429 entre os segundos 14 e 20, porque a API falsa reduz o limite de propósito nesse trecho. As repetições absorvem isso e ninguém fica sem resposta.
+O total fica perto de 112. Ainda aparecem alguns 429 entre os segundos 14 e 20, porque a API simulada reduz o limite de propósito nesse trecho. As repetições absorvem isso e ninguém fica sem resposta.
 
 </details>
 
