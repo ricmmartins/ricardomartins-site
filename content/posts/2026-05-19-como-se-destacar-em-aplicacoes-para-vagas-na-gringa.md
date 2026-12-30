@@ -205,10 +205,10 @@ Escreva sobre:
 
 Um side project completo demonstra que você:
 
-1. **Consegue ir de zero a deploy.** não precisa de alguém segurando sua mão
-2. **Toma decisões de arquitetura.** escolheu banco, framework, infra
-3. **Resolve problemas reais.** mesmo que o "problema" seja pequeno
-4. **Mantém software.** atualizou dependências? Corrigiu bugs? Tem monitoring?
+1. **Consegue ir de zero a deploy.** Não precisa de alguém segurando sua mão
+2. **Toma decisões de arquitetura.** Escolheu banco, framework, infra
+3. **Resolve problemas reais.** Mesmo que o "problema" seja pequeno
+4. **Mantém software.** Atualizou dependências? Corrigiu bugs? Tem monitoring?
 
 O projeto não precisa ter milhares de usuários. Precisa estar **no ar, funcionando, e demonstrar competência**.
 
@@ -229,9 +229,9 @@ Mas networking não é mandar "Hi, can you refer me?" pra 50 pessoas aleatórias
 **Networking que funciona:**
 
 - **Participe de comunidades.** Discord, Slack, meetups. Responda perguntas, ajude outros engenheiros.
-- **Contribua em open source.** você vai interagir com engenheiros de empresas que te interessam naturalmente.
-- **Vá a conferências.** mesmo online. Faça perguntas nos Q&As, participe dos hallway tracks.
-- **Construa relacionamentos antes de precisar.** a hora de fazer networking é quando você NÃO está procurando emprego.
+- **Contribua em open source.** Você vai interagir com engenheiros de empresas que te interessam naturalmente.
+- **Vá a conferências.** Mesmo online. Faça perguntas nos Q&As, participe dos hallway tracks.
+- **Construa relacionamentos antes de precisar.** A hora de fazer networking é quando você NÃO está procurando emprego.
 
 Quando você finalmente pedir uma referral, a pessoa precisa poder dizer pro hiring manager: "Eu conheço esse cara, ele é bom, trabalhamos juntos em X."
 
@@ -290,11 +290,11 @@ Mas sabe o que essa vaga tinha? **Total fit** com minha experiência. Com o que 
 
 O que mudou o jogo pra mim:
 
-1. **Foquei em poucas vagas por vez.** pesquisei profundamente cada uma, mas sendo mais crítico e aplicando apenas para aquelas onde eu tinha a maioria dos requisitos pedidos, não apenas 2-3
-2. **Construí presença online consistente.** blog, GitHub, LinkedIn ativos
-3. **Investi em inglês de verdade.** não só leitura
-4. **Networking genuíno.** ajudei pessoas antes de pedir qualquer coisa
-5. **Paciência.** o processo leva meses, não dias
+1. **Foquei em poucas vagas por vez.** Pesquisei profundamente cada uma, mas sendo mais crítico e aplicando apenas para aquelas onde eu tinha a maioria dos requisitos pedidos, não apenas 2-3
+2. **Construí presença online consistente.** Blog, GitHub, LinkedIn ativos
+3. **Investi em inglês de verdade.** Não só leitura
+4. **Networking genuíno.** Ajudei pessoas antes de pedir qualquer coisa
+5. **Paciência.** O processo leva meses, não dias
 
 A realidade é que conseguir uma vaga na gringa é um projeto de médio prazo. Trate como tal: com planejamento, execução consistente, e iteração baseada em feedback.
 
@@ -306,7 +306,7 @@ Já vi gente brilhante que, depois de entrar numa big tech, parou de escrever, p
 
 **Você não é seu cargo.** Estratégia corporativa muda, ciclos econômicos viram, times de alta performance são cortados. Eu vi isso acontecer ao meu redor várias vezes.
 
-O que te protege não é o crachá. É o que você constrói fora da descrição de cargo:
+O que te protege é o que você constrói fora da descrição de cargo:
 
 - **Seu blog** é o portfólio que trabalha pra você 24/7
 - **Suas contribuições** são a prova de que você entrega valor

@@ -307,7 +307,7 @@ A reunião de revisão é onde o aprendizado realmente acontece. Boas práticas:
 
 1. **Facilitador inicia reforçando os princípios blameless** (1 minuto): "Estamos aqui para aprender, não para culpar. Assumimos que todos agiram com as melhores intenções."
 
-2. **Revisão da timeline** (15-20 minutos): caminhar cronologicamente pelos eventos, permitindo que cada participante adicione contexto e corrija imprecisões.
+2. **Revisão da timeline** (15-20 minutos): caminhar cronologicamente pelos eventos enquanto cada participante adiciona contexto e corrige imprecisões.
 
 3. **Discussão de causa raiz e fatores contribuintes** (20-30 minutos): usar a técnica dos "5 Porquês" para aprofundar além da causa superficial.
 

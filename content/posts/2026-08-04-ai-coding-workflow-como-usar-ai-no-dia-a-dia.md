@@ -31,7 +31,7 @@ series:
 | Documentar runbook | 1-2h escrevendo do zero | 15-30min: AI gera draft, eu reviso e customizo |
 | Code review em IaC | 15-30min lendo + comentando | 5min AI-assisted + meus 5min pra decisões de design |
 
-Pra mim, o ganho real não é "código grátis". É **encurtar o ciclo de feedback**. Você testa hipótese mais rápido, compara mais opções e chega melhor preparado na hora de decidir.
+Pra mim, o ganho real é **encurtar o ciclo de feedback**. Você testa hipótese mais rápido, compara mais opções e chega melhor preparado na hora de decidir.
 
 ## Os 3 modos de usar AI
 

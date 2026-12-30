@@ -17,7 +17,7 @@ series:
   - "AI por dentro: de tokens a agents"
 ---
 
-No post anterior, eu destrinchei como agents funcionam: LLM, tools e loop. Agora a conversa muda de nível. O problema não é fazer um demo de 5 minutos. É projetar um agent que aguente produção, rode 24/7 e não precise de babá.
+No post anterior, eu destrinchei como agents funcionam: LLM, tools e loop. Agora a conversa muda de nível. Um demo de 5 minutos é fácil. O problema é projetar um agent que aguente produção, rode 24/7 e não precise de babá.
 
 Continua sendo design de sistema, com as perguntas de sempre: quais são os requisitos, quais os failure modes, como escala e como monitora?
 
@@ -437,11 +437,11 @@ GUARDRAILS = {
 
 ## O que levar pra segunda-feira
 
-- **Comece com escopo pequeno.** Um agent que faz uma coisa bem vale mais do que um agent que tenta fazer tudo e erra metade.
-- **Tool design pesa mais do que parece.** Tools idempotentes, com retornos informativos e descriptions claras.
-- **Modelo maior não é sempre melhor.** GPT-4o-mini pra tasks simples, GPT-4o pra tasks que requerem raciocínio.
-- **Planning strategy depende da complexidade.** ReAct pra 1-3 steps, plan-then-execute pra 4-8, hierarchical pra 10+.
-- **Design pra falha desde o dia 1.** Retries, fallback humano, limits de iteração, observabilidade.
+- Comece com escopo pequeno. Um agent que faz uma coisa bem vale mais do que um agent que tenta fazer tudo e erra metade.
+- Tool design pesa mais do que parece. Tools idempotentes, com retornos informativos e descriptions claras.
+- Modelo maior não é sempre melhor. GPT-4o-mini pra tasks simples, GPT-4o pra tasks que requerem raciocínio.
+- Planning strategy depende da complexidade. ReAct pra 1-3 steps, plan-then-execute pra 4-8, hierarchical pra 10+.
+- Design pra falha desde o dia 1. Retries, fallback humano, limits de iteração, observabilidade.
 
 O próximo post entra num ponto que separa demo de sistema útil: **[memória, estado e consistência](/ai-agents-memoria-estado-e-consistencia/)**.
 

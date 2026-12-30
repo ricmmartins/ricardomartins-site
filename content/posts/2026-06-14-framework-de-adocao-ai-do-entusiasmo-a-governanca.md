@@ -130,7 +130,7 @@ Antes de começar, o time define:
 - Quais sinais de infra indicam que aquilo escala de verdade
 - Qual é o próximo passo se der certo
 
-Experimento sem critério de sucesso não é experimento. É passatempo caro.
+Sem esses critérios, ninguém sabe quando encerrar o experimento nem quando escalar.
 
 ## Fase 5: escala e governança
 
@@ -155,7 +155,7 @@ Documente procedimento pra pico de tráfego, rotação de versão sem downtime, 
 
 ## Fase 6: adoção contínua
 
-Infra de IA não é projeto com data pra acabar. É capacidade operacional. Ou você trata assim, ou passa o ano repetindo piloto.
+Trate infra de IA como capacidade operacional, sem data pra acabar. Senão você passa o ano repetindo piloto.
 
 ### Cadência trimestral
 

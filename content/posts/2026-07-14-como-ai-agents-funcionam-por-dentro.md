@@ -386,11 +386,11 @@ Regra prática: se você consegue cobrir quase tudo com script, escreva o script
 
 ## O que levar pra segunda-feira
 
-- **Agent = LLM + tools + loop.** É um controller pattern que você já conhece, com um LLM no lugar da lógica hardcoded.
-- **Tools são o que definem o poder do agent.** Um agent é tão bom quanto as ferramentas que tem acesso.
-- **Guardrails não são opcionais em produção.** Classifique tools por risco, implemente aprovação humana pra ações destrutivas, limite iterações.
-- **Custo escala com complexidade da tarefa.** Cada iteração do loop custa tokens. Poucas voltas ficam baratas. Histórico longo e muitas tools fazem a conta subir rápido.
-- **Não use agents onde um script resolve.** Agents adicionam incerteza. Use-os onde a flexibilidade justifica o trade-off.
+- Agent = LLM + tools + loop. É um controller pattern que você já conhece, com um LLM no lugar da lógica hardcoded.
+- Tools são o que definem o poder do agent. Um agent é tão bom quanto as ferramentas que tem acesso.
+- Guardrails não são opcionais em produção. Classifique tools por risco, implemente aprovação humana pra ações destrutivas, limite iterações.
+- Custo escala com complexidade da tarefa. Cada iteração do loop custa tokens. Poucas voltas ficam baratas. Histórico longo e muitas tools fazem a conta subir rápido.
+- Não use agents onde um script resolve. Agents adicionam incerteza. Use-os onde a flexibilidade justifica o trade-off.
 
 Aquele demo do seu colega na terça-feira? Agora você sabe o que roda por trás: um loop que chama `get_server_metrics` cinco vezes, compara os resultados, e chama `create_ticket` pro servidor com mais CPU. Nenhuma mágica. Só um controller loop com um LLM decidindo o próximo passo.
 

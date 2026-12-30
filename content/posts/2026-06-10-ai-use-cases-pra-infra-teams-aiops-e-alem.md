@@ -27,7 +27,7 @@ Décimo terceiro post da série. No [anterior](/troubleshooting-playbook-os-inci
 
 ## Invertendo a lente
 
-Nos últimos 12 posts, você montou infra pra IA: GPU, cluster, pipeline, segurança, monitoramento, custo. Beleza. Mas e usar IA no **seu** dia a dia? Análise de logs, detecção de anomalia, capacity planning, geração de IaC, apoio em incidentes. AIOps não é mágica e também não nasceu ontem. É só aplicar modelos e inferência em problemas operacionais que já consomem boa parte do seu tempo.
+Nos últimos 12 posts, você montou infra pra IA: GPU, cluster, pipeline, segurança, monitoramento, custo. Beleza. Mas e usar IA no **seu** dia a dia? Análise de logs, detecção de anomalia, capacity planning, geração de IaC, apoio em incidentes. AIOps é aplicar modelos e inferência em problemas operacionais que já consomem boa parte do seu tempo.
 
 ## Use case 1: análise de logs com LLMs
 

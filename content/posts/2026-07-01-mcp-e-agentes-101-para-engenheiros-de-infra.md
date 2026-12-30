@@ -139,7 +139,7 @@ A partir daí, qualquer host compatível com MCP, como a extensão oficial de AK
 
 Cenário: 3 da manhã, alerta de pod em crash loop em produção. Em vez de abrir cinco abas: Azure Monitor, um terminal com `kubectl`, Resource Health, Advisor, você pergunta para o agent: "por que o pod de checkout caiu de novo?". O modelo, vendo as tools disponíveis, decide sozinho a sequência: chama `detectors` para verificar se o AKS já sinalizou algum problema conhecido na service mesh ou no control plane, chama `monitor` para puxar métricas de CPU e memória do node, chama `kubectl` para capturar os eventos recentes do pod. Você nunca escreveu esse script: ele emergiu da combinação entre a pergunta e as tools disponíveis naquele momento.
 
-O detalhe mais importante do ponto de vista operacional é o `--access-level readonly`. Isso não é "só mais um parâmetro"; é o guardrail mais importante do servidor inteiro. Sem ele, esse mesmo agent poderia, em teoria, decidir "corrigir" o problema escalando o deployment ou reiniciando um node por conta própria. Com `readonly`, ele só pode observar.
+O detalhe mais importante do ponto de vista operacional é o `--access-level readonly`. Sem ele, esse mesmo agent poderia, em teoria, decidir "corrigir" o problema escalando o deployment ou reiniciando um node por conta própria. Com `readonly`, ele só pode observar.
 
 ## Construindo um agent do zero
 
@@ -166,7 +166,7 @@ if __name__ == "__main__":
     mcp.run(transport="stdio")
 ```
 
-Esse é o padrão real do SDK oficial em Python (`mcp.server.fastmcp.FastMCP`): o decorator captura automaticamente o nome da função, os type hints e a docstring para gerar o JSON schema que o modelo lê; por isso a docstring não é comentário, é interface. Você registra a função, escolhe um transport (`stdio` para uso local, `streamable-http` para uso remoto e multiusuário, com OAuth se ficar exposto externamente), e qualquer host compatível passa a enxergar essa capability.
+Esse é o padrão real do SDK oficial em Python (`mcp.server.fastmcp.FastMCP`): o decorator captura automaticamente o nome da função, os type hints e a docstring para gerar o JSON schema que o modelo lê; por isso, trate a docstring como interface. Você registra a função, escolhe um transport (`stdio` para uso local, `streamable-http` para uso remoto e multiusuário, com OAuth se ficar exposto externamente), e qualquer host compatível passa a enxergar essa capability.
 
 Acima de tudo isso está o próprio loop de execução: o orquestrador que envia prompt e tools para o modelo, recebe a intenção de chamar algo, executa isso de verdade, devolve o resultado e repete, sempre com limite de iterações, porque sem isso um agent confuso pode ficar chamando a mesma tool de novo e de novo, e cada chamada é uma requisição de API faturada. E, por fim, memória: quanto da conversa cabe na context window, se você precisa buscar informação externa (RAG), se precisa persistir estado entre sessões.
 
@@ -213,7 +213,7 @@ Por fim, custo é métrica operacional, não só financeira. Cada iteração do 
 
 ## Fechando
 
-MCP é o protocolo que padroniza como agents se conectam a tools e dados: o LSP do mundo dos agents. Um agent é modelo, tools, loop de execução e guardrails. Não é mágica: é uma arquitetura com um componente não determinístico no meio. Um time de agents é composição: vários agents especializados coordenados, com os mesmos trade-offs de qualquer sistema distribuído. E, como o `aks-mcp` mostra, isso já não é mais experimento de laboratório. É tooling oficial rodando contra clusters de produção, com os mesmos riscos e as mesmas exigências de qualquer outro componente que toca infraestrutura crítica: least privilege, observabilidade, limites de custo e approval gates sempre que a ação for irreversível.
+MCP é o protocolo que padroniza como agents se conectam a tools e dados: o LSP do mundo dos agents. Um agent é modelo, tools, loop de execução e guardrails. É uma arquitetura com um componente não determinístico no meio. Um time de agents é composição: vários agents especializados coordenados, com os mesmos trade-offs de qualquer sistema distribuído. E, como o `aks-mcp` mostra, isso já é tooling oficial rodando contra clusters de produção, com os mesmos riscos e as mesmas exigências de qualquer outro componente que toca infraestrutura crítica: least privilege, observabilidade, limites de custo e approval gates sempre que a ação for irreversível.
 
 Se você curte conteúdo aplicado de infraestrutura como este, eu sigo escrevendo sobre Azure, AKS e SRE em [rmmartins.com](https://rmmartins.com). Há mais material hands-on de Kubernetes em [k8shackathon.com](https://k8shackathon.com) e [fromservertocluster.com](https://fromservertocluster.com).
 

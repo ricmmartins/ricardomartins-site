@@ -407,11 +407,11 @@ Em muito projeto, indexar é a parte barata. A conta que cresce de verdade costu
 
 ## O que levar pra segunda-feira
 
-- **RAG não é mágica.** É search + LLM. Se o search retorna lixo, o LLM responde com lixo contextualizado.
-- **Chunking importa mais do que parece.** Invista tempo testando estratégias diferentes pro seu tipo de documento.
-- **Hybrid search quase sempre ganha de vector-only.** Especialmente com documentação técnica cheia de termos específicos.
-- **Monitore retrieval separado de generation.** Se o modelo erra, primeiro veja se os chunks certos estão sendo recuperados.
-- **Custo escala com queries, não com documentos.** Indexar costuma ser barato. Servir milhares de requests com GPT-4o é onde a conta cresce.
+- RAG é search + LLM. Se o search retorna lixo, o LLM responde com lixo contextualizado.
+- Chunking importa mais do que parece. Invista tempo testando estratégias diferentes pro seu tipo de documento.
+- Hybrid search quase sempre ganha de vector-only. Especialmente com documentação técnica cheia de termos específicos.
+- Monitore retrieval separado de generation. Se o modelo erra, primeiro veja se os chunks certos estão sendo recuperados.
+- Custo escala com queries, não com documentos. Indexar costuma ser barato. Servir milhares de requests com GPT-4o é onde a conta cresce.
 
 Se retrieval, reranking e prompt estão bem encaixados, você volta pra daily com um plano claro: indexar os runbooks, recuperar só o que importa e responder sem inventar. A buzzword some. Fica um pipeline operável.
 

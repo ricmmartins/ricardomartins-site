@@ -139,7 +139,7 @@ O verdadeiro poder aparece quando você combina skills com Scheduled Investigati
 
 1. Acesse [sre.azure.com](https://sre.azure.com/) → **Skill Builder**
 2. Clique **+ Create skill**, cole o conteúdo de qualquer [SKILL.md do repo](https://github.com/ricmmartins/azure-sre-agent-skills/tree/main/skills)
-3. Comece com [Digital Native Governance](https://github.com/ricmmartins/azure-sre-agent-skills/blob/main/skills/07-digital-native-governance/SKILL.md) — mais rápido para ver resultado
+3. Comece com [Digital Native Governance](https://github.com/ricmmartins/azure-sre-agent-skills/blob/main/skills/07-digital-native-governance/SKILL.md), que é o mais rápido para ver resultado
 4. Configure um schedule ou rode on-demand
 
 O repo inclui sample outputs para cada skill, então você pode ver o formato do relatório antes de instalar.
@@ -154,9 +154,9 @@ A resposta da comunidade na primeira semana (dezenas de stars, múltiplos forks 
 
 ## Próximos passos
 
-1. **Instale o skills pack** — clone o [repo](https://github.com/ricmmartins/azure-sre-agent-skills/), copie as pastas de skills para a configuração do seu SRE Agent, e habilite o Skill 01 (Auditoria de Governança) como Scheduled Investigation rodando semanalmente.
-2. **Rode uma investigação manualmente** — dispare a auditoria de governança contra uma subscription de não-produção. Revise o output, ajuste thresholds no `SKILL.md` para a tolerância do seu ambiente.
-3. **Encaixe no ritmo de sprints** — agende FinOps (Skill 02) quinzenalmente e Capacity Planning (Skill 05) mensalmente. Após dois ciclos, você terá dados de baseline para provar valor proativo para a liderança.
+1. **Instale o skills pack.** Clone o [repo](https://github.com/ricmmartins/azure-sre-agent-skills/), copie as pastas de skills para a configuração do seu SRE Agent, e habilite o Skill 01 (Auditoria de Governança) como Scheduled Investigation rodando semanalmente.
+2. **Rode uma investigação manualmente.** Dispare a auditoria de governança contra uma subscription de não-produção. Revise o output, ajuste thresholds no `SKILL.md` para a tolerância do seu ambiente.
+3. **Encaixe no ritmo de sprints.** Agende FinOps (Skill 02) quinzenalmente e Capacity Planning (Skill 05) mensalmente. Após dois ciclos, você terá dados de baseline para provar valor proativo para a liderança.
 
 ---
 

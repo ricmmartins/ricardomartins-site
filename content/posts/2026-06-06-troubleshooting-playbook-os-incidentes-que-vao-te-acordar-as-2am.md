@@ -326,7 +326,7 @@ kubectl logs model-serve-abc -n inference | grep -i "model loaded\|loading model
 # [2024-07-15 08:14:47] Model loaded in 164.2 seconds
 ```
 
-164 segundos pra carregar modelo não é um detalhe. É restart disfarçado de latência.
+Com 164 segundos pra carregar o modelo, cada restart do container deixa essa réplica quase 3 minutos sem responder. No gráfico, isso aparece como latência alta.
 
 Se `Last State` mostrar `OOMKilled`, você já tem um suspeito forte. Se o pod entrou em `CrashLoopBackOff`, o Kubernetes está avisando que o processo morre mais rápido do que a plataforma consegue estabilizar.
 
@@ -359,6 +359,6 @@ Se `Last State` mostrar `OOMKilled`, você já tem um suspeito forte. Se o pod e
 
 ## No próximo post
 
-Se esse playbook estiver pronto antes do pager tocar, 2AM vira checklist em vez de caça ao fantasma. Troubleshooting coberto. No próximo, a conversa muda de lado: **IA para times de infra**. Não é IA como workload. É IA como ferramenta pro seu próprio operacional, de AIOps até análise de logs e capacity planning.
+Se esse playbook estiver pronto antes do pager tocar, 2AM vira checklist em vez de caça ao fantasma. Troubleshooting coberto. No próximo, a conversa muda de lado: **IA para times de infra**, ou seja, IA como ferramenta pro seu próprio operacional, de AIOps até análise de logs e capacity planning.
 
 *Este post faz parte do guia de [infraestrutura de IA](/infraestrutura-de-ia/), que reúne a série inteira em ordem de leitura.*

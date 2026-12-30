@@ -20,7 +20,7 @@ translationKey: "context-engineering-the-art-of-feeding-llms"
 
 Você monta um pipeline de RAG, conecta no Azure OpenAI, e as respostas saem meia-boca. Genéricas. Às vezes o modelo ignora o contexto. Às vezes inventa. O modelo pode ser ótimo, mas a forma como você monta o input pesa muito no resultado.
 
-Context engineering é a disciplina de montar esse input de forma que o modelo entregue o que você precisa. Não é só "prompt engineering" com nome bonito. É trabalho de estrutura, constraints e trade-offs.
+Context engineering é a disciplina de montar esse input de forma que o modelo entregue o que você precisa. Na prática, é trabalho de estrutura, constraints e trade-offs.
 
 **tl;dr:** Context engineering é montar o payload do LLM com disciplina: system prompt claro, few-shot enxuto, RAG bem formatado e orçamento de tokens controlado. Se o input é ruim, modelo bom também responde mal.
 
@@ -355,11 +355,11 @@ Depois de colocar em produção, monitore:
 
 ## O que levar pra segunda-feira
 
-- **Context engineering é uma das maiores alavancas de qualidade** que você tem sem retreinar o modelo. Antes de trocar pra modelo maior ou mais caro, arrume o input.
-- **System prompt é configuração, não código**. Versione, teste, faça A/B. Mudança no system prompt muda comportamento tanto quanto mudança no código.
-- **Token budget é capacity planning.** Trate o context window como RAM: finito, caro e sujeito a gerenciamento.
-- **Few-shot costuma funcionar melhor que descrição abstrata.** Mostrar exemplo economiza muita ambiguidade.
-- **Ferramentas custam tokens.** Cada tool definition ocupa espaço. Só exponha as tools relevantes pro contexto atual.
+- Context engineering é uma das maiores alavancas de qualidade que você tem sem retreinar o modelo. Antes de trocar pra modelo maior ou mais caro, arrume o input.
+- System prompt é configuração, não código. Versione, teste, faça A/B. Mudança no system prompt muda comportamento tanto quanto mudança no código.
+- Token budget é capacity planning. Trate o context window como RAM: finito, caro e sujeito a gerenciamento.
+- Few-shot costuma funcionar melhor que descrição abstrata. Mostrar exemplo economiza muita ambiguidade.
+- Ferramentas custam tokens. Cada tool definition ocupa espaço. Só exponha as tools relevantes pro contexto atual.
 
 Sem medir resultado, você só troca prompt no escuro.
 

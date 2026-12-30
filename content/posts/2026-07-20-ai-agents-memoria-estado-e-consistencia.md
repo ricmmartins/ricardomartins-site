@@ -409,7 +409,7 @@ class ConsistentMemory:
         }
 ```
 
-> **Nota:** Este é pseudocódigo simplificado. Em produção, resolução de conflitos envolve decisões mais complexas — por exemplo, quando a observação direta retorna valor inconsistente por causa de um bug de monitoramento. Considere manter um log de todos os conflitos resolvidos para auditoria.
+> **Nota:** Este é pseudocódigo simplificado. Em produção, resolução de conflitos envolve decisões mais complexas, por exemplo quando a observação direta retorna valor inconsistente por causa de um bug de monitoramento. Considere manter um log de todos os conflitos resolvidos para auditoria.
 
 ## Patterns de memória em produção
 
@@ -496,11 +496,11 @@ MEMORY_SCHEMA = {
 
 ## O que levar pra segunda-feira
 
-- **LLMs são stateless.** Toda memória é construída por você. Sem infra de memória, o agent começa do zero toda vez.
-- **Short-term é trivial** (histórico de mensagens). Long-term e episodic requerem infra real (vector DB + persistence).
-- **Memória envelhece.** Fatos de infra mudam. Implemente TTL e decay de confiança.
-- **State recovery é essencial pra produção.** Agents que crasham no meio de uma ação precisam retomar com segurança.
-- **Consistência é difícil.** Memórias podem estar erradas ou desatualizadas. Preferir observação recente sobre memória antiga.
+- LLMs são stateless. Toda memória é construída por você. Sem infra de memória, o agent começa do zero toda vez.
+- Short-term é trivial (histórico de mensagens). Long-term e episodic requerem infra real (vector DB + persistence).
+- Memória envelhece. Fatos de infra mudam. Implemente TTL e decay de confiança.
+- State recovery é essencial pra produção. Agents que crasham no meio de uma ação precisam retomar com segurança.
+- Consistência é difícil. Memórias podem estar erradas ou desatualizadas. Preferir observação recente sobre memória antiga.
 
 O próximo post vai pros **[padrões agentic](/padroes-agentic-os-building-blocks/)**: os building blocks que se combinam pra criar agents mais sofisticados. Se você quer ver como a parte de design que antecede a memória funciona, veja [como projetar um AI agent do zero](/como-projetar-um-ai-agent-do-zero/).
 
