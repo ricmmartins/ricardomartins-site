@@ -34,7 +34,7 @@ Você abre a pasta e encontra um único arquivo: `model_final_v2_FIXED.pt`.
 
 Começa a perguntar. Qual versão? Treinado com quais dados? Plano de rollback se as predições derem errado? SLAs de latência e throughput? Qual framework e versão de CUDA? As respostas são vagas. *"É o último. Funciona na minha máquina. Só coloca atrás de uma API."*
 
-Esse filme você já viu antes, só com atores diferentes. Developers costumavam te dar um binário compilado e dizer "deploya isso". Esse caos levou a indústria a construir container registries, pipelines CI/CD, semantic versioning e rollback automatizado. Modelos não são diferentes. São artefatos: grandes, versionados, dependentes de ambiente. Merecem o mesmo lifecycle management.
+Esse filme você já viu antes, só com atores diferentes. Developers costumavam te dar um binário compilado e dizer "deploya isso". Esse caos levou a indústria a construir container registries, pipelines CI/CD, semantic versioning e rollback automatizado. Modelos são o mesmo tipo de artefato: grandes, versionados, dependentes de ambiente. Merecem o mesmo lifecycle management.
 
 ## Modelos são artefatos: trate como tal
 

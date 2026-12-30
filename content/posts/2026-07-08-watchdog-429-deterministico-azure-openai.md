@@ -88,7 +88,7 @@ O servidor expõe um conjunto deliberadamente pequeno de tools, dividido em dois
 
 ![arquitetura watchdog429](/img/watchdog429-architecture.svg)
 
-A tool central é `get_token_usage_trend`. Ela consulta a API de métricas do Azure Monitor para o recurso do Azure OpenAI via o pacote oficial `azure-monitor-query` (`MetricsQueryClient`), lê `TokenTransaction` em uma janela curta, com buckets de 1 minuto e filtro por `ModelDeploymentName`, e devolve dois sinais: quanto o bucket mais recente representa do TPM configurado e se a curva está subindo, estabilizando ou caindo. Não é só "quanto". É "quanto agora" e "em que direção".
+A tool central é `get_token_usage_trend`. Ela consulta a API de métricas do Azure Monitor para o recurso do Azure OpenAI via o pacote oficial `azure-monitor-query` (`MetricsQueryClient`), lê `TokenTransaction` em uma janela curta, com buckets de 1 minuto e filtro por `ModelDeploymentName`, e devolve dois sinais: quanto o bucket mais recente representa do TPM configurado e se a curva está subindo, estabilizando ou caindo.
 
 ```python
 # pip install mcp azure-monitor-query azure-identity httpx

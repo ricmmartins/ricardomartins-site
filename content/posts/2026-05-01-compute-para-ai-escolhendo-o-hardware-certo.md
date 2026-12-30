@@ -36,7 +36,7 @@ O time lança o script de treinamento. Barra de progresso: estimativa de conclus
 
 Aí um colega sugere dois nós `Standard_ND96asr_v4`, cada um com oito GPUs A100 conectadas por InfiniBand HDR de 200 Gb/s. Mesmo training job, mesmo dataset, mesmo código. O job termina em **90 minutos**.
 
-A diferença não é só ter GPU. É como elas conversam entre si dentro do nó, como sincronizam gradientes entre nós e como o dado flui sem a CPU virar gargalo. Compute pra IA é muito menos sobre força bruta e muito mais sobre combinação de hardware, topologia e rede.
+Além de ter GPU, conta como elas conversam entre si dentro do nó, como sincronizam gradientes entre nós e como o dado flui sem a CPU virar gargalo. Compute pra IA é muito menos sobre força bruta e muito mais sobre combinação de hardware, topologia e rede.
 
 ## Training vs. inference: dois mundos diferentes
 

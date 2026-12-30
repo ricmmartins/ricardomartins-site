@@ -285,7 +285,7 @@ async def parallelization_pattern(task, servers):
 
 **Quando usar**: tasks onde múltiplas verificações são independentes. Verificar N servidores, buscar em múltiplas fontes, validar múltiplas condições.
 
-**Quando NÃO usar**: quando as tasks têm dependência entre si (output de uma é input da outra). Nesse caso, pipeline é o pattern certo. Também evite com tasks que fazem writes — paralelizar writes sem coordenação pode causar race conditions.
+**Quando NÃO usar**: quando as tasks têm dependência entre si (output de uma é input da outra). Nesse caso, pipeline é o pattern certo. Também evite com tasks que fazem writes, porque paralelizar writes sem coordenação pode causar race conditions.
 
 **Cuidado**: rate limits. Se cada check chama Azure OpenAI, você pode bater no TPM limit com fan-out agressivo.
 
@@ -422,12 +422,12 @@ Os multiplicadores abaixo são baseados em benchmarks com GPT-4o em tasks de dia
 
 ## O que levar pra segunda-feira
 
-- **Patterns são blocos de construção.** Não precisa inventar arquitetura do zero toda vez.
-- **Comece com Tool Use + Planning.** Complexidade entra depois, quando houver motivo.
-- **Reflection costuma ter ótimo custo-benefício** quando você precisa subir a qualidade sem mexer no resto da infra.
-- **Routing reduz confusão** porque cada agent trabalha com menos tools e menos contexto inútil.
-- **Parallelization vale muito a pena** quando as tarefas são independentes, mas continue respeitando rate limits.
-- **Cada pattern multiplica o custo.** Reflection pode triplicar tokens. Orchestrator pode multiplicar várias chamadas. Faça a conta antes.
+- Patterns são blocos de construção. Não precisa inventar arquitetura do zero toda vez.
+- Comece com Tool Use + Planning. Complexidade entra depois, quando houver motivo.
+- Reflection costuma ter ótimo custo-benefício quando você precisa subir a qualidade sem mexer no resto da infra.
+- Routing reduz confusão porque cada agent trabalha com menos tools e menos contexto inútil.
+- Parallelization vale muito a pena quando as tarefas são independentes, mas continue respeitando rate limits.
+- Cada pattern multiplica o custo. Reflection pode triplicar tokens. Orchestrator pode multiplicar várias chamadas. Faça a conta antes.
 
 No próximo post, vamos escalar: **[arquitetura multi-agent](/arquitetura-multi-agent-orquestrando-a-complexidade/)**, onde múltiplos agents colaboram em sistemas complexos. Se você quer ver esses patterns aplicados a um caso real de infra, a série sobre [MCP e Agentes](/mcp-e-agentes-101-para-engenheiros-de-infra/) usa vários deles em produção.
 

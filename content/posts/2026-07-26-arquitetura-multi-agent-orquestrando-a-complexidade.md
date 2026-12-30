@@ -439,14 +439,14 @@ Multi-agent custa caro. Vale quando a qualidade e a confiabilidade pagam a conta
 
 ## O que levar pra segunda-feira
 
-- **Multi-agent lembra microservices pra AI.** Os trade-offs também lembram: mais flexibilidade, mais coordenação, mais pontos de falha.
-- **Orchestrator-Workers é o ponto de partida mais natural** porque dá controle e ainda fica auditável.
-- **Pipeline funciona bem quando as etapas são claras** e cada saída vira a entrada da próxima.
-- **Debate ou consensus só vale o custo** quando a decisão tem impacto alto mesmo.
-- **Failure modes são concretos.** Circuit breakers, timeouts e budgets não são detalhe.
-- **O custo sobe rápido.** 3 agents com 5 iterações cada já viram 15 chamadas antes de você perceber.
+- Multi-agent lembra microservices pra AI. Os trade-offs também lembram: mais flexibilidade, mais coordenação, mais pontos de falha.
+- Orchestrator-Workers é o ponto de partida mais natural porque dá controle e ainda fica auditável.
+- Pipeline funciona bem quando as etapas são claras e cada saída vira a entrada da próxima.
+- Debate ou consensus só vale o custo quando a decisão tem impacto alto mesmo.
+- Failure modes são concretos. Circuit breakers, timeouts e budgets não são detalhe.
+- O custo sobe rápido. 3 agents com 5 iterações cada já viram 15 chamadas antes de você perceber.
 
-No próximo post, vamos falar de **[MCP (Model Context Protocol)](/como-mcp-funciona-o-protocolo-que-conecta-agents-ao-mundo/)**: o protocolo que padroniza como agents se conectam a ferramentas e dados externos. Se você quer a base teórica dos patterns usados aqui, veja [padrões agentic — os building blocks](/padroes-agentic-os-building-blocks/).
+No próximo post, vamos falar de **[MCP (Model Context Protocol)](/como-mcp-funciona-o-protocolo-que-conecta-agents-ao-mundo/)**: o protocolo que padroniza como agents se conectam a ferramentas e dados externos. Se você quer a base teórica dos patterns usados aqui, veja [padrões agentic: os building blocks](/padroes-agentic-os-building-blocks/).
 
 ## Leitura complementar
 

@@ -99,9 +99,9 @@ Utilização da GPU engana como sinal de escala. Ela pode ficar em 100% com o se
 
 Três cuidados evitam boa parte das surpresas:
 
-- **O pod demora a ficar pronto.** Ele baixa e carrega gigabytes antes de responder. Use `startupProbe` em `/health` com prazo folgado, senão o Kubernetes reinicia o pod no meio da carga.
-- **O modelo não deve ser baixado a cada restart.** Guarde os pesos em um volume.
-- **O nó precisa anunciar a GPU.** Se o pod nem começa, veja [pod com GPU em Pending](/pod-gpu-pending-kubernetes-como-resolver/).
+- O pod demora a ficar pronto. Ele baixa e carrega gigabytes antes de responder. Use `startupProbe` em `/health` com prazo folgado, senão o Kubernetes reinicia o pod no meio da carga.
+- O modelo não deve ser baixado a cada restart. Guarde os pesos em um volume.
+- O nó precisa anunciar a GPU. Se o pod nem começa, veja [pod com GPU em Pending](/pod-gpu-pending-kubernetes-como-resolver/).
 
 E se ele cair por memória depois de no ar, o caminho está em [CUDA out of memory](/cuda-out-of-memory-como-resolver/).
 

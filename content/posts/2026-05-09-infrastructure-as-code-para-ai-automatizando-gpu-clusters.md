@@ -24,7 +24,7 @@ series:
 
 Quinto post da série. No [anterior](/posts/gpu-deep-dive-o-que-acontece-dentro-do-silicio/), entramos no detalhe da GPU. Agora é hora de automatizar o que fica ao redor dela. Entender GPU é metade do trabalho. Provisionar tudo isso de forma consistente, repetível e auditável é a outra metade.
 
-**tl;dr:** IaC em IA não é capricho. É o que evita SKU errado, drift, cluster caro esquecido e pipeline sem trilha de auditoria.
+**tl;dr:** IaC em IA evita SKU errado, drift, cluster caro esquecido e pipeline sem trilha de auditoria.
 
 ## O typo de $4.000
 

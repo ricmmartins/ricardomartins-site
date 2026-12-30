@@ -54,7 +54,7 @@ RBAC por ambiente, pipeline com identidade própria e promoção versionada. Com
 
 ## Provisionando hub e project via Terraform
 
-> **Nota (julho 2026):** Os recursos de Terraform mencionados abaixo refletem o estado do provider `azurerm` na data de publicação. A superfície do Foundry está em mudança ativa — nomes de recursos, propriedades obrigatórias e até a hierarquia hub/project vs. Foundry/project podem mudar entre releases do provider. Verifique sempre a [documentação do azurerm](https://registry.terraform.io/providers/hashicorp/azurerm/latest/docs) e faça `terraform plan` antes de aplicar.
+> **Nota (julho 2026):** Os recursos de Terraform mencionados abaixo refletem o estado do provider `azurerm` na data de publicação. A superfície do Foundry está em mudança ativa: nomes de recursos, propriedades obrigatórias e até a hierarquia hub/project vs. Foundry/project podem mudar entre releases do provider. Verifique sempre a [documentação do azurerm](https://registry.terraform.io/providers/hashicorp/azurerm/latest/docs) e faça `terraform plan` antes de aplicar.
 
 Hoje o caminho mais atual no provider `azurerm` é tratar o Foundry como um `azurerm_cognitive_account` com `project_management_enabled = true` e criar cada project com `azurerm_cognitive_account_project`. Os recursos `azurerm_ai_foundry` e `azurerm_ai_foundry_project` ainda aparecem no modelo clássico de hub/project, mas eu prefiro mostrar o caminho novo porque é o que a documentação atual recomenda:
 

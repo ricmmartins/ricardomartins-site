@@ -64,7 +64,7 @@ Se você já gerencia storage, rede e controle de acesso, você entende uma boa 
 
 ## Data starvation: o gargalo invisível
 
-Aqui está a parte contra-intuitiva: **a causa mais comum de baixa utilização de GPU não é a GPU. É o storage**.
+Quando a GPU fica ociosa, **a causa mais comum é o storage**.
 
 Quando o data loader não entrega batches rápido o bastante, a GPU fica parada esperando dados. Isso se chama *data starvation*. Na prática, seu cluster de GPU vira um aquecedor caro.
 

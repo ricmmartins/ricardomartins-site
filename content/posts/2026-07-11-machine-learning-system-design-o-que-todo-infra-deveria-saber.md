@@ -454,11 +454,11 @@ Cada versão tem metadata: quem treinou, com quais dados, quais métricas obteve
 
 ## O que levar pra segunda-feira
 
-- **ML em produção tem muito trabalho de infra, dados e operação.** Feature stores, APIs, monitoring e CI/CD continuam no centro. O ponto é que boa parte da dor é sistema distribuído, não matemática de modelo.
-- **Quando há features caras no request path, feature store vira o cache layer mais importante.** Sem ele, a latência de inference sobe rápido.
-- **Model serving segue os mesmos patterns** de qualquer API: health checks, autoscaling, blue-green deploys. A diferença é cold start mais longo e uso de GPU.
-- **A/B testing é canary deployment.** Mesma lógica, métricas diferentes (accuracy vs latência).
-- **Data drift é silent killer.** Monitore as distribuições de input, não só métricas de infra.
+- ML em produção tem muito trabalho de infra, dados e operação. Feature stores, APIs, monitoring e CI/CD continuam no centro. O ponto é que boa parte da dor é sistema distribuído, não matemática de modelo.
+- Quando há features caras no request path, feature store vira o cache layer mais importante. Sem ele, a latência de inference sobe rápido.
+- Model serving segue os mesmos patterns de qualquer API: health checks, autoscaling, blue-green deploys. A diferença é cold start mais longo e uso de GPU.
+- A/B testing é canary deployment. Mesma lógica, métricas diferentes (accuracy vs latência).
+- Data drift é silent killer. Monitore as distribuições de input, não só métricas de infra.
 
 Volta pra pergunta do começo: sair de 94% no notebook para uma API com SLA é menos sobre treinar melhor e mais sobre operar melhor. Quando serving, rollout, feature freshness e monitoramento entram no jogo, o problema vira arquitetura.
 

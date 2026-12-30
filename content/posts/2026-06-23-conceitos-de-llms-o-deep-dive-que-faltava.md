@@ -52,7 +52,7 @@ A frase "Kubernetes é complicado" vira algo assim:
 
 Seis tokens. Cada um tem um ID numérico no vocabulário do modelo.
 
-Por que isso importa pra você? Porque **tudo no LLM é cobrado por token**. Input tokens (o que você manda) e output tokens (o que o modelo gera). Quando o time de data science pede "aumenta o context window", eles estão pedindo um modelo que aceita mais tokens simultâneos. Isso não é knob de configuração. É característica do modelo.
+Por que isso importa pra você? Porque **tudo no LLM é cobrado por token**. Input tokens (o que você manda) e output tokens (o que o modelo gera). Quando o time de data science pede "aumenta o context window", eles estão pedindo um modelo que aceita mais tokens simultâneos. Esse limite é característica do modelo, então não dá pra aumentar por configuração.
 
 ```bash
 # Exemplo: contar tokens antes de mandar pro modelo (Python com tiktoken)
@@ -78,7 +78,7 @@ print(f'IDs: {tokens}')
 | Claude Sonnet 4.5 | 200K tokens | ~150K palavras |
 | Meta Llama 3.1 405B Instruct | 131.072 tokens | ~98K palavras |
 
-Quando o context window enche, o modelo simplesmente não consegue processar mais input. Não é erro de memória no sentido de OOM kill. É limitação arquitetural. O modelo foi treinado com uma janela fixa.
+Quando o context window enche, o modelo simplesmente não consegue processar mais input. É uma limitação da arquitetura, porque o modelo foi treinado com uma janela fixa. Não confunda com OOM kill.
 
 ## Embeddings: transformando texto em matemática
 

@@ -364,11 +364,11 @@ promptfoo view  # abre dashboard com resultados
 
 ## O que levar pra segunda-feira
 
-- **Evals são o test suite do AI.** Sem eles, você não sabe se suas mudanças melhoraram ou pioraram.
-- **Comece simples.** 50 exemplos + contains + LLM-as-judge já dão um raio-X bem útil.
-- **Meça retrieval e generation separadamente.** Se o modelo erra, primeiro descubra se o problema é no search ou na geração.
-- **Integre no CI/CD.** Mudanças em prompts devem passar por evals antes de ir pra produção, igual código passa por tests.
-- **Trate evals como métricas de SLA.** Defina thresholds por categoria, alerte quando cair e investigue root cause.
+- Evals são o test suite do AI. Sem eles, você não sabe se suas mudanças melhoraram ou pioraram.
+- Comece simples. 50 exemplos + contains + LLM-as-judge já dão um raio-X bem útil.
+- Meça retrieval e generation separadamente. Se o modelo erra, primeiro descubra se o problema é no search ou na geração.
+- Integre no CI/CD. Mudanças em prompts devem passar por evals antes de ir pra produção, igual código passa por tests.
+- Trate evals como métricas de SLA. Defina thresholds por categoria, alerte quando cair e investigue root cause.
 
 Se você mudou prompt, chunking ou modelo e quer saber se melhorou, esse é o fluxo: rode o baseline, compare por categoria e leia os casos que pioraram. Sem isso, "ficou melhor" continua sendo opinião de corredor.
 

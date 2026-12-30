@@ -20,7 +20,7 @@ series:
 
 Último post da série. No [anterior](/framework-de-adocao-ai-do-entusiasmo-a-governanca/), a gente montou o framework de adoção em 6 fases. Agora vem a cola final.
 
-Você já fala infraestrutura com fluência. IA não é idioma alienígena. É um dialeto com nome ruim e sigla demais. Este glossário faz a ponte entre os termos de IA e os conceitos de infra que você já usa todo dia.
+Você já fala infraestrutura com fluência. IA é quase um dialeto dela, com nome ruim e sigla demais. Este glossário faz a ponte entre os termos de IA e os conceitos de infra que você já usa todo dia.
 
 **tl;dr:** Use este post como tabela de tradução rápida. Se um termo de IA travar a conversa, volte aqui e mapeie para o equivalente de infra antes de discutir ferramenta ou arquitetura.
 

@@ -225,7 +225,7 @@ WebSocket é full-duplex: client e server enviam dados a qualquer momento pela m
 
 ## API Design
 
-Diferente dos artigos anteriores, aqui o protocolo principal não é REST: é **WebSocket com mensagens estruturadas**. REST é usado apenas pra operações não-realtime (login, upload de mídia, busca de histórico).
+Diferente dos artigos anteriores, aqui o protocolo principal é **WebSocket com mensagens estruturadas**. REST é usado apenas pra operações não-realtime (login, upload de mídia, busca de histórico).
 
 ### Protocolo WebSocket
 

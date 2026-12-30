@@ -34,7 +34,7 @@ Aqui, a ideia é montar um Internal Developer Platform (IDP) no Azure usando Azu
 
 ## O que é Platform Engineering e por que importa agora?
 
-Platform Engineering é a disciplina de construir e manter plataformas internas que reduzem a carga cognitiva dos desenvolvedores. Não é um produto que você compra, é uma prática que você implementa.
+Platform Engineering é a disciplina de construir e manter plataformas internas que reduzem a carga cognitiva dos desenvolvedores. É uma prática que você implementa, não um produto que você compra.
 
 O conceito ganhou força porque o modelo "you build it, you run it" do DevOps, quando levado ao extremo, sobrecarrega os desenvolvedores. Eles acabam gastando mais tempo configurando pipelines, entendendo redes e gerenciando permissões do que escrevendo código de negócio.
 
