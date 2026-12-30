@@ -12,6 +12,8 @@ categories:
 description: "Conforme prometido, neste post vou mostrar a instalação do CoreOS fazendo uma continuação deste post"
 ---
 
+> **Este tutorial não funciona mais.** O CoreOS Container Linux foi encerrado em maio de 2020. Veja [o que aconteceu e o que usar hoje](/coreos-o-que-e-e-como-funciona/).
+
 [![coreos-logo](/wp-content/uploads/2015/05/coreos-logo-300x116.png)](/wp-content/uploads/2015/05/coreos-logo.png)
 
 Conforme prometido, neste post vou mostrar a instalação do CoreOS fazendo uma continuação [deste post,](https://ricardomartins.com.br/coreos-o-que-e-e-como-funciona/) porém de forma mais prática mostrando os passos para instalação e configuração básica de um ambiente rodando em cluster.
