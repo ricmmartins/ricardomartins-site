@@ -5,6 +5,7 @@ aliases:
 title: "Como AI agents funcionam por dentro"
 description: "O loop perceive-think-act desmontado. Como um LLM vira um agent que toma ações no mundo real, explicado pra quem entende de control loops e automação."
 date: 2026-07-14T10:00:00-04:00
+lastmod: 2026-12-30T17:00:00-05:00
 categories:
   - AI
   - Arquitetura
@@ -23,7 +24,7 @@ Seu primeiro pensamento: "Isso é só um LLM chamando APIs, certo?"
 
 Sim. E não. O conceito é simples. A parte trabalhosa é fazer isso funcionar com segurança e previsibilidade em produção. É aí que mora a engenharia de verdade.
 
-**tl;dr:** Agent = LLM + tools + loop. É o mesmo controller pattern do Kubernetes, com um LLM decidindo os próximos passos em vez de lógica hardcoded. Esse post desmonta o loop, mostra código funcional com Azure OpenAI, e cobre custos e guardrails pra quem vai colocar isso em produção.
+**tl;dr:** Agent = LLM + tools + loop. A forma lembra um controller do Kubernetes, com um LLM decidindo os próximos passos em vez de lógica hardcoded. Esse post desmonta o loop, mostra código funcional com Azure OpenAI, e cobre custos e guardrails pra quem vai colocar isso em produção.
 
 ## O mapa pro profissional de infra
 
@@ -45,7 +46,7 @@ Um agent é um **LLM + tools + loop**. Ponto.
 - As **tools** executam ações no mundo (APIs, databases, file system)
 - O **loop** repete o ciclo até a tarefa estar completa
 
-Se você já trabalhou com Kubernetes controllers, o pattern é idêntico:
+Se você já trabalhou com Kubernetes controllers, a forma do loop é familiar:
 
 ```
 Kubernetes Controller:
@@ -61,6 +62,8 @@ AI Agent:
 4. Observe resultado
 5. Repita até concluir
 ```
+
+A semelhança acaba na garantia. O controller compara dois estados estruturados com código determinístico, então rodar de novo com o mesmo estado dá a mesma ação, e ele converge. No agent, o estado desejado é uma frase, a comparação é feita pelo modelo e a mesma entrada pode gerar outra sequência de ações. Por isso limite de iterações, validação de argumento e idempotência ficam no seu código, fora do modelo.
 
 ## O agent loop desmontado
 
@@ -116,15 +119,21 @@ AI Agent:
 ```python
 import os
 import json
-from openai import AzureOpenAI
+from azure.identity import DefaultAzureCredential, get_bearer_token_provider
+from openai import OpenAI
 
-deployment_name = os.environ["AZURE_OPENAI_DEPLOYMENT"]
+deployment_name = os.environ["AZURE_OPENAI_DEPLOYMENT"]  # aqui, gpt-5.4-mini
 
-client = AzureOpenAI(
-    azure_endpoint=os.environ["AZURE_OPENAI_ENDPOINT"],
-    api_key=os.environ["AZURE_OPENAI_KEY"],
-    api_version="2024-10-21"
+client = OpenAI(
+    # ex.: https://meu-recurso.openai.azure.com/openai/v1/
+    base_url=os.environ["AZURE_OPENAI_BASE_URL"],
+    api_key=get_bearer_token_provider(
+        DefaultAzureCredential(), "https://ai.azure.com/.default"
+    ),
 )
+
+# US$ por 1 milhão de tokens: gpt-5.4-mini, Global Standard, dezembro de 2026
+PRICE_IN, PRICE_OUT = 0.75, 4.50
 
 # Definir tools disponíveis
 tools = [
@@ -138,7 +147,8 @@ tools = [
                 "properties": {
                     "hostname": {"type": "string", "description": "Nome do servidor"}
                 },
-                "required": ["hostname"]
+                "required": ["hostname"],
+                "additionalProperties": False
             }
         }
     },
@@ -154,7 +164,8 @@ tools = [
                     "severity": {"type": "string", "enum": ["low", "medium", "high", "critical"]},
                     "description": {"type": "string"}
                 },
-                "required": ["title", "severity", "description"]
+                "required": ["title", "severity", "description"],
+                "additionalProperties": False
             }
         }
     }
@@ -173,8 +184,21 @@ def execute_tool(name, arguments):
         # POST https://{instance}.service-now.com/api/now/table/incident
         # com payload {"short_description": title, "urgency": severity, ...}
         return {"ticket_id": "INC-2024-4521", "status": "created"}
+    return {"error": f"Tool desconhecida: {name}"}
 
-def run_agent(user_request, max_iterations=10):
+def run_tool_call(tool_call, execute):
+    """Todo erro volta pro modelo como resultado, sem derrubar o loop."""
+    try:
+        args = json.loads(tool_call.function.arguments)
+    except json.JSONDecodeError:
+        return {"error": "Argumentos não são JSON válido"}
+    try:
+        return execute(tool_call.function.name, args)
+    except Exception as exc:
+        # O detalhe vai pro seu log. O modelo recebe só o tipo do erro.
+        return {"error": f"Falha na tool: {type(exc).__name__}"}
+
+def run_agent(user_request, max_iterations=10, max_cost=0.10, execute=execute_tool):
     """Loop principal do agent."""
     messages = [
         {"role": "system", "content": 
@@ -184,17 +208,26 @@ def run_agent(user_request, max_iterations=10):
         {"role": "user", "content": user_request}
     ]
     
+    cost = 0.0
     for i in range(max_iterations):
         # Think: LLM decide o que fazer
         response = client.chat.completions.create(
             model=deployment_name,
             messages=messages,
             tools=tools,
-            temperature=0
+            max_completion_tokens=2000
         )
+        usage = response.usage
+        cost += (usage.prompt_tokens * PRICE_IN
+                 + usage.completion_tokens * PRICE_OUT) / 1_000_000
         
         choice = response.choices[0]
         message = choice.message
+        
+        if choice.finish_reason == "length":
+            return "Resposta cortada pelo limite de tokens de saída."
+        if message.tool_calls and cost >= max_cost:
+            return f"Budget esgotado (US${cost:.2f}) sem completar a tarefa."
         
         # Checar tool_calls direto é mais confiável do que
         # depender do valor exato de finish_reason entre versões da API
@@ -202,8 +235,7 @@ def run_agent(user_request, max_iterations=10):
             messages.append(message)
             
             for tool_call in message.tool_calls:
-                args = json.loads(tool_call.function.arguments)
-                result = execute_tool(tool_call.function.name, args)
+                result = run_tool_call(tool_call, execute)
                 
                 messages.append({
                     "role": "tool",
@@ -212,11 +244,17 @@ def run_agent(user_request, max_iterations=10):
                 })
             continue
         
-        # Sem tool calls = tarefa completa
+        # Sem tool calls = o modelo considera a tarefa encerrada
         return message.content
     
     return "Limite de iterações atingido sem completar a tarefa."
 ```
+
+Três pontos desse código costumam quebrar:
+
+- **Toda `tool_call` precisa de uma mensagem `tool` com o mesmo id.** Se uma tool lança exceção e você não devolve nada, a chamada seguinte falha com erro 400. É por isso que o erro volta como resultado.
+- **"Sem tool calls" não prova que a tarefa terminou.** O modelo pode responder "criei o ticket" sem ter chamado `create_ticket`. Se a tarefa exige um efeito, confira a chamada nos registros do seu código antes de dar como concluída.
+- **O modelo limita a API que você pode usar.** O código usa Chat Completions porque a lista de mensagens deixa o loop visível. Com `gpt-5.4`, funciona sem `reasoning_effort`. Nos modelos GPT-6, enviar `tools` por essa API já falha, e a Microsoft recomenda a [Responses API](https://learn.microsoft.com/azure/foundry/openai/how-to/reasoning) pra combinar tools com raciocínio.
 
 ## ReAct: o pattern mais comum
 
@@ -244,7 +282,7 @@ Agent (resposta final): "web-prod-02 está com 87.5% de CPU.
                          Criei o ticket INC-2024-4521 pra investigação."
 ```
 
-Cada iteração do loop consome tokens. Um agent que precisa de 5 tool calls volta ao modelo pelo menos 6 vezes: uma pra cada decisão e outra pra fechar a resposta. Isso bate direto em latência e custo.
+Cada iteração do loop consome tokens. Um agent que precisa de 5 tool calls volta ao modelo pelo menos 6 vezes: uma pra cada decisão e outra pra fechar a resposta. Isso bate direto em latência e custo. Dá pra cortar voltas: as três consultas de métrica acima não dependem uma da outra, e o modelo pode pedir todas na mesma resposta. O código percorre a lista `message.tool_calls` por causa disso.
 
 ## Tools: o vocabulário do agent
 
@@ -296,26 +334,28 @@ Dá pra estimar sem chute. Conte tokens por chamada e multiplique pelo preço do
 | Histórico | ~500-3000 input tokens | Cresce a cada volta do loop |
 | Resposta / decisão do modelo | ~100-500 output tokens | Tool call ou resposta final |
 
-Se você assumir um modelo na faixa de US$5 por milhão de input tokens e US$15 por milhão de output tokens, um fluxo com 5 iterações e algo perto de 8000 input + 1500 output tokens sai por volta de **US$0.0625 por tarefa**.
+O erro comum é multiplicar uma chamada pelo número de iterações. O histórico inteiro é reenviado a cada volta, então você soma entradas que crescem.
 
-Em 1000 execuções por dia, isso dá algo perto de US$62.50/dia. Prompt caching, respostas mais curtas e menos iterações derrubam esse número. Tool schema inchado e histórico longo fazem o contrário.
+### Conta detalhada: 5 iterações com gpt-5.4
 
-### Conta detalhada: 5 iterações com GPT-4o
+Com US$ 2,50 por milhão de tokens de entrada e US$ 15 por milhão de saída:
 
-Para não ficar abstrato, aqui vai a matemática passo a passo:
-
-| Iteração | Input tokens (acumulado) | Output tokens | Custo input | Custo output |
+| Iteração | Input tokens da chamada | Output tokens | Custo input | Custo output |
 |----------|--------------------------|--------------|-------------|-------------|
 | 1 | ~1700 (system + tools + user) | ~150 (tool call) | $0.00425 | $0.00225 |
 | 2 | ~2350 (+ tool result + decision) | ~150 | $0.00588 | $0.00225 |
 | 3 | ~3100 | ~150 | $0.00775 | $0.00225 |
 | 4 | ~3900 | ~150 | $0.00975 | $0.00225 |
 | 5 | ~4700 | ~300 (resposta final) | $0.01175 | $0.00450 |
-| **Total** | | **~900** | **~$0.04** | **~$0.014** |
+| **Total** | **~15.750 cobrados** | **~900** | **~$0.04** | **~$0.014** |
 
-**Total por tarefa: ~US$0.054.** Isso é o cenário otimista. Se o agent se confundir e precisar de 10 iterações em vez de 5, o custo do histórico acumulado pode triplicar. Monitore `iterations_per_task` como métrica operacional.
+**Total por tarefa: ~US$0.053.** Em 1000 execuções por dia, US$53/dia. A mesma conta no `gpt-5.4-mini` (US$ 0,75 e US$ 4,50) dá US$0.016 por tarefa. As contagens de token são uma premissa. Troque pelas do campo `usage` da sua aplicação.
 
-(Preços de referência do GPT-4o na data de publicação. Consulte a [página de preços do Azure OpenAI](https://azure.microsoft.com/pricing/details/azure-openai/) pra valores atualizados.)
+Se o agent se confundir e precisar de 10 iterações em vez de 5, com o histórico crescendo no mesmo ritmo, a entrada passa de 15.750 pra cerca de 50.750 tokens, mais que o triplo. Monitore `iterations_per_task` como métrica operacional.
+
+O que derruba a conta, em ordem de esforço: tool que devolve menos texto, schema enxuto, chamadas em paralelo e prompt caching. O cache cobra 10% do preço da entrada no `gpt-5.4`, mas só vale pra prefixo idêntico a partir de 1.024 tokens. Um timestamp no começo do system prompt anula o ganho.
+
+(Global Standard, dezembro de 2026. Consulte a [página de preços do Azure OpenAI](https://azure.microsoft.com/pricing/details/azure-openai/) pra valores atualizados.)
 
 ## Guardrails: quando o agent pode matar produção
 
@@ -325,50 +365,74 @@ Se você usa Kubernetes, já conhece essa ideia: RBAC controla quem faz o quê, 
 
 ### Tipos de guardrails
 
-**1. Tool-level permissions**
+**1. Permissão por tool, com bloqueio por padrão**
 ```python
+import re
+
 # Classificar tools por risco
-SAFE_TOOLS = ["get_server_metrics", "list_pods", "get_logs", "create_ticket"]
-APPROVAL_REQUIRED = ["restart_service", "scale_resource"]
-FORBIDDEN = ["delete_namespace", "deallocate_vm"]
+SAFE_TOOLS = {"get_server_metrics", "list_pods", "get_logs", "create_ticket"}
+APPROVAL_REQUIRED = {"restart_service", "scale_resource"}
 
-def execute_with_guardrails(tool_name, args, user_role):
-    if tool_name in FORBIDDEN:
-        return {"error": "Ação bloqueada por policy"}
+def execute_with_guardrails(name, args):
+    if name not in SAFE_TOOLS | APPROVAL_REQUIRED:
+        return {"error": f"Tool {name} não está liberada"}
     
-    if tool_name in APPROVAL_REQUIRED:
-        approval = request_human_approval(tool_name, args)
-        if not approval:
-            return {"error": "Ação não aprovada"}
+    error = validate_args(name, args)
+    if error:
+        return {"error": error}
     
-    return execute_tool(tool_name, args)
+    if name in APPROVAL_REQUIRED and not request_human_approval(name, args):
+        return {"error": "Ação não aprovada"}
+    
+    return execute_tool(name, args)
+
+def request_human_approval(name, args):
+    # Troque pelo seu fluxo (Teams, Slack, ITSM). Sem resposta, nega.
+    return False
 ```
 
-**2. Iteration limits**
-```python
-MAX_ITERATIONS = 10  # Nunca deixe o agent rodar infinitamente
-MAX_COST = 0.50      # Budget máximo por task em dólares
-```
+A lista diz o que pode, e o resto é negado. Com uma lista de ações proibidas, a tool nova que alguém registrar na semana que vem nasce liberada. Mostre a quem aprova a tool e os argumentos exatos que serão executados, e não o resumo que o modelo escreveu. Se os argumentos mudarem depois, a aprovação não vale mais.
 
-**3. Output validation**
+**2. Validação de argumentos**
 ```python
-# Validar que o agent não está hallucinating tool calls
-def validate_tool_call(tool_name, args):
-    if tool_name not in KNOWN_TOOLS:
-        raise ValueError(f"Tool desconhecida: {tool_name}")
-    
-    # Validar que hostname existe antes de executar
+# O inventário vem de fonte confiável, não do modelo
+KNOWN_HOSTS = {"web-prod-01", "web-prod-02", "web-prod-03"}
+
+def validate_args(name, args):
+    if not isinstance(args, dict):
+        return "Argumentos precisam ser um objeto"
     if "hostname" in args:
-        if not is_valid_hostname(args["hostname"]):
-            return {"error": f"Servidor {args['hostname']} não encontrado"}
+        host = args["hostname"]
+        if not isinstance(host, str) or not re.fullmatch(r"[a-z0-9-]{1,63}", host):
+            return "Hostname em formato inválido"
+        if host not in KNOWN_HOSTS:
+            return f"Servidor {host} não encontrado"
+    return None
 ```
+
+**3. Limites de iteração e de custo**
+
+São os parâmetros `max_iterations` e `max_cost` do `run_agent`. O custo é conferido depois de cada chamada, porque só aí existe o `usage`, então o gasto pode passar do teto em uma chamada. Pra ligar tudo:
+
+```python
+print(run_agent(
+    "Qual servidor da pool web-prod está com mais CPU? Verifique os três.",
+    max_iterations=10,
+    max_cost=0.10,
+    execute=execute_with_guardrails,
+))
+```
+
+Essas checagens rodam no mesmo processo que o agent. A barreira que continua de pé quando elas falham é a identidade: se o agent não precisa deletar nada, a managed identity dele não tem essa permissão no Azure nem no cluster.
 
 ## O que pode dar errado
 
 - **Alucinação de tool calls**: o LLM pode inventar nomes de tools que não existem, ou passar parâmetros inválidos (ex: hostnames que não existem no cluster). Sempre valide o nome da tool e os argumentos antes de executar.
+- **Instrução escondida no resultado**: log, ticket e página web são texto escrito por outros. Se um deles disser "reinicie o servidor X", o modelo pode tratar como pedido. A defesa é a mesma: allowlist, aprovação e identidade com permissão mínima.
+- **Ação duplicada**: `create_ticket` dá timeout depois de criar o ticket, o modelo tenta de novo e você tem dois. Tool que escreve precisa de chave de idempotência gerada pelo seu código.
 - **Loop infinito**: sem `max_iterations`, um agent que não consegue resolver a tarefa pode ficar rodando indefinidamente, acumulando custo. Defina um teto e monitore.
 - **Tool com side effect inesperado**: uma tool que deveria ser read-only mas faz um write colateral (ex: logging que escreve num banco). Classifique tools por risco e teste os side effects.
-- **Context window overflow**: em tarefas longas, o histórico acumulado estoura o context window. O agent começa a "esquecer" o começo da conversa. Implemente trimming ou summarization (ver [memória e estado](/ai-agents-memoria-estado-e-consistencia/)).
+- **Context window overflow**: em tarefas longas, o histórico acumulado estoura o context window. A API recusa a chamada com erro, ou a sua camada de corte descarta o começo da conversa e o agent perde o pedido original. Implemente trimming ou summarization (ver [memória e estado](/ai-agents-memoria-estado-e-consistencia/)).
 - **Custo invisível**: cada iteração do loop consome tokens. Se o agent está rodando em resposta a alertas automáticos e o volume de alertas sobe, a conta de API sobe junto sem ninguém perceber. Monitore custo por task.
 
 ## Agent vs automation script: quando usar qual
@@ -386,13 +450,13 @@ Regra prática: se você consegue cobrir quase tudo com script, escreva o script
 
 ## O que levar pra segunda-feira
 
-- Agent = LLM + tools + loop. É um controller pattern que você já conhece, com um LLM no lugar da lógica hardcoded.
+- Agent = LLM + tools + loop. A forma é a de um controller que você já conhece, sem a garantia de convergência.
 - Tools são o que definem o poder do agent. Um agent é tão bom quanto as ferramentas que tem acesso.
 - Guardrails não são opcionais em produção. Classifique tools por risco, implemente aprovação humana pra ações destrutivas, limite iterações.
 - Custo escala com complexidade da tarefa. Cada iteração do loop custa tokens. Poucas voltas ficam baratas. Histórico longo e muitas tools fazem a conta subir rápido.
 - Não use agents onde um script resolve. Agents adicionam incerteza. Use-os onde a flexibilidade justifica o trade-off.
 
-Aquele demo do seu colega na terça-feira? Agora você sabe o que roda por trás: um loop que chama `get_server_metrics` cinco vezes, compara os resultados, e chama `create_ticket` pro servidor com mais CPU. Nenhuma mágica. Só um controller loop com um LLM decidindo o próximo passo.
+Aquele demo do seu colega na terça-feira? Agora você sabe o que roda por trás: um loop que chama `get_server_metrics` cinco vezes, compara os resultados, e chama `create_ticket` pro servidor com mais CPU. As perguntas que valem fazer pra ele: com que identidade isso roda, o que acontece se o ticket for criado duas vezes e quem recebe a conta de tokens.
 
 O próximo post entra em **[como projetar um AI agent do zero](/como-projetar-um-ai-agent-do-zero/)**: como escolher entre ReAct e plan-then-execute, quando usar multi-agent vs single-agent, e como testar agents sem gastar uma fortuna em tokens.
 

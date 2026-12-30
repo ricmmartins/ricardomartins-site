@@ -102,6 +102,12 @@ kubectl -n ml-team describe pod -l app=treino-7b
 
 O nó de GPU recusa pods que não aceitam o taint `sku=gpu`. O outro nó é o control plane e não interessa aqui.
 
+Se o seu `kind` criou um Kubernetes 1.35, a mensagem não diz qual é o taint. Aparece só `2 node(s) had untolerated taint(s)`. Nesse caso, pergunte ao nó:
+
+```bash
+kubectl describe node incidente-01-worker | grep -A3 Taints
+```
+
 **2. Adicione a toleration**
 
 No `treino.yaml`, logo acima de `containers:`, com o mesmo recuo:
@@ -126,7 +132,7 @@ kubectl replace --force -f treino.yaml
 0/2 nodes are available: 1 Insufficient nvidia.com/gpu, ...
 ```
 
-O taint deixou de ser problema. Agora falta GPU livre.
+O taint do nó de GPU deixou de ser problema, e o que ainda aparece no fim da linha é o do control plane. Agora falta GPU livre.
 
 **4. Descubra quem está com ela**
 
