@@ -5,6 +5,7 @@ aliases:
 title: "LLM evals: como medir se seu modelo presta"
 description: "Métricas de qualidade, benchmarks, evals automatizados. Como saber se suas mudanças no prompt melhoraram ou pioraram o modelo, com a mentalidade de quem já faz load testing."
 date: 2026-07-08T10:00:00-04:00
+lastmod: 2026-12-30T16:00:00-05:00
 categories:
   - AI
   - Arquitetura
@@ -465,6 +466,7 @@ providers:
   - id: azure:chat:gpt-5.4-mini   # azure:chat:<nome do deployment>
     config:
       apiHost: meu-endpoint.openai.azure.com
+      max_completion_tokens: 4096   # inclui os tokens de raciocínio
 
 # Modelo que julga o llm-rubric. Sem isso, o promptfoo escolhe um padrão
 defaultTest:
@@ -473,6 +475,7 @@ defaultTest:
       id: azure:chat:gpt-5.4
       config:
         apiHost: meu-endpoint.openai.azure.com
+        max_completion_tokens: 4096
 
 tests:
   - vars:
@@ -498,6 +501,8 @@ promptfoo view  # abre dashboard com resultados
 ```
 
 Os arquivos em `prompts/` precisam ter `{{question}}` no lugar da pergunta. Sem isso, os dois prompts rodam sem receber pergunta nenhuma.
+
+O `max_completion_tokens` também importa. O padrão do promptfoo é 1.024 tokens, e nos modelos GPT-5 o raciocínio sai dessa mesma conta. Se ele gastar tudo, a resposta volta vazia, sem erro de API, e o caso aparece como reprovado. Quando vir uma saída vazia no relatório, confira o `finishReason` no JSON (`promptfoo eval -o out.json`): se for `length`, aumente o limite antes de mexer no prompt.
 
 ## O que levar pra segunda-feira
 
